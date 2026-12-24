@@ -8,8 +8,8 @@ const CmsBar = ({ blok, className }: { blok: any; className: string }) => {
 
   return (
     <p className={clsx('section-frame break-words py-2.5', className)}>
-      <strong>{blok.component}</strong>
-      {fields.length > 0 && ` with the fields ${fields.join(', ')}`}
+      Storyblok block: <strong>{blok.component}</strong>
+      {fields.length > 0 && `. Fields: ${fields.join(', ')}`}
     </p>
   );
 };
