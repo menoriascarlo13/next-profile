@@ -36,9 +36,11 @@ test('menu links go to their section', async ({ isMobile, page }) => {
   await expect(page.locator('#contact')).toContainText('Contact heading');
 });
 
-test('the name goes back to the top', async ({ page }) => {
+test('the name goes back to the top', async ({ isMobile, page }) => {
   await page.goto('/#certificates');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  // The page has to arrive there first, or the browser finishes that scroll instead
+  await expect(getBar(page)).toHaveAttribute('data-small', '');
+  await expect.poll(async () => Math.abs((await getTop(page, '#certificates')) - (isMobile ? 52 : 56))).toBeLessThan(2);
 
   await getName(page).focus();
   await page.keyboard.press('Enter');

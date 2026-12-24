@@ -6,20 +6,21 @@ import { expect, test } from './support/test';
 type PointType = [x: number, y: number];
 
 const SCREEN = { height: 800, width: 390 };
-// 84% of 390px
-const WIDTH = 327.6;
 
 const getMenuButton = (page: Page) => page.getByRole('button', { exact: true, name: 'Menu' });
 const getDialog = (page: Page) => page.getByRole('dialog', { name: 'Menu' });
 const getLayer = (page: Page) => page.locator('.menu-layer');
 const getDrawer = (page: Page) => page.locator('.menu-drawer');
 
-// 0 is open, 1 is closed
+// 0 is open, 1 is closed. Measured from the dialog, because a scrollbar can take up a part of the window.
 const getPosition = (page: Page) =>
   getDrawer(page).evaluate((drawer) => {
     const { left, width } = drawer.getBoundingClientRect();
-    return width ? (left - (window.innerWidth - width)) / width : 1;
+    const { right } = (drawer.parentElement as HTMLElement).getBoundingClientRect();
+    return width ? (left - (right - width)) / width : 1;
   });
+
+const getWidth = (page: Page) => getDrawer(page).evaluate((drawer) => drawer.getBoundingClientRect().width);
 
 const expectOpen = async (page: Page) => {
   await expect(getLayer(page)).toHaveAttribute('data-state', 'open');
@@ -117,7 +118,7 @@ test.describe('on phones', () => {
     await expect(page.locator('.menu-scrim')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.6)');
     expect((await page.locator('main').boundingBox())?.y).toBe(mainTop);
     const box = await getDrawer(page).boundingBox();
-    expect(box?.width).toBeCloseTo(WIDTH, 0);
+    expect(box?.width).toBeCloseTo(0.84 * ((await getLayer(page).boundingBox())?.width ?? 0), 0);
     expect(box?.height).toBe(SCREEN.height);
 
     const links = getDialog(page).getByRole('link');
@@ -179,16 +180,13 @@ test.describe('on phones', () => {
 
   test('it also slides out when the browser closes it by itself', async ({ page }) => {
     await open(page);
-    const position = await getLayer(page).evaluate(async (layer) => {
-      (layer as HTMLDialogElement).close();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 100);
-      });
-      const { left } = (layer.querySelector('.menu-drawer') as HTMLElement).getBoundingClientRect();
-      return left;
-    });
-    expect(position).toBeGreaterThan(SCREEN.width - WIDTH);
-    expect(position).toBeLessThan(SCREEN.width);
+    await getLayer(page).evaluate((layer) => (layer as HTMLDialogElement).close());
+    const sliding = await getLayer(page).evaluate((layer) =>
+      layer
+        .getAnimations({ subtree: true })
+        .map((animation) => (animation instanceof CSSTransition ? animation.transitionProperty : ''))
+    );
+    expect(sliding).toEqual(expect.arrayContaining(['display', 'overlay', 'transform']));
     await expectClosed(page);
     await expect(getMenuButton(page)).toBeFocused();
     await open(page);
@@ -235,16 +233,17 @@ test.describe('on phones', () => {
     await finger.move([300, 37], [200, 40], 300);
 
     await expect(getLayer(page)).toHaveAttribute('data-state', 'dragging');
-    expect(await getPosition(page)).toBeCloseTo(1 - 100 / WIDTH, 2);
+    const width = await getWidth(page);
+    expect(await getPosition(page)).toBeCloseTo(1 - 100 / width, 2);
     expect(Number(await page.locator('.menu-scrim').evaluate((scrim) => getComputedStyle(scrim).opacity))).toBeCloseTo(
-      100 / WIDTH,
+      100 / width,
       2
     );
     const running = await getLayer(page).evaluate((layer) => layer.getAnimations({ subtree: true }).length);
     expect(running).toBe(0);
 
     await finger.move([200, 40], [100, 40], 300);
-    expect(await getPosition(page)).toBeCloseTo(1 - 200 / WIDTH, 2);
+    expect(await getPosition(page)).toBeCloseTo(1 - 200 / width, 2);
     await finger.up();
     await expectOpen(page);
     await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
@@ -337,6 +336,8 @@ test.describe('on phones', () => {
 
   test('the page behind keeps its place', async ({ page }) => {
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 900 }));
+    // Playwright's click scrolls the page a little while the bar still shrinks. A real tap doesn't.
+    await expect(page.locator('.menu-bar')).toHaveCSS('height', '52px');
     await open(page);
     const finger = await getFinger(page);
     await finger.swipe([30, 600], [30, 200], 200);
@@ -407,7 +408,7 @@ test.describe('with reduced motion', () => {
     const finger = await getFinger(page);
     await finger.down([120, 200]);
     await finger.move([120, 200], [180, 200], 200);
-    expect(await getPosition(page)).toBeCloseTo(60 / WIDTH, 2);
+    expect(await getPosition(page)).toBeCloseTo(60 / (await getWidth(page)), 2);
     await finger.up();
     // Clicks right after a drag are ignored
     await page.waitForTimeout(100);
