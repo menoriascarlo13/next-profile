@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this site. Entries are added by [release-please](https://github.com/googleapis/release-please) from commit titles, so don't add new ones by hand.
+All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
 ## [1.0.1](https://github.com/menoriascarlo13/next-profile/compare/v1.0.0...v1.0.1) (2026-12-24)
 
