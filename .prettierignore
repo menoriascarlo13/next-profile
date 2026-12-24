@@ -4,6 +4,8 @@ package-lock.json
 CHANGELOG.md
 /build
 /coverage
+/playwright-report
+/test-results
 /node_modules
 /.next
 /.husky
