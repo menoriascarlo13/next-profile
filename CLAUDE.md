@@ -53,6 +53,19 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The menu, the filter names and the control text are the only page text in the code.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
 
+### Animations
+
+All movement is CSS in `src/styles/animations.css`, with no library. An element's normal style is its finished look, and only a keyframe's `from` holds the start, so the page is complete without JavaScript, with reduced motion and on paper. Keep every animation inside the `prefers-reduced-motion: no-preference` query there, and check the same setting before any scripted movement.
+
+- `src/hooks/usePlayOnView.ts` runs once, in `Page.tsx`, for everything inside `<main>`. Blocks only add attributes: `data-enter='title'` on a heading, `data-enter=''` on an item, `data-anim=''` on a scene and `data-replay=''` on the card around it (plays again on mouse hover). A new block needs the first two to enter like the rest.
+- The hook adds the classes `enter`, `hold`, `play` and `wait` in the browser. They must never be in the server HTML.
+- Until the hook has started, `[data-enter]` items stay hidden, so their finished look doesn't flash. They appear by themselves after 3 seconds if the scripts fail.
+- The headline and photo in the `hero` play from CSS alone. `getTitleWords.ts` guesses which words are on the second line.
+- Delays, durations and distances go through `src/tools/getTiming.ts`. Everything plays once, within 2.5 seconds. Only the dots of the chat repeat.
+- `src/components/Drawings/` holds the ten animated drawings (360 x 240, the five site colours, Arial). `service.animation` and `project.animation` in Storyblok pick one by the names in `Drawings/index.ts`. Without a name, or with an unknown one, `Illustration` shows `image`. `image.alt` is the label in both cases.
+- To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
+- Certificates slide with the View Transitions API (`src/tools/startTransition.ts`). Only they have a `view-transition-name`; the root has none, so the rest of the page doesn't fade.
+
 ### AI chat
 
 `src/blocks/Assistant.tsx` posts a question to `src/pages/api/assistant.ts`, which asks Claude Haiku 5.5 (`src/assistant/`).
@@ -64,9 +77,10 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 ### Storyblok setup script
 
-`npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.
+`npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text, and the Launch 3 `animation` field and its values, through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.
 
 - It reads `STORYBLOK_PERSONAL_ACCESS_TOKEN` from `.env.local`. That token can change the whole space: never commit it, add it to Vercel or use it in `src/`.
+- It sets `animation` only where the original drawing is still the `image`.
 - It fills empty fields and replaces only text that is still exactly the Launch 1 text. It saves a draft, never publishes, and stops when someone else's changes are unpublished. Backups go to `storyblok-backups/`.
 - Ask before running it with `--apply`.
 - The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (360 x 240, flat shapes, the five site colours, Arial for text).
@@ -110,7 +124,7 @@ Much of the repo is left over from an earlier starter/e-commerce project. Check 
 
 - **Images:** use `@/components/Image/Image`, not `next/image`. It defaults to `fill`, so the parent needs `relative` positioning and a size. Its custom loader means remote domains need no `next.config.js` entry.
 - **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
-- **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows, gradients or fade-ins. Sections on a light background set `--focus-color`, so the focus outline stays visible.
+- **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows or gradients, and no movement other than under Animations. Sections on a light background set `--focus-color`, so the focus outline stays visible.
 - **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses.
 - **Logging:** use `Consoler({ type, message, err })` from `@/services/consoler`.
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.

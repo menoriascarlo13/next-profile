@@ -34,7 +34,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
   const getLabel = (name: string) => (name === ALL_FILTER ? `${ALL_FILTER} ${total}` : name);
 
   return (
-    <div className='mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:mb-8'>
+    <div className='mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:mb-8' data-enter=''>
       <div className='w-full md:hidden'>
         {/* Kept apart from the select, whose options would otherwise become part of the label */}
         {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}

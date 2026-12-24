@@ -45,20 +45,26 @@ const SiteHeader = ({ items }: { items: MenuItemType[] }) => {
           >
             {isOpen ? 'Close' : 'Menu'}
           </button>
-          <nav aria-label='Main' className={clsx('w-full md:block md:w-auto', !isOpen && 'hidden')} id={menuId}>
-            <ul className='mt-3 flex flex-col rounded-button bg-ube-dark px-5 py-2 text-[22px] md:mt-0 md:flex-row md:flex-wrap md:gap-x-7 md:bg-transparent md:p-0 md:text-lg'>
-              {items.map(({ anchor, label }) => (
-                <li key={anchor}>
-                  <a
-                    className='block py-3 leading-normal hover:underline md:py-2.5'
-                    href={`#${anchor}`}
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav
+            aria-label='Main'
+            className={clsx('w-full md:block md:w-auto', isOpen ? 'open grid grid-rows-[1fr]' : 'hidden')}
+            id={menuId}
+          >
+            <div className='min-h-0 overflow-hidden md:overflow-visible'>
+              <ul className='mt-3 flex flex-col rounded-button bg-ube-dark px-5 py-2 text-[22px] md:mt-0 md:flex-row md:flex-wrap md:gap-x-7 md:bg-transparent md:p-0 md:text-lg'>
+                {items.map(({ anchor, label }) => (
+                  <li key={anchor}>
+                    <a
+                      className='block py-3 leading-normal hover:underline md:py-2.5'
+                      href={`#${anchor}`}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
         </>
       )}

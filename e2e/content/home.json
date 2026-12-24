@@ -60,7 +60,8 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Service drawing 1"
-            }
+            },
+            "animation": "shopify-themes"
           },
           {
             "_uid": "sv2",
@@ -70,7 +71,8 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Service drawing 2"
-            }
+            },
+            "animation": "not-a-drawing"
           },
           {
             "_uid": "sv3",
@@ -80,7 +82,8 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Service drawing 3"
-            }
+            },
+            "animation": ""
           },
           {
             "_uid": "sv4",
@@ -111,7 +114,8 @@
             "link_label": "",
             "url": {
               "cached_url": ""
-            }
+            },
+            "animation": "jira"
           },
           {
             "_uid": "p2",

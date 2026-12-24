@@ -121,6 +121,47 @@ test.describe('storyblok:setup', () => {
     expect(hero.links).toHaveLength(2);
   });
 
+  test('items from Launch 2 get their animation, except where the image was replaced', async () => {
+    const backup = test.info().outputPath('backup');
+    await runSetup(storyblok.url, backup, ['--apply']);
+
+    // As Launch 2 left it: no field, no values, and one drawing replaced by hand
+    const { components, story } = storyblok.state;
+    const services = find(story.content.body, 'services').items;
+    const projects = find(story.content.body, 'projects').items;
+    [...services, ...projects].forEach((item: any) => Reflect.deleteProperty(item, 'animation'));
+    components
+      .filter(({ name }) => ['project', 'service'].includes(name))
+      .forEach(({ schema }) => Reflect.deleteProperty(schema, 'animation'));
+    services[1].image.filename = 'https://a-us.storyblok.com/f/1015545/x/1/my-own.svg';
+    services[2].animation = 'redirects';
+    story.unpublished_changes = false;
+
+    const preview = await runSetup(storyblok.url, backup);
+    expect(preview.output).toContain('service: add animation');
+    expect(preview.output).toContain('project "Quick add": animation "quick-add"');
+
+    await runSetup(storyblok.url, backup, ['--apply']);
+    const { body } = storyblok.state.story.content;
+    expect(find(body, 'services').items.map((item: any) => item.animation)).toEqual([
+      'shopify-themes',
+      undefined,
+      'redirects',
+      'integrations'
+    ]);
+    expect(find(body, 'projects').items.map((item: any) => item.animation)).toEqual([
+      'redirects',
+      'claude-shopify',
+      'jira',
+      'quick-add',
+      'date-picker',
+      'website'
+    ]);
+    const service = storyblok.state.components.find(({ name }) => name === 'service');
+    expect(service?.schema.animation.type).toBe('option');
+    expect(service?.schema.animation.options).toHaveLength(10);
+  });
+
   test('unpublished changes stop it before it writes anything', async () => {
     storyblok.state.story.unpublished_changes = true;
     const { code, output } = await runSetup(storyblok.url, test.info().outputPath('backup'), ['--apply']);

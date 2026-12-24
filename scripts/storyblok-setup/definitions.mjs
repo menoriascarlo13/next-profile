@@ -8,6 +8,26 @@ const text = (options) => ({ type: 'text', ...options });
 const image = () => ({ filetypes: ['images'], type: 'asset' });
 const blocks = (...names) => ({ component_whitelist: names, restrict_components: true, type: 'bloks' });
 
+/** The animated drawings, by the still image each one replaces. The values are the names in src/components/Drawings. */
+export const ANIMATIONS = {
+  'project-claude-shopify.svg': { name: 'Claude connected to Shopify', value: 'claude-shopify' },
+  'project-date-picker.svg': { name: 'Booking date picker', value: 'date-picker' },
+  'project-jira.svg': { name: 'Pull requests that update Jira', value: 'jira' },
+  'project-quick-add.svg': { name: 'Quick add', value: 'quick-add' },
+  'project-redirects.svg': { name: 'Redirects for 11 markets', value: 'redirects' },
+  'project-website.svg': { name: 'This website', value: 'website' },
+  'service-ai-automation.svg': { name: 'AI and automation', value: 'ai-automation' },
+  'service-integrations.svg': { name: 'Integrations', value: 'integrations' },
+  'service-react-sites.svg': { name: 'React sites', value: 'react-sites' },
+  'service-shopify-themes.svg': { name: 'Shopify themes', value: 'shopify-themes' }
+};
+
+const animation = () => ({
+  description: 'Animated drawing shown instead of the image. Leave empty to show the image.',
+  options: Object.values(ANIMATIONS),
+  type: 'option'
+});
+
 /** Fields by block. A block that doesn't exist yet is created with these fields. */
 export const BLOCKS = {
   assistant: {
@@ -18,9 +38,16 @@ export const BLOCKS = {
   certificates: { title: text() },
   experience: { steps: blocks('step') },
   hero: { intro: text(), links: blocks('button') },
-  project: { image: image(), link_label: text(), stack: text(), title: text(), url: { type: 'multilink' } },
+  project: {
+    animation: animation(),
+    image: image(),
+    link_label: text(),
+    stack: text(),
+    title: text(),
+    url: { type: 'multilink' }
+  },
   projects: { items: blocks('project'), title: text() },
-  service: { description: text({ max_length: 40 }), image: image(), title: text() },
+  service: { animation: animation(), description: text({ max_length: 40 }), image: image(), title: text() },
   services: { items: blocks('service'), title: text() },
   showcase: { tools: blocks('tool'), tools_title: text() },
   step: { image: image(), note: text(), title: text() },
@@ -57,8 +84,20 @@ const EMAIL = 'mailto:menoriasjcarlo@gmail.com';
 const $image = (name) => ({ $image: name });
 const $link = (url) => ({ $link: url });
 
-const service = (title, description, file) => ({ component: 'service', description, image: $image(file), title });
-const project = (title, stack, file) => ({ component: 'project', image: $image(file), stack, title });
+const service = (title, description, file) => ({
+  animation: ANIMATIONS[file].value,
+  component: 'service',
+  description,
+  image: $image(file),
+  title
+});
+const project = (title, stack, file) => ({
+  animation: ANIMATIONS[file].value,
+  component: 'project',
+  image: $image(file),
+  stack,
+  title
+});
 const step = (title, note, file) => ({ component: 'step', image: $image(file), note, title });
 const button = (label, url) => ({ component: 'button', label, url: $link(url) });
 

@@ -7,10 +7,14 @@ const CmsBar = ({ blok, className }: { blok: any; className: string }) => {
   const fields = Object.keys(blok).filter(isField);
 
   return (
-    <p className={clsx('section-frame break-words py-2.5', className)}>
-      Storyblok block: <strong>{blok.component}</strong>
-      {fields.length > 0 && `. Fields: ${fields.join(', ')}`}
-    </p>
+    <div className={clsx('open grid grid-rows-[1fr]', className)}>
+      <div className='min-h-0 overflow-hidden'>
+        <p className='section-frame break-words py-2.5'>
+          Storyblok block: <strong>{blok.component}</strong>
+          {fields.length > 0 && `. Fields: ${fields.join(', ')}`}
+        </p>
+      </div>
+    </div>
   );
 };
 

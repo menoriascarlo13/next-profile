@@ -16,22 +16,30 @@ const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
         {...storyblokEditable(blok)}
         className='flex flex-col gap-2 text-xl font-bold leading-[1.3] md:flex-row md:flex-wrap md:gap-x-[72px] md:gap-y-3 md:text-[28px]'
       >
-        {blok.title && <p>{blok.title}</p>}
-        {blok.description && <p>{blok.description}</p>}
+        {blok.title && <p data-enter=''>{blok.title}</p>}
+        {blok.description && <p data-enter=''>{blok.description}</p>}
       </section>
     );
   }
 
   return (
     <section {...storyblokEditable(blok)} id={anchor}>
-      {blok.title && <h2 className={headingClassName}>{blok.title}</h2>}
-      {blok.description && <p className='mb-7 md:mb-10 md:text-xl'>{blok.description}</p>}
+      {blok.title && (
+        <h2 className={headingClassName} data-enter='title'>
+          {blok.title}
+        </h2>
+      )}
+      {blok.description && (
+        <p className='mb-7 md:mb-10 md:text-xl' data-enter=''>
+          {blok.description}
+        </p>
+      )}
       <ul className='grid grid-cols-3 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-10 md:gap-y-11 lg:grid-cols-6'>
         {icons.map(({ alt, filename, id }: any) => {
           const { boxClassName = 'w-full', imageClassName } = getLogo(filename);
 
           return (
-            <li key={id} className='flex flex-col items-center gap-3 text-center text-base font-semibold'>
+            <li key={id} className='flex flex-col items-center gap-3 text-center text-base font-semibold' data-enter=''>
               <span className='flex h-[52px] w-full items-center justify-center md:h-[76px]'>
                 <span className={clsx('relative block h-full max-w-[88px] md:max-w-[132px]', boxClassName)}>
                   {/* The name under it already says what the logo is */}
@@ -51,13 +59,13 @@ const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
       {tools.length > 0 && (
         <>
           {blok.tools_title && (
-            <h3 className='mb-[18px] mt-14 text-[26px] leading-[1.2] md:mb-[18px] md:text-[26px]'>
+            <h3 className='mb-[18px] mt-14 text-[26px] leading-[1.2] md:mb-[18px] md:text-[26px]' data-enter=''>
               {blok.tools_title}
             </h3>
           )}
           <ul className={clsx('flex flex-wrap gap-3', !blok.tools_title && 'mt-14')}>
             {tools.map(({ _uid, title }: any) => (
-              <li key={_uid} className='rounded-button bg-lilac px-5 py-3 font-bold'>
+              <li key={_uid} className='rounded-button bg-lilac px-5 py-3 font-bold' data-enter=''>
                 {title}
               </li>
             ))}

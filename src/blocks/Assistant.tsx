@@ -2,6 +2,7 @@ import { storyblokEditable } from '@storyblok/react';
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { ASSISTANT_ENDPOINT, MAX_QUESTION_LENGTH } from '@/configs/assistant';
+import getTiming from '@/tools/getTiming';
 
 const ERROR = 'Sorry, that did not work. Please try again, or use the contact section below.';
 const ERROR_TOO_MANY = 'You have asked a lot of questions. Please try again in 10 minutes.';
@@ -70,8 +71,12 @@ const Assistant = ({ blok, headingClassName, id }: any) => {
       className='grid items-center gap-x-14 gap-y-5 [&>*]:min-w-0 lg:grid-cols-2'
       id={id}
     >
-      {blok.title && <h2 className={`${headingClassName} md:!mb-0`}>{blok.title}</h2>}
-      <div className='rounded-button bg-ube-dark p-5 md:p-9'>
+      {blok.title && (
+        <h2 className={`${headingClassName} md:!mb-0`} data-enter='title'>
+          {blok.title}
+        </h2>
+      )}
+      <div className='rounded-button bg-ube-dark p-5 md:p-9' data-enter=''>
         {!exchange && suggestions.length > 0 && (
           <ul className='mb-7 flex flex-wrap gap-2.5'>
             {suggestions.map((suggestion) => (
@@ -94,10 +99,22 @@ const Assistant = ({ blok, headingClassName, id }: any) => {
               <p className='max-w-full self-end break-words rounded-button bg-lilac px-5 py-3 text-ube'>
                 {exchange.question}
               </p>
-              <p className='whitespace-pre-line break-words'>{exchange.answer}</p>
+              <p key={exchange.answer} className='answer whitespace-pre-line break-words'>
+                {exchange.answer}
+              </p>
             </div>
           )}
-          {isWaiting && <p className='mb-4'>Looking for an answer…</p>}
+          {isWaiting && (
+            <p className='mb-4'>
+              Looking for an answer
+              <span className='sr-only'>…</span>
+              <span aria-hidden='true' className='ml-2 inline-flex gap-[7px]'>
+                {[0, 0.15, 0.3].map((delay) => (
+                  <span key={delay} className='dot h-2 w-2 rounded-full bg-mango' style={getTiming({ delay })} />
+                ))}
+              </span>
+            </p>
+          )}
         </div>
         <form className='flex flex-col gap-3 md:flex-row' onSubmit={onSubmit}>
           <input
