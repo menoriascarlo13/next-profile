@@ -1,48 +1,72 @@
 import { storyblokEditable } from '@storyblok/react';
-import Link from 'next/link';
 
 import Image from '@/components/Image/Image';
+import getLinkUrl from '@/tools/getLinkUrl';
 
-const hasUrl = ({ url }: any) => Boolean(url?.cached_url);
+// The button's field holds a plain email address
+const getMailUrl = (link: any) => {
+  const email = String(link?.cached_url || '')
+    .trim()
+    .replace(/^mailto:/i, '');
 
-const Contact = ({ blok }: any) => {
-  const buttons = (blok.button ?? []).filter(hasUrl);
-  const socials = (blok.socials ?? []).filter(hasUrl);
+  return email && `mailto:${email}`;
+};
+
+const Contact = ({ blok, id }: any) => {
+  const socials = (blok.socials ?? []).filter(
+    ({ icon, label, url }: any) => getLinkUrl(url) && (icon?.filename || label)
+  );
+  const buttons = (blok.button ?? []).filter(({ label, url }: any) => label && getMailUrl(url));
+  const hasLinks = socials.length > 0 || buttons.length > 0;
+
+  if (!blok.title && !blok.description && !hasLinks) return null;
 
   return (
-    <section {...storyblokEditable(blok)} className='px-5 lg:px-20'>
-      <div
-        className='max-w-[865px] w-full bg-[#121120] rounded-lg my-0 mx-auto p-9 grid lg:grid-cols-12 gap-[14px] lg:gap-[0]'
-        style={{
-          filter: 'drop-shadow(0px 0px 15px #702FD2)'
-        }}
-      >
-        <div className='lg:col-span-7 gap-[14px] flex flex-col text-center lg:text-left'>
-          {blok.title && <p className='font-semibold text-lg'>{blok.title}</p>}
-          {blok.description && <p className='font-medium text-sm opacity-60 lg:max-w-[419px]'>{blok.description}</p>}
-        </div>
-        <div className='lg:col-span-5 gap-[32px] flex flex-col justify-center items-center lg:justify-start lg:items-start'>
-          <div className='flex gap-[10px]'>
-            {socials.map(({ _uid, icon, label, url }: any) => (
-              <Link
-                key={_uid}
-                className='overflow-hidden w-[24px] h-[24px] block relative transition-opacity hover:opacity-50'
-                href={url.cached_url}
-                target='_blank'
-              >
-                <Image alt={label} height={24} sizes='24px' src={icon?.filename} width={24} />
-              </Link>
-            ))}
-          </div>
-          <div>
-            {buttons.map(({ _uid, label, url }: any) => (
-              <Link key={_uid} className='button tertiary' href={`mailto:${url.cached_url}`} target='_blank'>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
+    <section
+      {...storyblokEditable(blok)}
+      className='flex flex-wrap items-end justify-between gap-x-16 gap-y-9 md:[&>*]:min-w-0'
+      id={id}
+    >
+      <div className='max-w-[640px] flex-[1_1_100%] md:flex-[1_1_480px]'>
+        {blok.title && <p className='mb-2.5 text-[22px] font-bold leading-[1.3] md:text-[26px]'>{blok.title}</p>}
+        {blok.description && <p>{blok.description}</p>}
       </div>
+      {hasLinks && (
+        <div className='flex w-full flex-col gap-5 md:w-auto md:flex-row md:flex-wrap md:items-center'>
+          {socials.length > 0 && (
+            <ul className='flex flex-wrap gap-3.5'>
+              {socials.map(({ _uid, icon, label, url }: any) => {
+                const href = getLinkUrl(url);
+                const newTab = /^https?:/i.test(href ?? '') ? { rel: 'noopener noreferrer', target: '_blank' } : {};
+
+                return (
+                  <li key={_uid}>
+                    <a
+                      aria-label={label || href}
+                      className='flex h-[60px] min-w-[60px] items-center justify-center rounded-full bg-white text-ube'
+                      href={href}
+                      {...newTab}
+                    >
+                      {icon?.filename ? (
+                        <span className='relative block h-8 w-8'>
+                          <Image placeholder='empty' sizes='32px' src={icon.filename} />
+                        </span>
+                      ) : (
+                        <span className='px-5'>{label}</span>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {buttons.map(({ _uid, label, url }: any) => (
+            <a key={_uid} className='button primary' href={getMailUrl(url)}>
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

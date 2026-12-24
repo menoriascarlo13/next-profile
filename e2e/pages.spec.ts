@@ -53,13 +53,12 @@ test.describe('error pages', () => {
   });
 });
 
-test.describe('narrow screens', () => {
-  test.use({ viewport: { height: 640, width: 320 } });
-
-  test('home page does not scroll sideways', async ({ page }) => {
+[320, 390, 820, 1024, 1280, 1920].forEach((width) => {
+  test(`home page does not scroll sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width });
     await page.goto('/');
 
     await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 });

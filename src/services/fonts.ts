@@ -1,11 +1,19 @@
 /* eslint-disable import/prefer-default-export */
-import { Figtree } from 'next/font/google';
+import { Big_Shoulders as BigShoulders, Wix_Madefor_Text as WixMadeforText } from 'next/font/google';
 import localFont from 'next/font/local';
 
-export const figtree = Figtree({
-  style: ['normal', 'italic'],
+export const heading = BigShoulders({
+  // Next.js has no metrics for this font, so it can't size a fallback to match
+  adjustFontFallback: false,
+  // Optical size: browsers then use the narrower display shapes for large text, as in the design
+  axes: ['opsz'],
   subsets: ['latin'],
-  variable: '--font-figtree'
+  variable: '--font-heading'
+});
+
+export const body = WixMadeforText({
+  subsets: ['latin'],
+  variable: '--font-body'
 });
 
 export const anicons = localFont({

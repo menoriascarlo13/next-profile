@@ -9,7 +9,7 @@ const ErrorMessage = ({ title }: { title: string }) => (
       <title>{`${title} | ${BRAND_NAME}`}</title>
     </Head>
     <h1>{title}</h1>
-    <Link className='button tertiary' href='/'>
+    <Link className='button primary' href='/'>
       Back to homepage
     </Link>
   </main>

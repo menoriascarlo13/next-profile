@@ -5,7 +5,6 @@
 @import "custom-base.css";
 @import "custom-components.css";
 @import "custom-utilities.css";
-@import "swiper.css";
 
 * {
   -webkit-tap-highlight-color: transparent;

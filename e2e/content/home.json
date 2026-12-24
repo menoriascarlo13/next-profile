@@ -25,6 +25,8 @@
           { "id": 3, "filename": "/400.svg", "alt": "Icon three" }
         ]
       },
+      { "_uid": "years", "component": "experience", "title": "Years heading" },
+      { "_uid": "career", "component": "showcase", "title": "Career title", "description": "Career description" },
       { "_uid": "experience", "component": "experience", "title": "Experience title" },
       {
         "_uid": "certificates",
@@ -46,11 +48,16 @@
             "url": { "cached_url": "" }
           },
           { "_uid": "c3", "title": "Certificate 3", "description": "Description 3" },
-          { "_uid": "c4", "title": "Certificate 4", "description": "Description 4" },
-          { "_uid": "c5", "title": "Certificate 5", "description": "Description 5" }
+          { "_uid": "c4", "title": "Certificate 4", "description": "Node.js" },
+          { "_uid": "c5", "title": "Certificate 5", "description": "React.js" },
+          { "_uid": "c6", "title": "Certificate 6 with REACT", "description": "Description 6" },
+          { "_uid": "c7", "title": "Certificate 7", "description": "TypeScript · React" },
+          { "_uid": "c8", "title": "Certificate 8", "description": "Liquid" },
+          { "_uid": "c9", "title": "Certificate 9", "description": "react" },
+          { "_uid": "c10", "title": "Certificate 10", "description": "React" },
+          { "_uid": "c11", "title": "Certificate 11", "description": "Description 11" }
         ]
       },
-      { "_uid": "spacer", "component": "spacer" },
       {
         "_uid": "headline",
         "component": "headline",
@@ -59,6 +66,8 @@
         "paragraph": "Headline paragraph",
         "textPosition": "center"
       },
+      { "_uid": "contact-heading", "component": "experience", "title": "Contact heading" },
+      { "_uid": "spacer", "component": "spacer" },
       {
         "_uid": "contact",
         "component": "contact",

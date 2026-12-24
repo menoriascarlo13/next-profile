@@ -28,7 +28,7 @@ const Pages = (props: PagePropType) => {
         <Seo story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
         {haveStoryblokComponents && <StoryblokComponent blok={storyBlok?.content} />}
-        <div className='mt-20 mx-auto text-center px-5 lg:px-20'>Copyright @{year}</div>
+        <footer className='section-frame pb-8 pt-14 text-base md:pb-10 md:pt-[88px]'>Copyright @{year}</footer>
       </>
     );
   } catch (err) {

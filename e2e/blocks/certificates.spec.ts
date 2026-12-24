@@ -1,28 +1,49 @@
 import type { Page } from '@playwright/test';
 
+import home from '../content/home.json';
 import { expect, test } from '../support/test';
 
-const getCards = (page: Page) => page.locator('[class*="Card_Card"]');
-const getLoadMore = (page: Page) => page.getByRole('button', { name: /Certificates$/ });
+const getCards = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: /^Certificate \d/ });
+const getShowMore = (page: Page) => page.getByRole('button', { name: /^Show more/ });
 
-test('certificates load in steps until all are shown', async ({ page }) => {
-  await page.goto('/');
+const FILTERS = [
+  { count: 11, name: 'All' },
+  { count: 1, name: 'Shopify' },
+  { count: 5, name: 'React' },
+  { count: 1, name: 'TypeScript' },
+  { count: 1, name: 'Node.js' }
+];
 
-  // Two or four at a time, depending on the screen and on when the page finished loading
-  await expect(getLoadMore(page)).toHaveText(/^[24]\/5 Certificates$/);
-  await expect(page.getByText('Certificate 5', { exact: true })).toHaveCount(0);
+const pickFilter = async (page: Page, name: string) => {
+  const select = page.getByLabel('Filter', { exact: true });
 
-  await expect(async () => {
-    if (await getLoadMore(page).isVisible()) await getLoadMore(page).click();
-    await expect(getLoadMore(page)).toBeHidden({ timeout: 100 });
-  }).toPass();
+  if (await select.isVisible()) {
+    await select.selectOption(name);
+  } else {
+    await page.getByRole('button', { exact: true, name: name === 'All' ? 'All 11' : name }).click();
+  }
+};
 
-  await expect(getCards(page)).toHaveCount(5);
+/* eslint-disable no-await-in-loop -- each click depends on the one before it */
+const showAll = async (page: Page, total: number, step: number) => {
+  for (let shown = step; shown < total; shown += step) {
+    await expect(getShowMore(page)).toHaveText(`Show more (${shown} of ${total})`);
+    await expect(getCards(page)).toHaveCount(shown);
+    await getShowMore(page).click();
+  }
+  await expect(getShowMore(page)).toHaveCount(0);
+  await expect(getCards(page)).toHaveCount(total);
+};
+/* eslint-enable no-await-in-loop */
 
-  // Cards fade in once they are scrolled to
-  await page.getByText('Certificate 5', { exact: true }).scrollIntoViewIfNeeded();
-  await expect(getCards(page).last()).toHaveCSS('opacity', '1');
-  await expect(getCards(page).last()).toContainText('Description 5');
+test('sample content has the number of certificates the tests expect', () => {
+  const block = home.content.body.find(({ component }) => component === 'certificates');
+
+  expect(block?.certificate).toHaveLength(11);
 });
 
 test('certificates link only when they have a URL', async ({ page }) => {
@@ -36,24 +57,126 @@ test('certificates link only when they have a URL', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Certificate 2' })).toHaveCount(0);
 });
 
+test('certificates leave out their description and logo', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByText('Certificate 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Description 1', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Logo 1' })).toHaveCount(0);
+});
+
+test('filters without a match are hidden', async ({ isMobile, page }) => {
+  await page.goto('/');
+
+  const names = ['All 11', ...FILTERS.slice(1).map(({ name }) => name)];
+  const options = isMobile
+    ? page.getByLabel('Filter', { exact: true }).getByRole('option')
+    : page.getByRole('group', { name: 'Filter certificates' }).getByRole('button');
+
+  await expect(options).toHaveText(names);
+});
+
+test('show more goes away once every certificate is shown', async ({ page }) => {
+  await page.goto('/certificates-even');
+
+  await expect(getCards(page)).toHaveCount(4);
+  await expect(getShowMore(page)).toHaveCount(0);
+});
+
 test('certificates without their list do not break the page', async ({ page }) => {
   const response = await page.goto('/certificates-missing-list');
 
   expect(response?.status()).toBe(200);
   await expect(page.getByText(/^Copyright/)).toBeVisible();
-  await expect(getLoadMore(page)).toHaveCount(0);
+  await expect(getShowMore(page)).toHaveCount(0);
 });
 
-test.describe('even number of certificates', () => {
-  // Below 1024px the step is always two, so the result doesn't depend on timing
+test.describe('on small screens', () => {
   test.use({ viewport: { height: 900, width: 800 } });
 
-  test('load more goes away once every certificate is shown', async ({ page }) => {
-    await page.goto('/certificates-even');
-    await expect(getLoadMore(page)).toHaveText('2/4 Certificates');
-    await getLoadMore(page).click();
+  FILTERS.forEach(({ count, name }) => {
+    test(`${name} shows every match, two per row`, async ({ page }) => {
+      await page.goto('/');
+      await pickFilter(page, name);
+      await showAll(page, count, 4);
+      await expect(page.getByRole('group', { name: 'Certificates per row' })).toBeHidden();
+    });
+  });
+});
 
+test.describe('on large screens', () => {
+  test.use({ viewport: { height: 900, width: 1280 } });
+
+  [2, 3, 4].forEach((view) => {
+    FILTERS.forEach(({ count, name }) => {
+      test(`${name} shows every match, ${view} per row`, async ({ page }) => {
+        await page.goto('/');
+        await page.getByRole('button', { name: `${view} per row` }).click();
+        await pickFilter(page, name);
+        await showAll(page, count, view * 2);
+        await expect(page.getByRole('button', { name: `${view} per row` })).toHaveAttribute('aria-pressed', 'true');
+
+        const tops = await getCards(page).evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+        expect(tops.filter((top) => top === tops[0])).toHaveLength(Math.min(view, count));
+      });
+    });
+  });
+
+  test('two certificates per row is the default', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('button', { name: '2 per row' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(getShowMore(page)).toHaveText('Show more (4 of 11)');
+  });
+
+  test('changing the filter or the view goes back to the first rows', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: '4 per row' }).click();
+    await expect(getShowMore(page)).toHaveText('Show more (8 of 11)');
+    await getShowMore(page).click();
+    await expect(getCards(page)).toHaveCount(11);
+
+    await page.getByRole('button', { name: '2 per row' }).click();
     await expect(getCards(page)).toHaveCount(4);
-    await expect(getLoadMore(page)).toBeHidden({ timeout: 1000 });
+
+    await getShowMore(page).click();
+    await expect(getCards(page)).toHaveCount(8);
+    await page.getByRole('button', { exact: true, name: 'React' }).click();
+    await expect(getCards(page)).toHaveCount(4);
+    await expect(page.getByRole('button', { exact: true, name: 'React' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[aria-live="polite"]')).toHaveText('React: 4 of 5 certificates shown');
+  });
+
+  test('the view is remembered', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: '3 per row' }).click();
+    await page.reload();
+
+    await expect(page.getByRole('button', { name: '3 per row' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(getCards(page)).toHaveCount(6);
+  });
+
+  test('the view still works when localStorage is blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get: () => {
+          throw new DOMException('Blocked', 'SecurityError');
+        }
+      });
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: '3 per row' }).click();
+
+    await expect(getCards(page)).toHaveCount(6);
+  });
+
+  test('the last show more moves focus to the first new certificate', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: '4 per row' }).click();
+    await expect(getShowMore(page)).toHaveText('Show more (8 of 11)');
+    await getShowMore(page).focus();
+    await page.keyboard.press('Enter');
+
+    await expect(getCards(page).nth(8)).toBeFocused();
   });
 });

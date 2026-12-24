@@ -2,11 +2,11 @@ import '@/styles/globals.css';
 
 import type { AppProps } from 'next/app';
 
-import { anicons, figtree } from '@/services/fonts';
+import { anicons, body, heading } from '@/services/fonts';
 
 const App = ({ Component, pageProps }: AppProps) => {
   return (
-    <div className={`${anicons.variable} ${figtree.variable}`}>
+    <div className={`${anicons.variable} ${body.variable} ${heading.variable} font-body`}>
       {/* <div className='font-anicons icon'>A</div> */}
       <Component {...pageProps} />
     </div>

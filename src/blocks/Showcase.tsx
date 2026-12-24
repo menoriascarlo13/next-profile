@@ -1,52 +1,51 @@
-/* eslint-disable react/prop-types */
 import { storyblokEditable } from '@storyblok/react';
-import { Autoplay } from 'swiper/modules';
+import clsx from 'clsx';
 
-import Carousel from '@/components/Carousel/Carousel';
 import Image from '@/components/Image/Image';
+import getLogo from '@/configs/logos';
 
-// Swiper loops by moving slides, not copying them, so a short list leaves gaps on wide screens.
-// Slides take up 200px each including spacing. 32 fill a 3840px screen, and leave the spares
-// Swiper asks for (it logs a warning otherwise) on screens up to 1920px.
-const MIN_SLIDES = 32;
+const Showcase = ({ blok, id: anchor }: any) => {
+  const icons = (blok.icons ?? []).filter(({ filename }: any) => filename);
 
-const Showcase = ({ blok }: any) => {
-  const icons = blok?.icons ?? [];
-  const copies = icons.length > 0 ? Math.ceil(MIN_SLIDES / icons.length) : 0;
-  const slides = Array.from({ length: copies }, (_, copy) => icons.map((icon: any) => ({ ...icon, copy }))).flat();
+  if (icons.length === 0) {
+    if (!blok.title && !blok.description) return null;
+
+    return (
+      <section
+        {...storyblokEditable(blok)}
+        className='flex flex-col gap-2 text-xl font-bold leading-[1.3] md:flex-row md:flex-wrap md:gap-x-[72px] md:gap-y-3 md:text-[28px]'
+      >
+        {blok.title && <p>{blok.title}</p>}
+        {blok.description && <p>{blok.description}</p>}
+      </section>
+    );
+  }
 
   return (
-    <section {...storyblokEditable(blok)} className='py-5 md:py-28'>
-      <div className='text-center px-5 lg:px-20'>
-        {blok?.title && <p className='text-[20px]'>{blok.title}</p>}
-        {blok?.description && <p className='text-[18px] opacity-30'>{blok.description}</p>}
-      </div>
-      {slides.length > 0 && (
-        <div className='block overflow-hidden mt-[100px]'>
-          <Carousel
-            allowTouchMove={false}
-            autoplay={{
-              delay: 1
-            }}
-            centeredSlides
-            className='w-full ease-linear-swiper swiper-slide-w-auto'
-            loop
-            modules={[Autoplay]}
-            slidesPerView='auto'
-            spaceBetween={100}
-            speed={5000}
-          >
-            {slides.map(({ alt, copy, filename, id }: any) => (
-              <Image
-                key={`${copy}-${id}`}
-                alt={copy === 0 ? alt : ''}
-                className='my-0 mx-auto w-auto object-contain object-center'
-                src={filename}
-              />
-            ))}
-          </Carousel>
-        </div>
+    <section {...storyblokEditable(blok)} id={anchor}>
+      {blok.title && (
+        <h2 className='mb-3.5 max-w-[20ch] text-balance text-[clamp(40px,5vw,64px)] leading-[1.05]'>{blok.title}</h2>
       )}
+      {blok.description && <p className='md:text-xl'>{blok.description}</p>}
+      <ul className='mt-11 grid grid-cols-3 gap-x-4 gap-y-9 first:mt-0 md:mt-16 md:grid-cols-6 lg:gap-x-6 lg:gap-y-14 xl:gap-x-10'>
+        {icons.map(({ alt, filename, id }: any) => {
+          const { boxClassName = 'w-full', imageClassName } = getLogo(filename);
+
+          return (
+            <li key={id} className='flex h-14 items-center justify-center lg:h-[84px]'>
+              <div className={clsx('relative h-full max-w-[92px] lg:max-w-[150px]', boxClassName)}>
+                <Image
+                  alt={alt || ''}
+                  className={imageClassName}
+                  placeholder='empty'
+                  sizes='(min-width: 1024px) 150px, 92px'
+                  src={filename}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 };

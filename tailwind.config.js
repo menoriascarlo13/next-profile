@@ -9,14 +9,22 @@ module.exports = {
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))'
+      borderRadius: {
+        button: '6px'
+      },
+      colors: {
+        lilac: '#F6DDF9',
+        mango: '#FFB52E',
+        ube: {
+          DEFAULT: '#3C1A78',
+          dark: '#2B0F5C'
+        }
       },
       fontFamily: {
-        body: ['Figtree', 'sans-serif'],
-        sans: ['Figtree', 'sans-serif'],
-        anicons: ['var(--font-anicons)', 'sans-serif']
+        anicons: ['var(--font-anicons)', 'sans-serif'],
+        body: ['var(--font-body)', 'sans-serif'],
+        heading: ['var(--font-heading)', 'sans-serif'],
+        sans: ['var(--font-body)', 'sans-serif']
       }
     }
   },
