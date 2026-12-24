@@ -61,4 +61,6 @@ Much of the repo is left over from an earlier starter/e-commerce project. Check 
 
 ## Commits
 
-Conventional Commits, enforced by commitlint. Pre-commit runs ESLint and Prettier on staged files through lint-staged. The `prepare-commit-msg` hook opens an interactive commitizen prompt on `/dev/tty`, which can hang or fail in non-interactive shells. `HUSKY=0 git commit ...` avoids it but disables the other hooks too, so run lint and Prettier first.
+Conventional Commits, enforced by commitlint. Pre-commit runs ESLint and Prettier on staged files through lint-staged. Both need `node_modules`, so run `npm install` in a new checkout or worktree before committing.
+
+A plain `git commit` in a terminal opens a commitizen prompt; `git commit -m "..."` skips it. Hook files in `.husky/` must stay executable, or Git silently ignores them.
