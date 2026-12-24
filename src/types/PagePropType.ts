@@ -8,4 +8,5 @@ export type PagePropType = {
   prop?: CustomDataReturnType;
   story?: any;
   storyKey: number;
+  year: number;
 };

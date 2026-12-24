@@ -8,7 +8,7 @@ import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { story, storyKey } = props;
+    const { story, storyKey, year } = props;
 
     const storyBlok = useStoryblokState(story);
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
@@ -20,9 +20,6 @@ const Pages = (props: PagePropType) => {
         type: 'warn'
       });
     }
-
-    const date = new Date();
-    const year = date.getFullYear();
 
     // const HeaderMemo = useMemo(() => <Header {...props} header={header} />, [header, props]);
 
