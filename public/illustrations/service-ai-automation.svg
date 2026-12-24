@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>A chat message turning into a finished checklist</title>
+  <rect width="360" height="240" fill="#FFFFFF" />
+  <path d="M36 52 H170 V130 H86 L60 154 V130 H36 Z" fill="#3C1A78" />
+  <rect x="56" y="74" width="94" height="9" rx="0" fill="#F6DDF9" />
+  <rect x="56" y="96" width="62" height="9" rx="0" fill="#F6DDF9" />
+  <path d="M184 91 H212 M202 80 L213 91 L202 102" stroke="#FFB52E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="228" y="48" width="102" height="150" rx="4" fill="#F6DDF9" />
+  <circle cx="252" cy="78" r="13" fill="#FFB52E" />
+  <path d="M244 78 l7 7 l13 -14" stroke="#3C1A78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="274" y="74" width="40" height="8" rx="0" fill="#3C1A78" />
+  <circle cx="252" cy="123" r="13" fill="#FFB52E" />
+  <path d="M244 123 l7 7 l13 -14" stroke="#3C1A78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="274" y="119" width="40" height="8" rx="0" fill="#3C1A78" />
+  <circle cx="252" cy="168" r="13" fill="#FFB52E" />
+  <path d="M244 168 l7 7 l13 -14" stroke="#3C1A78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="274" y="164" width="40" height="8" rx="0" fill="#3C1A78" />
+</svg>

@@ -11,10 +11,19 @@ export const SITE_NAME = 'Carlo Menorias';
 
 export const TOP_ANCHOR = 'top';
 
-const hasUrl = ({ url }: any) => Boolean(url?.cached_url);
+const hasTitleOrImage = ({ image, title }: any) => Boolean(title || image?.filename);
+
+const hasQuestions = ({ suggestions, title }: any) => Boolean(title || suggestions?.trim());
+
+const hasUrl = ({ url }: any) => Boolean(url?.cached_url || url?.email);
 
 // Keyed by block name. The menu follows the order of the blocks on the page.
 const MENU: Record<string, MenuBlockType> = {
+  assistant: {
+    anchor: 'ask',
+    hasContent: hasQuestions,
+    label: 'Ask'
+  },
   certificates: {
     anchor: 'certificates',
     hasContent: ({ certificate }) => certificate?.length > 0,
@@ -25,6 +34,16 @@ const MENU: Record<string, MenuBlockType> = {
     hasContent: ({ button, description, socials, title }) =>
       Boolean(title || description || button?.some(hasUrl) || socials?.some(hasUrl)),
     label: 'Contact'
+  },
+  projects: {
+    anchor: 'work',
+    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage)),
+    label: 'Work'
+  },
+  services: {
+    anchor: 'services',
+    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage)),
+    label: 'Services'
   },
   // Only the showcase with icons lists skills
   showcase: {

@@ -14,6 +14,7 @@ npm run lint
 npm run test:e2e       # needs: npx playwright install chromium (once)
 npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
+npm run storyblok:setup # preview of the Storyblok changes, see below
 ```
 
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
@@ -21,7 +22,7 @@ npm run prettier:fix   # or prettier:check
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 
@@ -41,13 +42,34 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 `Page.tsx` groups the blocks into full-width sections, and `src/configs/sections.ts` sets each section's background, spacing and heading size.
 
-- An `experience` block is only a heading. It joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text.
-- A `showcase` with icons is a white logo grid; one without icons is text on mango.
-- `SiteHeader` is the menu above the first section. `src/configs/menu.ts` lists its links by block name. A link shows only when its section has content, and its anchor sits on the section's heading block, or on the block itself without one.
+- An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`).
+- `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
+- A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
+- `SiteHeader` is the menu above the first section, behind a Menu button on phones. `src/configs/menu.ts` lists its links by block name. A link shows only when its section has content, and its anchor sits on the section's heading block, or on the block itself without one.
+- `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
+- `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The menu, the filter names and the control text are the only page text in the code.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
+
+### AI chat
+
+`src/blocks/Assistant.tsx` posts a question to `src/pages/api/assistant.ts`, which asks Claude Haiku 5.5 (`src/assistant/`).
+
+- Claude may use only the published homepage text and `src/configs/assistant-facts.ts`. Update the facts there.
+- `getStaticProps` passes only whether the key exists (`hasAssistant`). After adding or removing the key, redeploy.
+- The limits are in `src/configs/assistant.ts`. Visits are counted in memory per server instance, so the limit per visitor is approximate. The spending limit in the Claude Console is what caps the cost.
+- Never log questions: visitors can type private details.
+
+### Storyblok setup script
+
+`npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.
+
+- It reads `STORYBLOK_PERSONAL_ACCESS_TOKEN` from `.env.local`. That token can change the whole space: never commit it, add it to Vercel or use it in `src/`.
+- It fills empty fields and replaces only text that is still exactly the Launch 1 text. It saves a draft, never publishes, and stops when someone else's changes are unpublished. Backups go to `storyblok-backups/`.
+- Ask before running it with `--apply`.
+- The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (360 x 240, flat shapes, the five site colours, Arial for text).
 
 Note the similar names: `src/page/` holds the shared page component and data loading, `src/pages/` holds Next.js routes.
 
@@ -66,7 +88,9 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 - The tests can't notice a field renamed in Storyblok. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
-- The tests replace `.next`. Stop `npm run dev` first, and run `npm run build` again before `next start`.
+- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key.
+- `e2e/setup/` tests the Storyblok setup script against a fake Management API.
+- The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
 `src/blocks/` is for CMS sections and `src/components/` for reusable UI, though `hero`, `headline` and `page` are registered bloks that live in `src/components/`.
 
@@ -144,7 +168,7 @@ Always run `npm run lint`, `npx tsc --noEmit` and `npm run test:e2e`, which incl
 For changes that affect what visitors see or load, test the production build, not `npm run dev`, whose speed scores are misleading. It needs the Storyblok token.
 
 ```bash
-npm run build && npx next start -p 3111
+rm -rf .next && npm run build && npx next start -p 3111
 ```
 
 Then, in another terminal, run these one at a time, since running them together skews the speed scores:

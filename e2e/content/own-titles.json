@@ -1,0 +1,83 @@
+{
+  "id": 20,
+  "name": "Own titles",
+  "full_slug": "own-titles",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "hero",
+        "component": "hero",
+        "name": "I'm Carlo",
+        "title": "I'm Carlo, a frontend engineer",
+        "profile_image": {
+          "filename": "/400.svg"
+        }
+      },
+      {
+        "_uid": "old",
+        "component": "experience",
+        "title": "Old certificates heading"
+      },
+      {
+        "_uid": "certificates",
+        "component": "certificates",
+        "title": "Certificates title",
+        "certificate": [
+          {
+            "_uid": "c1",
+            "component": "card",
+            "title": "Long certificate title",
+            "short_title": "Short",
+            "description": "React",
+            "image": {
+              "filename": "/400.svg",
+              "alt": ""
+            },
+            "url": {
+              "cached_url": "https://example.com/c"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "Contact title",
+        "description": "",
+        "socials": [
+          {
+            "_uid": "s1",
+            "label": "LinkedIn",
+            "icon": {
+              "filename": "/400.svg"
+            },
+            "url": {
+              "cached_url": "https://example.com/linkedin"
+            }
+          },
+          {
+            "_uid": "s2",
+            "label": "Email",
+            "icon": {
+              "filename": "/400.svg"
+            },
+            "url": {
+              "cached_url": "mailto:hello@example.com"
+            }
+          }
+        ],
+        "button": [
+          {
+            "_uid": "b1",
+            "label": "Email me",
+            "url": {
+              "cached_url": "hello@example.com"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

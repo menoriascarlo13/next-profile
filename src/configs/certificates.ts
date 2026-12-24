@@ -24,8 +24,10 @@ export const DEFAULT_VIEW: ViewType = 2;
 
 export const VIEW_STORAGE_KEY = 'certificates-per-row';
 
-/** Cards per row where the view switch is hidden. */
-export const SMALL_SCREEN_VIEW: ViewType = 2;
+/** Cards per row where the view switch is hidden: on phones, and between a phone and a desktop. */
+export const PHONE_VIEW: ViewType = 2;
+
+export const TABLET_VIEW: ViewType = 3;
 
 /** Rows shown at first, and added by each "Show more". */
 export const ROWS_PER_STEP = 2;

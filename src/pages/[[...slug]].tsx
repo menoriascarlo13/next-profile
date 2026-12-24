@@ -33,6 +33,8 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
   return {
     props: {
       // header,
+      // Only whether there is a key. The key itself must never reach the browser.
+      hasAssistant: Boolean(process.env.ANTHROPIC_API_KEY),
       params,
       story,
       storyKey: key,

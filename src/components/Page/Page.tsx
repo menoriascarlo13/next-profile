@@ -1,9 +1,17 @@
 import { StoryblokComponent, storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
+import { Fragment, useState } from 'react';
 
+import CmsBar from '@/components/CmsBar/CmsBar';
+import CmsToggle from '@/components/CmsToggle/CmsToggle';
 import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { getMenuItem } from '@/configs/menu';
-import { getSection, HEADING_BLOCK, SPACER_BLOCK } from '@/configs/sections';
+import { ASSISTANT_BLOCK, getSection, hasOwnTitle, HERO_BLOCK, isHeadingBlok, SPACER_BLOCK } from '@/configs/sections';
+
+type PagePropsType = {
+  blok: any;
+  hasAssistant?: boolean;
+};
 
 // A heading block shares one section with the block after it, even with spacers in between
 const groupBloks = (body: any[] = []): any[][] => {
@@ -16,51 +24,70 @@ const groupBloks = (body: any[] = []): any[][] => {
     } else {
       groups.push([blok]);
     }
-    isOpen = [HEADING_BLOCK, SPACER_BLOCK].includes(blok.component);
+    isOpen = isHeadingBlok(blok) || blok.component === SPACER_BLOCK;
   });
 
-  return groups;
+  // Only the last block of a group can have content of its own
+  return groups.map((bloks) =>
+    hasOwnTitle(bloks[bloks.length - 1]) ? bloks.filter((blok) => !isHeadingBlok(blok)) : bloks
+  );
 };
 
 // Each section with its menu link, if it has one. A page can repeat a block, but an anchor only once.
-const getSections = (body?: any[]) => {
+const getSections = (body: any[]) => {
   const anchors = new Set<string>();
 
   return groupBloks(body).map((bloks) => {
-    const item = getMenuItem(bloks[bloks.length - 1]);
+    const mainBlok = bloks[bloks.length - 1];
+    const headingBlok = bloks.find((blok) => isHeadingBlok(blok) && blok.title);
+    const item = getMenuItem(mainBlok);
     const menuItem = item && !anchors.has(item.anchor) ? item : undefined;
     if (menuItem) anchors.add(menuItem.anchor);
 
     return {
       // The section's heading carries the anchor, or the block itself when it has no heading
-      anchorBlok: bloks.find(({ component, title }) => component === HEADING_BLOCK && title) ?? bloks[bloks.length - 1],
+      anchorBlok: headingBlok ?? mainBlok,
       bloks,
+      hasHeading: Boolean(headingBlok),
+      mainBlok,
       menuItem
     };
   });
 };
 
-const Page = ({ blok }: { blok: any }) => {
-  const sections = getSections(blok?.body || []);
+const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
+  const [hasBars, setHasBars] = useState(false);
+  const body = (blok?.body || []).filter(({ component }: any) => hasAssistant || component !== ASSISTANT_BLOCK);
+  const sections = getSections(body);
+  const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
   return (
     <>
       <SiteHeader items={sections.flatMap(({ menuItem }) => menuItem ?? [])} />
       <main {...storyblokEditable(blok)}>
-        {sections.map(({ anchorBlok, bloks, menuItem }) => {
-          const { className, headingClassName } = getSection(bloks[bloks.length - 1]);
+        {sections.map((section) => {
+          const { anchorBlok, bloks, hasHeading, mainBlok, menuItem } = section;
+          const { barClassName, className, headingClassName } = getSection(mainBlok);
 
           return (
-            <div key={bloks[0]._uid} className={clsx('section-frame empty:hidden', className)}>
-              {bloks.map((nestedBlok) => (
-                <StoryblokComponent
-                  key={nestedBlok._uid}
-                  blok={nestedBlok}
-                  headingClassName={headingClassName}
-                  id={nestedBlok === anchorBlok ? menuItem?.anchor : undefined}
-                />
-              ))}
-            </div>
+            <Fragment key={bloks[0]._uid}>
+              {hasBars &&
+                bloks
+                  .filter(({ component }) => component !== SPACER_BLOCK)
+                  .map((nestedBlok) => <CmsBar key={nestedBlok._uid} blok={nestedBlok} className={barClassName} />)}
+              <div className={clsx('section-frame empty:hidden', className)}>
+                {bloks.map((nestedBlok) => (
+                  <StoryblokComponent
+                    key={nestedBlok._uid}
+                    blok={nestedBlok}
+                    hasHeading={hasHeading}
+                    headingClassName={headingClassName}
+                    id={nestedBlok === anchorBlok ? menuItem?.anchor : undefined}
+                  />
+                ))}
+              </div>
+              {section === heroSection && <CmsToggle isOn={hasBars} onToggle={() => setHasBars(!hasBars)} />}
+            </Fragment>
           );
         })}
       </main>

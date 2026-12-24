@@ -7,11 +7,94 @@
     "component": "page",
     "body": [
       {
+        "_uid": "hero",
+        "component": "hero",
+        "links": [
+          {
+            "_uid": "l1",
+            "label": "",
+            "url": {
+              "cached_url": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "services",
+        "component": "services",
+        "title": "",
+        "items": [
+          {
+            "_uid": "s1",
+            "title": "",
+            "description": "",
+            "image": {
+              "filename": "",
+              "alt": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "projects",
+        "component": "projects",
+        "title": "",
+        "items": [
+          {
+            "_uid": "p1",
+            "title": "",
+            "stack": "",
+            "image": {
+              "filename": "",
+              "alt": ""
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "path",
+        "component": "experience",
+        "title": "",
+        "steps": [
+          {
+            "_uid": "st1",
+            "title": "",
+            "note": "",
+            "image": {
+              "filename": "",
+              "alt": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "assistant",
+        "component": "assistant",
+        "title": "",
+        "suggestions": "\n \n"
+      },
+      {
         "_uid": "showcase",
         "component": "showcase",
         "title": "",
         "description": "",
-        "icons": [{ "id": 1, "filename": "", "alt": "" }]
+        "icons": [
+          {
+            "id": 1,
+            "filename": "",
+            "alt": ""
+          }
+        ],
+        "tools": [
+          {
+            "_uid": "t1",
+            "title": ""
+          }
+        ]
       },
       {
         "_uid": "certificates",
@@ -21,9 +104,18 @@
             "_uid": "c1",
             "title": "",
             "description": "",
-            "image": { "filename": "", "alt": "" },
-            "logo": { "filename": "", "alt": "" },
-            "url": { "cached_url": "" }
+            "image": {
+              "filename": "",
+              "alt": ""
+            },
+            "logo": {
+              "filename": "",
+              "alt": ""
+            },
+            "url": {
+              "cached_url": ""
+            },
+            "short_title": ""
           }
         ]
       },
@@ -32,8 +124,28 @@
         "component": "contact",
         "title": "",
         "description": "",
-        "socials": [{ "_uid": "s1", "label": "", "icon": { "filename": "", "alt": "" }, "url": { "cached_url": "" } }],
-        "button": [{ "_uid": "b1", "label": "", "url": { "cached_url": "" } }]
+        "socials": [
+          {
+            "_uid": "s1",
+            "label": "",
+            "icon": {
+              "filename": "",
+              "alt": ""
+            },
+            "url": {
+              "cached_url": ""
+            }
+          }
+        ],
+        "button": [
+          {
+            "_uid": "b1",
+            "label": "",
+            "url": {
+              "cached_url": ""
+            }
+          }
+        ]
       }
     ]
   }

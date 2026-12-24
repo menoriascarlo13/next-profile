@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>A store page with one section being moved into place</title>
+  <rect width="360" height="240" fill="#FFFFFF" />
+  <rect x="50" y="24" width="190" height="192" rx="4" fill="#F6DDF9" />
+  <rect x="50" y="24" width="190" height="22" rx="4" fill="#3C1A78" />
+  <rect x="66" y="60" width="158" height="50" rx="0" fill="#FFB52E" />
+  <rect x="66" y="122" width="46" height="40" rx="0" fill="#3C1A78" />
+  <rect x="122" y="122" width="46" height="40" rx="0" fill="#3C1A78" />
+  <rect x="178" y="122" width="46" height="40" rx="0" fill="#3C1A78" />
+  <rect x="66" y="174" width="158" height="28" rx="0" fill="#FFFFFF" />
+  <rect x="196" y="142" width="132" height="52" rx="4" fill="#FFFFFF" stroke="#FFB52E" stroke-width="5" />
+  <rect x="210" y="157" width="56" height="8" rx="0" fill="#3C1A78" />
+  <rect x="210" y="172" width="36" height="8" rx="0" fill="#F6DDF9" />
+  <circle cx="302" cy="168" r="12" fill="#FFB52E" />
+</svg>

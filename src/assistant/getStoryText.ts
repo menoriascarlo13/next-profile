@@ -1,0 +1,23 @@
+// Blocks whose text says nothing about Carlo's work: the chat's own example questions
+const SKIPPED_BLOCKS = ['assistant'];
+
+const SETTINGS = ['component', 'textPosition'];
+
+/**
+ * The text a visitor can read in a story, one line per block. Images only add their alt text, and links nothing.
+ */
+const getStoryText = (value: any): string => {
+  if (Array.isArray(value)) return value.map(getStoryText).filter(Boolean).join('\n');
+  if (!value || typeof value !== 'object' || SKIPPED_BLOCKS.includes(value.component)) return '';
+  // Images, on their own or in a list
+  if (typeof value.filename === 'string') return value.alt || '';
+  if (value.fieldtype || 'cached_url' in value) return '';
+
+  const fields = Object.entries(value).filter(([key]) => !key.startsWith('_') && !SETTINGS.includes(key));
+  const text = fields.flatMap(([, field]) => (typeof field === 'string' && field.trim() ? field.trim() : []));
+  const nested = fields.map(([, field]) => getStoryText(field)).filter(Boolean);
+
+  return [text.join('. '), ...nested].filter(Boolean).join('\n');
+};
+
+export default getStoryText;

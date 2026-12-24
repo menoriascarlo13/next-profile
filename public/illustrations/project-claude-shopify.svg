@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>A chat message, set material to linen, filling in the material field of a product</title>
+  <rect width="360" height="240" fill="#FFB52E" />
+  <path d="M24 28 H226 V80 H70 L48 100 V80 H24 Z" fill="#3C1A78" />
+  <text font-family="Arial, sans-serif" x="42" y="60" fill="#FFFFFF" font-size="16" font-weight="600" text-anchor="start">Set material to linen</text>
+  <rect x="120" y="112" width="216" height="104" rx="4" fill="#FFFFFF" />
+  <rect x="136" y="128" width="56" height="72" rx="3" fill="#F6DDF9" />
+  <path d="M150 154 H178 L180 177 H148 Z" fill="#3C1A78" />
+  <path d="M158 159 V152 A6 6 0 0 1 170 152 V159" stroke="#3C1A78" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text font-family="Arial, sans-serif" x="206" y="146" fill="#3C1A78" font-size="14" font-weight="500" text-anchor="start">Material</text>
+  <rect x="206" y="158" width="112" height="38" rx="3" fill="#F6DDF9" />
+  <text font-family="Arial, sans-serif" x="218" y="183" fill="#3C1A78" font-size="16" font-weight="700" text-anchor="start">Linen</text>
+  <path d="M288 177 l7 7 l13 -14" stroke="#3C1A78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

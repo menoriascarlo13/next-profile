@@ -7,9 +7,9 @@
     }
   }
 
-  /* Menu links stop above the heading, about where its section starts */
+  /* Menu links stop above the heading, where its section starts */
   main :is(h2, section)[id] {
-    @apply scroll-mt-16 md:scroll-mt-24;
+    @apply scroll-mt-[60px] md:scroll-mt-[88px];
   }
 
   body {
@@ -21,9 +21,17 @@
   h3,
   h4,
   h5 {
-    @apply font-heading font-extrabold leading-tight;
+    @apply font-bold leading-tight;
 
     overflow-wrap: break-word;
+  }
+
+  h1,
+  h2 {
+    @apply font-heading font-extrabold;
+
+    /* The narrow display shapes at every size, as in the design. By default only text of 72px and up gets them. */
+    font-variation-settings: "opsz" 72;
   }
 
   h1 {

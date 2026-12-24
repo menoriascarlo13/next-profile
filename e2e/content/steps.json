@@ -1,0 +1,170 @@
+{
+  "id": 21,
+  "name": "Steps",
+  "full_slug": "steps",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "h",
+        "component": "headline",
+        "title": "Steps"
+      },
+      {
+        "_uid": "path2",
+        "component": "experience",
+        "title": "2 steps",
+        "steps": [
+          {
+            "_uid": "s20",
+            "component": "step",
+            "title": "Developer 0",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s21",
+            "component": "step",
+            "title": "Developer 1",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "path3",
+        "component": "experience",
+        "title": "3 steps",
+        "steps": [
+          {
+            "_uid": "s30",
+            "component": "step",
+            "title": "Developer 0",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s31",
+            "component": "step",
+            "title": "Developer 1",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s32",
+            "component": "step",
+            "title": "Developer 2",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "path4",
+        "component": "experience",
+        "title": "4 steps",
+        "steps": [
+          {
+            "_uid": "s40",
+            "component": "step",
+            "title": "Developer 0",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s41",
+            "component": "step",
+            "title": "Developer 1",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s42",
+            "component": "step",
+            "title": "Developer 2",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s43",
+            "component": "step",
+            "title": "Developer 3",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "path5",
+        "component": "experience",
+        "title": "5 steps",
+        "steps": [
+          {
+            "_uid": "s50",
+            "component": "step",
+            "title": "Developer 0",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s51",
+            "component": "step",
+            "title": "Developer 1",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s52",
+            "component": "step",
+            "title": "Developer 2",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s53",
+            "component": "step",
+            "title": "Developer 3",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          },
+          {
+            "_uid": "s54",
+            "component": "step",
+            "title": "Developer 4",
+            "note": "A company, since 2019",
+            "image": {
+              "filename": "/400.svg"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

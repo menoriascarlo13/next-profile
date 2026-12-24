@@ -2,13 +2,14 @@
 import { StoryblokComponent, useStoryblokState } from '@storyblok/react';
 
 import Seo from '@/components/Seo/Seo';
+import { BRAND_NAME } from '@/configs/const';
 import Consoler from '@/services/consoler';
 import getHeadTitleResolver from '@/tools/getHeadTitleResolver';
 import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { story, storyKey, year } = props;
+    const { hasAssistant, story, storyKey, year } = props;
 
     const storyBlok = useStoryblokState(story);
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
@@ -27,8 +28,10 @@ const Pages = (props: PagePropType) => {
       <>
         <Seo story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
-        {haveStoryblokComponents && <StoryblokComponent blok={storyBlok?.content} />}
-        <footer className='section-frame pb-8 pt-14 text-base md:pb-10 md:pt-[88px]'>Copyright @{year}</footer>
+        {haveStoryblokComponents && <StoryblokComponent blok={storyBlok?.content} hasAssistant={hasAssistant} />}
+        <footer className='section-frame pb-8 pt-12 text-base md:pb-10 md:pt-[72px]'>
+          © {year} {BRAND_NAME}
+        </footer>
       </>
     );
   } catch (err) {

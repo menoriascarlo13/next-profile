@@ -1,0 +1,22 @@
+{
+  "id": 22,
+  "name": "No key",
+  "full_slug": "no-key",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "h",
+        "component": "headline",
+        "title": "No key"
+      },
+      {
+        "_uid": "assistant",
+        "component": "assistant",
+        "title": "Assistant title",
+        "suggestions": "First question?"
+      }
+    ]
+  }
+}

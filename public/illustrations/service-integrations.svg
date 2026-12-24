@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>A store connected to email, delivery, payments and reports</title>
+  <rect width="360" height="240" fill="#FFFFFF" />
+  <path d="M180 120 L70 60 M180 120 L290 60 M180 120 L70 184 M180 120 L290 184" stroke="#F6DDF9" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="180" cy="120" r="50" fill="#FFB52E" />
+  <path d="M158 104 H202 L205 140 H155 Z" fill="#3C1A78" />
+  <path d="M170 112 V102 A10 10 0 0 1 190 102 V112" stroke="#FFFFFF" stroke-width="3.08" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="70" cy="60" r="34" fill="#3C1A78" />
+  <path d="M54 50 H86 V72 H54 Z M54 51 L70 63 L86 51" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="290" cy="60" r="34" fill="#3C1A78" />
+  <path d="M272 50 H294 V70 H272 Z M294 57 H303 L309 63 V70 H294" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="70" cy="184" r="34" fill="#3C1A78" />
+  <path d="M52 173 H88 V195 H52 Z M52 181 H88" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="290" cy="184" r="34" fill="#3C1A78" />
+  <path d="M276 197 V186 M290 197 V172 M304 197 V179" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

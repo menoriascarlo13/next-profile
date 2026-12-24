@@ -33,3 +33,11 @@ test.describe('missing fields', () => {
     await expect(page.getByText('Email me')).toHaveCount(0);
   });
 });
+
+test('contact without a heading block uses its own title and turns its links into buttons', async ({ page }) => {
+  await page.goto('/own-titles');
+
+  await expect(page.getByRole('heading', { level: 2, name: 'Contact title' })).toBeVisible();
+  // The email icon link has the same address as the button, so it isn't repeated
+  await expect(page.locator('#contact').getByRole('link')).toHaveText(['Email me', 'LinkedIn']);
+});

@@ -3,14 +3,24 @@ import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const SITE = 'http://localhost:3210';
+const SITE_WITHOUT_KEY = 'http://localhost:3211';
 const STORYBLOK = 'http://localhost:4010';
+const CLAUDE = 'http://localhost:4020';
+
+// Set for both sites, so nothing from .env.local is used
+const SITE_ENV = {
+  ANTHROPIC_BASE_URL: CLAUDE,
+  NEXT_PUBLIC_SITE_URL: 'https://example.test',
+  NEXT_PUBLIC_STORYBLOK_TOKEN: 'e2e',
+  STORYBLOK_API_URL: `${STORYBLOK}/v2`
+};
 
 export default defineConfig({
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { height: 900, width: 1440 } } },
-    { name: 'mobile', use: devices['Pixel 7'] }
+    { name: 'mobile', testIgnore: 'setup/**', use: devices['Pixel 7'] }
   ],
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   retries: process.env.CI ? 1 : 0,
@@ -28,18 +38,31 @@ export default defineConfig({
       url: `${STORYBLOK}/health`
     },
     {
+      command: 'node e2e/support/claude-server.js',
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      url: `${CLAUDE}/health`
+    },
+    {
       command: 'npm run build && npx next start -p 3210',
       env: {
-        NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(__dirname, 'e2e/support/google-fonts.js'),
-        NEXT_PUBLIC_SITE_URL: 'https://example.test',
-        NEXT_PUBLIC_STORYBLOK_TOKEN: 'e2e',
-        STORYBLOK_API_URL: `${STORYBLOK}/v2`
+        ...SITE_ENV,
+        ANTHROPIC_API_KEY: 'e2e',
+        NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(__dirname, 'e2e/support/google-fonts.js')
       },
       reuseExistingServer: false,
       stdout: 'pipe',
       timeout: 180_000,
       // A static file, so a broken page fails its test instead of the server check
       url: `${SITE}/favicon.ico`
+    },
+    {
+      // The same build without a Claude key. Servers start in order, so the build above is ready.
+      command: 'npx next start -p 3211',
+      env: { ...SITE_ENV, ANTHROPIC_API_KEY: '' },
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      url: `${SITE_WITHOUT_KEY}/favicon.ico`
     }
   ]
 });

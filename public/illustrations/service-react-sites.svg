@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>Content blocks on the left filling a web page on the right</title>
+  <rect width="360" height="240" fill="#FFFFFF" />
+  <rect x="34" y="40" width="84" height="42" rx="4" fill="#FFB52E" />
+  <rect x="34" y="98" width="84" height="42" rx="4" fill="#3C1A78" />
+  <rect x="34" y="156" width="84" height="42" rx="4" fill="#F6DDF9" />
+  <path d="M128 61 H168" stroke="#FFB52E" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M128 119 H168" stroke="#3C1A78" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M128 177 H168" stroke="#F6DDF9" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="178" y="28" width="148" height="184" rx="4" fill="#FFFFFF" stroke="#3C1A78" stroke-width="5" />
+  <rect x="192" y="44" width="120" height="46" rx="0" fill="#FFB52E" />
+  <rect x="192" y="98" width="56" height="46" rx="0" fill="#3C1A78" />
+  <rect x="256" y="98" width="56" height="46" rx="0" fill="#3C1A78" />
+  <rect x="192" y="152" width="120" height="46" rx="0" fill="#F6DDF9" />
+</svg>

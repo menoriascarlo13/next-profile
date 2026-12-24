@@ -2,17 +2,22 @@ import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 
 import { BRAND_NAME } from '@/configs/const';
+import getButtonUrl from '@/tools/getButtonUrl';
 import { HeroPropType } from '@/types/Hero';
 
 import Image from '../Image/Image';
+import LinkButton from '../LinkButton/LinkButton';
 
 // Keeps a slash on the same line as the word before it
 const keepSlash = (title: string) => title.replace(/\s+\//g, '\u00a0/');
 
 const Hero = ({ blok, className }: HeroPropType) => {
-  const { name, profile_image: profileImage, title } = blok;
+  const { intro, name, profile_image: profileImage, title } = blok;
+  const links = (blok.links ?? []).filter(({ label, url }: any) => label && getButtonUrl(url));
+  // A title such as "I'm Carlo, a frontend engineer" already says the name
+  const showName = name && !title?.toLowerCase().includes(name.trim().toLowerCase());
 
-  if (!name && !title && !profileImage?.filename) return null;
+  if (!intro && !name && !title && !profileImage?.filename && links.length === 0) return null;
 
   return (
     <section
@@ -35,15 +40,28 @@ const Hero = ({ blok, className }: HeroPropType) => {
         </div>
       )}
       <div className='min-w-0 flex-1'>
-        {name && (
+        {showName && (
           <p className='mb-2 font-heading text-4xl font-extrabold leading-none text-mango md:mb-4 md:text-[52px]'>
             {name}
           </p>
         )}
         {title && (
-          <h1 className='mb-0 text-[min(72px,18.4vw)] leading-[1.08] tracking-[-0.01em] md:text-[clamp(56px,10vw,132px)]'>
+          <h1 className='mb-0 text-balance text-[clamp(52px,8.4vw,108px)] leading-[0.95] tracking-[-0.01em] md:mb-0 md:text-[clamp(52px,8.4vw,108px)]'>
             {keepSlash(title)}
           </h1>
+        )}
+        {intro && <p className='mt-4 text-xl leading-[1.4] md:mt-7 md:text-[26px] md:leading-[1.4]'>{intro}</p>}
+        {links.length > 0 && (
+          <div className='mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:flex-wrap'>
+            {links.map(({ _uid, label, url }: any, index: number) => (
+              <LinkButton
+                key={_uid}
+                href={getButtonUrl(url) as string}
+                label={label}
+                variant={index === 0 ? 'primary' : 'secondary'}
+              />
+            ))}
+          </div>
         )}
       </div>
     </section>

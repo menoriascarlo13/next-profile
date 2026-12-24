@@ -87,21 +87,41 @@ test('certificates without their list do not break the page', async ({ page }) =
   const response = await page.goto('/certificates-missing-list');
 
   expect(response?.status()).toBe(200);
-  await expect(page.getByText(/^Copyright/)).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeVisible();
   await expect(getShowMore(page)).toHaveCount(0);
 });
 
-test.describe('on small screens', () => {
-  test.use({ viewport: { height: 900, width: 800 } });
+const SMALL_SCREENS = [
+  { perRow: 2, screen: 'phones', width: 390 },
+  { perRow: 3, screen: 'tablets', width: 820 }
+];
 
-  FILTERS.forEach(({ count, name }) => {
-    test(`${name} shows every match, two per row`, async ({ page }) => {
-      await page.goto('/');
-      await pickFilter(page, name);
-      await showAll(page, count, 4);
-      await expect(page.getByRole('group', { name: 'Certificates per row' })).toBeHidden();
+SMALL_SCREENS.forEach(({ perRow, screen, width }) => {
+  test.describe(`on ${screen}`, () => {
+    test.use({ viewport: { height: 900, width } });
+
+    FILTERS.forEach(({ count, name }) => {
+      test(`${name} shows every match, ${perRow} per row`, async ({ page }) => {
+        await page.goto('/');
+        await pickFilter(page, name);
+        await showAll(page, count, perRow * 2);
+        await expect(page.getByRole('group', { name: 'Certificates per row' })).toBeHidden();
+
+        const tops = await getCards(page).evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+        expect(tops.filter((top) => top === tops[0])).toHaveLength(Math.min(perRow, count));
+      });
     });
   });
+});
+
+test('a short title replaces the title, which becomes the image text', async ({ page }) => {
+  await page.goto('/own-titles');
+
+  await expect(page.getByRole('heading', { level: 2, name: 'Certificates title' })).toBeVisible();
+  await expect(page.getByText('Short', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Long certificate title' })).toBeVisible();
+  // The heading block in front of it is no longer needed
+  await expect(page.getByText('Old certificates heading')).toHaveCount(0);
 });
 
 test.describe('on large screens', () => {
@@ -144,7 +164,9 @@ test.describe('on large screens', () => {
     await page.getByRole('button', { exact: true, name: 'React' }).click();
     await expect(getCards(page)).toHaveCount(4);
     await expect(page.getByRole('button', { exact: true, name: 'React' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[aria-live="polite"]')).toHaveText('React: 4 of 5 certificates shown');
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'certificates shown' })).toHaveText(
+      'React: 4 of 5 certificates shown'
+    );
   });
 
   test('the view is remembered', async ({ page }) => {
