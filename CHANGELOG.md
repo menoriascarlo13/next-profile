@@ -2,6 +2,13 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.1.0](https://github.com/menoriascarlo13/next-profile/compare/v1.0.1...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* restyle the homepage with a menu and certificate filters ([#13](https://github.com/menoriascarlo13/next-profile/issues/13)) ([1e298a6](https://github.com/menoriascarlo13/next-profile/commit/1e298a6979c485bd39e39d5b804375502f000a46))
+
 ## [1.0.1](https://github.com/menoriascarlo13/next-profile/compare/v1.0.0...v1.0.1) (2026-12-24)
 
 
