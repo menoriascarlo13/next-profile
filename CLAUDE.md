@@ -60,6 +60,23 @@ Much of the repo is left over from an earlier starter/e-commerce project. Check 
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.
 - **Imports:** `@/*` maps to `src/*`.
 
+## Next.js practices
+
+Follow the [Pages Router docs](https://nextjs.org/docs/pages); many current examples are for the App Router and don't work here. Don't use Server Components, `'use client'`, Server Actions, the `metadata` export or `generateStaticParams`, and import `useRouter` from `next/router`, not `next/navigation`.
+
+- **Routes:** every file in `src/pages/` becomes a public route, so keep components, helpers and types elsewhere.
+- **Rendering:** keep pages static with `getStaticProps`. Use `getServerSideProps` only when the HTML depends on the individual request, since it gives up the static page cache.
+- **Data fetching:** fetch page content in `getStaticProps`, not in `useEffect`. Call shared functions from there directly, never this site's own `/api` routes. Fetch independent data in parallel with `Promise.all`.
+- **Props:** return only the fields the page needs. Props must be JSON-serializable (`null`, not `undefined`) and are sent to the browser in the HTML, so they must never contain secrets.
+- **Failures:** return `notFound: true` only for a real 404. For any other failure, throw, so the last good page stays cached. Keep both behaviours in `[[...slug]].tsx`.
+- **Hydration:** the first client render must match the server HTML. Don't read `window`, `localStorage`, the current date or random values while rendering; read them in an effect or pass them as props. Don't hide a mismatch with `suppressHydrationWarning`.
+- **Links:** use `next/link` for internal pages and a plain `<a>` for external, `mailto:` and `tel:` links. Use `router.push` only after an action, such as a form submit.
+- **Head:** put page tags in `next/head` through `Seo`, with a `key` on each tag that could appear twice. `_document.tsx` is only for the `<html>` and `<body>` shell: it renders only on the server, so no event handlers or page titles there.
+- **`_app.tsx`:** global CSS can only be imported here. It loads on every page, so keep it small, and don't add `getInitialProps`, which turns off automatic static optimization.
+- **Environment variables:** write `process.env.NEXT_PUBLIC_NAME` in full; destructured or computed names aren't replaced in browser code. Values are fixed at build time, so redeploy after changing one.
+- **Middleware:** it runs before every matching request, including cached pages. Keep it light and its `matcher` narrow, and use `redirects`, `rewrites` or `headers` in `next.config.js` for fixed rules.
+- **Upgrades:** go up one major version at a time using the official upgrade guide and codemods, in a PR of its own. Version 16 removes `next lint`, so the `lint` script must change first.
+
 ## Web standards
 
 - **HTML:** use semantic elements and landmarks, one `h1` per page, and no skipped heading levels. Use `<button>` for actions and links for navigation; add ARIA only when no native element fits.
