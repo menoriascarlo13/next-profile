@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.5.0](https://github.com/menoriascarlo13/next-profile/compare/v1.4.0...v1.5.0) (2026-12-24)
+
+### Features
+
+* add a sticky menu and a phone drawer ([#24](https://github.com/menoriascarlo13/next-profile/issues/24)) ([5a47f4b](https://github.com/menoriascarlo13/next-profile/commit/5a47f4b04e4fab7bcfe68f8788299a96a0b56432))
+
 ## [1.4.0](https://github.com/menoriascarlo13/next-profile/compare/v1.3.1...v1.4.0) (2026-12-24)
 
 ### Features
