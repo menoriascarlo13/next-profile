@@ -22,6 +22,7 @@ export default defineConfig({
     {
       command: 'node e2e/support/storyblok-server.js',
       reuseExistingServer: false,
+      stdout: 'pipe',
       url: `${STORYBLOK}/health`
     },
     {
@@ -32,6 +33,7 @@ export default defineConfig({
         STORYBLOK_API_URL: `${STORYBLOK}/v2`
       },
       reuseExistingServer: false,
+      stdout: 'pipe',
       timeout: 180_000,
       // A static file, so a broken page fails its test instead of the server check
       url: `${SITE}/favicon.ico`
