@@ -1,19 +1,21 @@
-import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 
 import Image from '@/components/Image/Image';
 import getLogo from '@/configs/logos';
+import getEditable from '@/tools/getEditable';
+import { BlockPropsType } from '@/types/Blok';
+import { ShowcaseBlok } from '@/types/storyblok/components';
 
-const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
-  const icons = (blok.icons ?? []).filter(({ filename }: any) => filename);
-  const tools = (blok.tools ?? []).filter(({ title }: any) => title);
+const Showcase = ({ blok, headingClassName, id: anchor }: BlockPropsType<ShowcaseBlok>) => {
+  const icons = (blok.icons ?? []).flatMap(({ alt, filename, id }) => (filename ? { alt, filename, id } : []));
+  const tools = (blok.tools ?? []).filter(({ title }) => title);
 
   if (icons.length === 0) {
     if (!blok.title && !blok.description) return null;
 
     return (
       <section
-        {...storyblokEditable(blok)}
+        {...getEditable(blok)}
         className='flex flex-col gap-2 text-xl font-bold leading-[1.3] md:flex-row md:flex-wrap md:gap-x-[72px] md:gap-y-3 md:text-[28px]'
       >
         {blok.title && <p data-enter=''>{blok.title}</p>}
@@ -23,7 +25,7 @@ const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
   }
 
   return (
-    <section {...storyblokEditable(blok)} id={anchor}>
+    <section {...getEditable(blok)} id={anchor}>
       {blok.title && (
         <h2 className={headingClassName} data-enter='title'>
           {blok.title}
@@ -35,7 +37,7 @@ const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
         </p>
       )}
       <ul className='grid grid-cols-3 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-10 md:gap-y-11 lg:grid-cols-6'>
-        {icons.map(({ alt, filename, id }: any) => {
+        {icons.map(({ alt, filename, id }) => {
           const { boxClassName = 'w-full', imageClassName } = getLogo(filename);
 
           return (
@@ -64,7 +66,7 @@ const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
             </h3>
           )}
           <ul className={clsx('flex flex-wrap gap-3', !blok.tools_title && 'mt-14')}>
-            {tools.map(({ _uid, title }: any) => (
+            {tools.map(({ _uid, title }) => (
               <li key={_uid} className='rounded-button bg-lilac px-5 py-3 font-bold' data-enter=''>
                 {title}
               </li>

@@ -1,8 +1,10 @@
-import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 
 import Image from '@/components/Image/Image';
+import getEditable from '@/tools/getEditable';
 import getTiming from '@/tools/getTiming';
+import { BlockPropsType } from '@/types/Blok';
+import { ExperienceBlok } from '@/types/storyblok/components';
 
 // More steps than this don't fit next to each other on a phone, so they are listed under each other there
 const MAX_IN_PHONE_ROW = 3;
@@ -23,15 +25,10 @@ const LAST_CIRCLE = 0.85;
 const getCircleDelay = (index: number, total: number) =>
   total > 1 ? +(FIRST_CIRCLE + (LAST_CIRCLE - FIRST_CIRCLE) * (index / (total - 1)) ** 1.32).toFixed(2) : FIRST_CIRCLE;
 
-const Experience = ({ blok, headingClassName, id }: any) => {
-  const steps = (blok.steps ?? []).filter(({ image, title }: any) => title || image?.filename);
+const Experience = ({ blok, headingClassName, id }: BlockPropsType<ExperienceBlok>) => {
+  const steps = (blok.steps ?? []).filter(({ image, title }) => title || image?.filename);
   const heading = blok.title && (
-    <h2
-      {...storyblokEditable(blok)}
-      className={headingClassName}
-      data-enter='title'
-      id={steps.length > 0 ? undefined : id}
-    >
+    <h2 {...getEditable(blok)} className={headingClassName} data-enter='title' id={steps.length > 0 ? undefined : id}>
       {blok.title}
     </h2>
   );
@@ -42,17 +39,17 @@ const Experience = ({ blok, headingClassName, id }: any) => {
   const isLong = steps.length > MAX_IN_PHONE_ROW;
 
   return (
-    <section {...storyblokEditable(blok)} id={id}>
+    <section {...getEditable(blok)} id={id}>
       {heading}
       <ol className={clsx('flex gap-2', isLong && 'max-md:flex-col max-md:gap-6')} data-anim=''>
-        {steps.map((step: any, index: number) => {
+        {steps.map((step, index) => {
           const delay = getCircleDelay(index, steps.length);
           const hasNext = index < steps.length - 1;
 
           return (
             <li
               key={step._uid}
-              {...storyblokEditable(step)}
+              {...getEditable(step)}
               className={clsx(
                 STEP,
                 'md:flex-1 md:text-center',

@@ -18,7 +18,7 @@ const Card = ({ image, shortTitle, sizes, title, url }: CardPropsType) => {
           className='object-cover'
           placeholder='empty'
           sizes={sizes}
-          src={image?.filename}
+          src={image?.filename || undefined}
         />
       </span>
       {shortTitle || title}

@@ -2,14 +2,16 @@ import Head from 'next/head';
 
 import { BRAND_NAME, HOME_PAGE, SITE_DESCRIPTION, SITE_URL } from '@/configs/const';
 import getStoryblokImageUrl from '@/tools/getStoryblokImageUrl';
+import { StoryType } from '@/types/Blok';
+import { HeroBlok } from '@/types/storyblok/components';
 
 type SeoPropsType = {
-  story?: any;
+  story?: StoryType | null;
   title: string;
 };
 
 const Seo = ({ story, title }: SeoPropsType) => {
-  const hero = story?.content?.body?.find(({ component }: any) => component === 'hero');
+  const hero = story?.content?.body?.find((blok): blok is HeroBlok => blok.component === 'hero');
   const profileImage = hero?.profile_image?.filename;
   const slug = story?.full_slug === HOME_PAGE ? '' : story?.full_slug;
   const url = SITE_URL && story?.full_slug ? `${SITE_URL}/${slug}` : undefined;

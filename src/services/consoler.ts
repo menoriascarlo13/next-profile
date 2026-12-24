@@ -1,10 +1,8 @@
 import chalk from 'chalk';
 
-import isObject from '@/tools/isObject';
-
 type ConsolerPropType = {
-  err?: any;
-  message: any;
+  err?: unknown;
+  message: string;
   type: 'log' | 'info' | 'error' | 'warn';
 };
 
@@ -31,19 +29,11 @@ const Consoler = ({ err, message, type }: ConsolerPropType) => {
   info(`|---- Start Log Time: ${chalk.green(timeInfo)} ----|`);
 
   if (type === 'log') {
-    if (isObject(message)) {
-      log('Logging: ', message);
-    } else {
-      log(`Logging: ${chalk.green(message)}`);
-    }
+    log(`Logging: ${chalk.green(message)}`);
   }
 
   if (type === 'info') {
-    if (isObject(message)) {
-      info(`${labelStyle('Information', 'info')}: `, message);
-    } else {
-      info(`${labelStyle('Information', 'info')}: ${chalk.yellow(message)}`);
-    }
+    info(`${labelStyle('Information', 'info')}: ${chalk.yellow(message)}`);
   }
 
   if (type === 'warn') {

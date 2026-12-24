@@ -12,3 +12,6 @@ CHANGELOG.md
 /.husky
 /public
 /storyblok-backups
+# Written by npm run storyblok:types:
+/src/types/storyblok
+/scripts/storyblok-types/node_modules

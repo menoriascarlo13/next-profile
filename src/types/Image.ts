@@ -1,9 +1,4 @@
-export type Image = {
-  imageHeight: number;
-  imageWidth: number;
-};
-
-export type ImageSizeHint = {
+type ImageSizeHint = {
   height?: number;
   width?: number;
 };

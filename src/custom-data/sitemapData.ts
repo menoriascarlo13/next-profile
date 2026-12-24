@@ -1,11 +1,11 @@
 import { getStoryblokApi } from '@storyblok/react';
 
 import { HOME_PAGE } from '@/configs/const';
-import { StoryblokStoryType } from '@/types/Storyblok';
+import { StoryType } from '@/types/Blok';
 
 /** Every published page, as a path on this site. Throws when Storyblok can't be reached. */
 const sitemapData = async () => {
-  const stories: StoryblokStoryType[] = await getStoryblokApi().getAll('cdn/stories', {
+  const stories: StoryType[] = await getStoryblokApi().getAll('cdn/stories', {
     content_type: 'page',
     cv: Date.now(),
     excluding_fields: 'body',

@@ -28,6 +28,8 @@ const createApi = ({ baseUrl, spaceId, token }) => {
   return {
     createComponent: (component) => request('POST', '/components/', { component }),
     findAssets: async (name) => (await request('GET', `/assets/?search=${encodeURIComponent(name)}`)).assets,
+    /** The blocks and the groups they are in. */
+    getBlocks: () => request('GET', '/components/'),
     getComponents: async () => (await request('GET', '/components/')).components,
     getStory: async (slug) => {
       const { stories } = await request('GET', `/stories/?with_slug=${encodeURIComponent(slug)}`);

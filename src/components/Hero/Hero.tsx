@@ -1,12 +1,12 @@
-import { storyblokEditable } from '@storyblok/react';
-import clsx from 'clsx';
 import { Fragment } from 'react';
 
 import { BRAND_NAME } from '@/configs/const';
-import getButtonUrl from '@/tools/getButtonUrl';
+import getButtons from '@/tools/getButtons';
+import getEditable from '@/tools/getEditable';
 import getTiming from '@/tools/getTiming';
 import getTitleWords from '@/tools/getTitleWords';
-import { HeroPropType } from '@/types/Hero';
+import { BlockPropsType } from '@/types/Blok';
+import { HeroBlok } from '@/types/storyblok/components';
 
 import Image from '../Image/Image';
 import LinkButton from '../LinkButton/LinkButton';
@@ -14,9 +14,9 @@ import LinkButton from '../LinkButton/LinkButton';
 // Keeps a slash on the same line as the word before it
 const keepSlash = (title: string) => title.replace(/\s+\//g, '\u00a0/');
 
-const Hero = ({ blok, className }: HeroPropType) => {
+const Hero = ({ blok }: BlockPropsType<HeroBlok>) => {
   const { intro, name, profile_image: profileImage, title } = blok;
-  const links = (blok.links ?? []).filter(({ label, url }: any) => label && getButtonUrl(url));
+  const links = getButtons(blok.links);
   // A title such as "I'm Carlo, a frontend engineer" already says the name
   const showName = name && !title?.toLowerCase().includes(name.trim().toLowerCase());
 
@@ -24,11 +24,8 @@ const Hero = ({ blok, className }: HeroPropType) => {
 
   return (
     <section
-      className={clsx(
-        className,
-        'flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between md:gap-16'
-      )}
-      {...storyblokEditable(blok)}
+      className='flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between md:gap-16'
+      {...getEditable(blok)}
     >
       {profileImage?.filename && (
         <div className='relative h-[212px] w-[180px] shrink-0 overflow-hidden rounded-[20px] md:h-[340px] md:w-[280px] md:rounded-[28px]'>
@@ -69,13 +66,8 @@ const Hero = ({ blok, className }: HeroPropType) => {
         {intro && <p className='mt-4 text-xl leading-[1.4] md:mt-7 md:text-[26px] md:leading-[1.4]'>{intro}</p>}
         {links.length > 0 && (
           <div className='mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:flex-wrap'>
-            {links.map(({ _uid, label, url }: any, index: number) => (
-              <LinkButton
-                key={_uid}
-                href={getButtonUrl(url) as string}
-                label={label}
-                variant={index === 0 ? 'primary' : 'secondary'}
-              />
+            {links.map(({ _uid, href, label }, index) => (
+              <LinkButton key={_uid} href={href} label={label} variant={index === 0 ? 'primary' : 'secondary'} />
             ))}
           </div>
         )}

@@ -1,4 +1,3 @@
-import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -16,8 +15,11 @@ import {
 } from '@/configs/certificates';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useStoredView from '@/hooks/useStoredView';
+import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import startTransition from '@/tools/startTransition';
+import { BlockPropsType } from '@/types/Blok';
+import { CardBlok, CertificatesBlok } from '@/types/storyblok/components';
 
 // Written out in full, so Tailwind finds them
 const GRID: Record<ViewType, string> = {
@@ -33,7 +35,7 @@ const SIZES: Record<ViewType, string> = {
   4: '(min-width: 1280px) 278px, (min-width: 768px) 30vw, 45vw'
 };
 
-const getMatches = (certificates: any[], filter: string) => {
+const getMatches = (certificates: CardBlok[], filter: string) => {
   const keywords = CERTIFICATE_FILTERS.find(({ label }) => label === filter)?.keywords;
   if (!keywords) return certificates;
 
@@ -46,7 +48,7 @@ const getMatches = (certificates: any[], filter: string) => {
 
 const getTransitionName = (uid: string) => `certificate-${uid.replace(/[^\w-]/g, '')}`;
 
-const Certificates = ({ blok, headingClassName, id }: any) => {
+const Certificates = ({ blok, headingClassName, id }: BlockPropsType<CertificatesBlok>) => {
   const certificates = blok.certificate ?? [];
   const isDesktop = useMediaQuery('(min-width: 1280px)');
   const isTablet = useMediaQuery('(min-width: 768px)');
@@ -109,7 +111,7 @@ const Certificates = ({ blok, headingClassName, id }: any) => {
     });
 
   return (
-    <section {...storyblokEditable(blok)} id={id}>
+    <section {...getEditable(blok)} id={id}>
       {blok.title && (
         <h2 className={headingClassName} data-enter='title'>
           {blok.title}
@@ -134,7 +136,7 @@ const Certificates = ({ blok, headingClassName, id }: any) => {
         ref={listRef}
         className={clsx('grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-3 md:gap-x-6 md:gap-y-8', GRID[view])}
       >
-        {shown.map(({ _uid, image, short_title: shortTitle, title, url }: any) => (
+        {shown.map(({ _uid, image, short_title: shortTitle, title, url }) => (
           <li
             key={_uid}
             // Cards added later fade in with the view transition instead

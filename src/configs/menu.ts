@@ -1,24 +1,27 @@
-type MenuBlockType = {
+import { BlokImageType, BlokLinkType, SectionBlokType, SectionByNameType, SectionNameType } from '@/types/Blok';
+
+type MenuBlockType<Blok extends SectionBlokType> = {
   anchor: string;
   /** Whether the block has something to show, so the menu never links to an empty section. */
-  hasContent: (blok: any) => boolean;
+  hasContent: (blok: Blok) => boolean;
   label: string;
 };
 
-export type MenuItemType = Pick<MenuBlockType, 'anchor' | 'label'>;
+export type MenuItemType = Pick<MenuBlockType<SectionBlokType>, 'anchor' | 'label'>;
 
 export const SITE_NAME = 'Carlo Menorias';
 
 export const TOP_ANCHOR = 'top';
 
-const hasTitleOrImage = ({ image, title }: any) => Boolean(title || image?.filename);
+const hasTitleOrImage = ({ image, title }: { image?: BlokImageType; title?: string }) =>
+  Boolean(title || image?.filename);
 
-const hasQuestions = ({ suggestions, title }: any) => Boolean(title || suggestions?.trim());
+const hasQuestions = ({ suggestions, title }: SectionByNameType<'assistant'>) => Boolean(title || suggestions?.trim());
 
-const hasUrl = ({ url }: any) => Boolean(url?.cached_url || url?.email);
+const hasUrl = ({ url }: { url?: BlokLinkType }) => Boolean(url?.cached_url || url?.email);
 
 // Keyed by block name. The menu follows the order of the blocks on the page.
-const MENU: Record<string, MenuBlockType> = {
+const MENU: { [Name in SectionNameType]?: MenuBlockType<SectionByNameType<Name>> } = {
   assistant: {
     anchor: 'ask',
     hasContent: hasQuestions,
@@ -26,7 +29,7 @@ const MENU: Record<string, MenuBlockType> = {
   },
   certificates: {
     anchor: 'certificates',
-    hasContent: ({ certificate }) => certificate?.length > 0,
+    hasContent: ({ certificate }) => Boolean(certificate?.length),
     label: 'Certificates'
   },
   contact: {
@@ -48,13 +51,14 @@ const MENU: Record<string, MenuBlockType> = {
   // Only the showcase with icons lists skills
   showcase: {
     anchor: 'skills',
-    hasContent: ({ icons }) => Boolean(icons?.some(({ filename }: any) => filename)),
+    hasContent: ({ icons }) => Boolean(icons?.some(({ filename }) => filename)),
     label: 'Skills'
   }
 };
 
-export const getMenuItem = (blok?: any): MenuItemType | undefined => {
-  const item = MENU[blok?.component];
+export const getMenuItem = (blok: SectionBlokType): MenuItemType | undefined => {
+  // Found by the block's own name, so it always takes this block
+  const item = MENU[blok.component] as MenuBlockType<SectionBlokType> | undefined;
 
   return item?.hasContent(blok) ? { anchor: item.anchor, label: item.label } : undefined;
 };

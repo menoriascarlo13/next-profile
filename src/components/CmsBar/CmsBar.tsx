@@ -1,9 +1,11 @@
 import clsx from 'clsx';
 
+import { SectionBlokType } from '@/types/Blok';
+
 // Storyblok's own keys, which are not fields an editor fills in
 const isField = (key: string) => key !== 'component' && !key.startsWith('_');
 
-const CmsBar = ({ blok, className }: { blok: any; className: string }) => {
+const CmsBar = ({ blok, className }: { blok: SectionBlokType; className: string }) => {
   const fields = Object.keys(blok).filter(isField);
 
   return (

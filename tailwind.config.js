@@ -21,7 +21,6 @@ module.exports = {
         }
       },
       fontFamily: {
-        anicons: ['var(--font-anicons)', 'sans-serif'],
         body: ['var(--font-body)', 'sans-serif'],
         heading: ['var(--font-heading)', 'sans-serif'],
         sans: ['var(--font-body)', 'sans-serif']

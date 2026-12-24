@@ -1,8 +1,10 @@
-import { storyblokEditable } from '@storyblok/react';
 import Link from 'next/link';
 
 import Illustration from '@/components/Illustration/Illustration';
+import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
+import { BlockPropsType } from '@/types/Blok';
+import { ProjectsBlok } from '@/types/storyblok/components';
 
 // The padding makes the link 45px high without moving the text around it
 const LINK = 'relative -my-[9px] inline-block py-[9px] underline hover:decoration-[3px]';
@@ -18,24 +20,24 @@ const ProjectLink = ({ href, label }: { href: string; label: string }) =>
     </a>
   );
 
-const Projects = ({ blok, headingClassName, id }: any) => {
-  const items = (blok.items ?? []).filter(({ image, title }: any) => title || image?.filename);
+const Projects = ({ blok, headingClassName, id }: BlockPropsType<ProjectsBlok>) => {
+  const items = (blok.items ?? []).filter(({ image, title }) => title || image?.filename);
 
   if (!blok.title && items.length === 0) return null;
 
   return (
-    <section {...storyblokEditable(blok)} id={id}>
+    <section {...getEditable(blok)} id={id}>
       {blok.title && (
         <h2 className={headingClassName} data-enter='title'>
           {blok.title}
         </h2>
       )}
       <ul className='grid gap-x-7 gap-y-9 md:grid-cols-2 md:gap-y-12 xl:grid-cols-3'>
-        {items.map((item: any) => {
+        {items.map((item) => {
           const href = getLinkUrl(item.url);
 
           return (
-            <li key={item._uid} {...storyblokEditable(item)} className='min-w-0' data-enter='' data-replay=''>
+            <li key={item._uid} {...getEditable(item)} className='min-w-0' data-enter='' data-replay=''>
               <Illustration
                 animation={item.animation}
                 className='mb-4'

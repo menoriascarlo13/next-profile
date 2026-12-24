@@ -15,6 +15,7 @@ npm run test:e2e       # needs: npx playwright install chromium (once)
 npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 npm run storyblok:setup # preview of the Storyblok changes, see below
+npm run storyblok:types # after a block changes in Storyblok, see below
 ```
 
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
@@ -63,7 +64,7 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - The headline and photo in the `hero` play from CSS alone. `getTitleWords.ts` guesses which words are on the second line.
 - Delays, durations and distances go through `src/tools/getTiming.ts`. Everything plays once, within 2.5 seconds. Only the dots of the chat repeat.
 - `src/components/Drawings/` holds the ten animated drawings (360 x 240, the five site colours, Arial). `service.animation` and `project.animation` in Storyblok pick one by the names in `Drawings/index.ts`. Without a name, or with an unknown one, `Illustration` shows `image`. `image.alt` is the label in both cases.
-- To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
+- To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand and run `npm run storyblok:types`; the type check then fails until the option has a drawing. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
 - Certificates slide with the View Transitions API (`src/tools/startTransition.ts`). Only they have a `view-transition-name`; the root has none, so the rest of the page doesn't fade.
 
 ### AI chat
@@ -85,11 +86,21 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - Ask before running it with `--apply`.
 - The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (360 x 240, flat shapes, the five site colours, Arial for text).
 
+### Block types
+
+`npm run storyblok:types` writes a type for every block in Storyblok to `src/types/storyblok/`. Run it after changing a block or field there, then `npx tsc --noEmit` lists the code that no longer matches.
+
+- It only reads from Storyblok, with the same `STORYBLOK_PERSONAL_ACCESS_TOKEN`. In a worktree without `.env.local`, use `node --env-file=<main folder>/.env.local scripts/storyblok-types/index.mjs`.
+- The files are generated: commit them, but never edit them. ESLint and Prettier skip them.
+- The names end in `Blok`, e.g. `HeroBlok`. `src/types/Blok.ts` has the shared ones, such as `BlockPropsType` for the props of a block.
+- `any` is an ESLint error in `src`. Use `unknown` for data of unknown shape.
+- The Storyblok CLI has its own `package.json` and lockfile in `scripts/storyblok-types/`, so it is never installed with the site. The script installs it on its first run and never gives it the token.
+
 Note the similar names: `src/page/` holds the shared page component and data loading, `src/pages/` holds Next.js routes.
 
 ### Adding a block
 
-Create the component in `src/blocks/`, taking a `blok` prop and spreading `{...storyblokEditable(blok)}` on its root element, then register it in `components-config.ts`. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
+Create the component in `src/blocks/`, typed with `BlockPropsType<NameBlok>` and spreading `{...getEditable(blok)}` on its root element, then register it in `components-config.ts`. Create the block in Storyblok and run `npm run storyblok:types` first, or the type doesn't exist. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
 
 Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist. Also add it with blank fields to `e2e/content/empty.json`, and with blank list items to `blank-items.json` if it has a list.
 
@@ -99,11 +110,11 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 
 - **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
 - The tests build with Arial instead of the site's fonts (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
-- The tests can't notice a field renamed in Storyblok. When the CMS fields change, update the sample content to match.
+- The tests can't notice a field renamed in Storyblok, only `npm run storyblok:types` and the type check can. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
 - `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key.
-- `e2e/setup/` tests the Storyblok setup script against a fake Management API.
+- `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
 `src/blocks/` is for CMS sections and `src/components/` for reusable UI, though `hero`, `headline` and `page` are registered bloks that live in `src/components/`.
@@ -111,14 +122,6 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 ### Caching
 
 Pages have no `revalidate` interval, so in production they stay cached until on-demand revalidation. `src/pages/api/storyblok-revalidate.ts` only revalidates `/`; edits to other pages don't appear until it is extended or the site is redeployed.
-
-### Inactive code
-
-Much of the repo is left over from an earlier starter/e-commerce project. Check that something is imported before treating it as a pattern to follow:
-
-- `Hero5050`, `HeroSingle`, `TextImage5050` and `Stylesheet` are commented out in `components-config.ts`; `Header` isn't rendered.
-- `src/middleware.ts` runs but its body is entirely commented out. `src/pages/_static/` is an unused variant of the main route that was its rewrite target. It is still loaded and shares the Storyblok client with the main route.
-- Product, cart, category and checkout types, constants and helpers are unused by the live site.
 
 ## Conventions
 

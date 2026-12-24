@@ -1,0 +1,8 @@
+{
+  "name": "storyblok-types",
+  "private": true,
+  "description": "Kept apart from the site's packages, so the Storyblok CLI is only installed where the types are generated",
+  "dependencies": {
+    "storyblok": "4.35.1"
+  }
+}

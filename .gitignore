@@ -3,6 +3,7 @@
 # dependencies
 /node_modules
 /.github/release/node_modules
+/scripts/storyblok-types/node_modules
 /.pnp
 .pnp.js
 

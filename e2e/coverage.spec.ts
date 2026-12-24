@@ -18,9 +18,10 @@ const getRegisteredBlocks = () => {
       ts.isVariableDeclaration(node) &&
       node.name.getText() === 'components' &&
       node.initializer &&
-      ts.isObjectLiteralExpression(node.initializer)
+      ts.isSatisfiesExpression(node.initializer) &&
+      ts.isObjectLiteralExpression(node.initializer.expression)
     ) {
-      node.initializer.properties.forEach((property) => {
+      node.initializer.expression.properties.forEach((property) => {
         if (!property.name || !(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) {
           throw new Error(`Unable to read the block name in: ${property.getText()}`);
         }

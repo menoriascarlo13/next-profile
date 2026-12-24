@@ -1,7 +1,8 @@
 import { BRAND_NAME, HOME_PAGE, SITE_TITLE } from '@/configs/const';
 import Consoler from '@/services/consoler';
+import { PagePropType } from '@/types/PagePropType';
 
-const getHeadTitleResolver = ({ pageProps }: any): string => {
+const getHeadTitleResolver = ({ pageProps }: { pageProps: Pick<PagePropType, 'story'> }): string => {
   try {
     const { story } = pageProps;
 
