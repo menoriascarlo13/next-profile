@@ -1,74 +1,106 @@
-import clsx from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
+import useCurrentSection from '@/hooks/useCurrentSection';
+import { DrawerStatusType } from '@/hooks/useDrawerDrag';
+import { ContactLinkType } from '@/tools/getContactLinks';
+import markLinkedSection from '@/tools/markLinkedSection';
 
-const SiteHeader = ({ items }: { items: MenuItemType[] }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
+import MenuDrawer from './MenuDrawer';
+
+type SiteHeaderPropsType = {
+  contactLinks: ContactLinkType[];
+  items: MenuItemType[];
+  /** Its children are the sections that the menu follows. */
+  mainRef: RefObject<HTMLElement>;
+};
+
+const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
+  const [isSmall, setIsSmall] = useState(false);
+  const [status, setStatus] = useState<DrawerStatusType>('closed');
+  const markerRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const crossingAnchor = useCurrentSection(
+    mainRef,
+    items.map(({ anchor }) => anchor)
+  );
+  // On a page without scrolling the bottom is on screen from the start, and nothing is current yet
+  const currentAnchor = isSmall ? crossingAnchor : undefined;
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    const marker = markerRef.current;
+    if (!marker || !('IntersectionObserver' in window)) return undefined;
 
-    const closeOnEscape = ({ key }: KeyboardEvent) => {
-      if (key !== 'Escape') return;
-      setIsOpen(false);
-      // The links are hidden again, so focus goes back to where the visitor opened them
-      buttonRef.current?.focus();
-    };
-    document.addEventListener('keydown', closeOnEscape);
+    const observer = new IntersectionObserver((entries) => setIsSmall(!entries[entries.length - 1].isIntersecting));
+    observer.observe(marker);
 
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [isOpen]);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header
-      className='section-frame flex flex-wrap items-center justify-between bg-ube py-3 font-semibold text-lilac md:gap-x-8 md:py-5'
-      id={TOP_ANCHOR}
-    >
-      <a
-        className='inline-block py-2.5 text-xl font-bold leading-normal hover:underline md:text-lg md:leading-normal'
-        href={`#${TOP_ANCHOR}`}
-      >
-        {SITE_NAME}
-      </a>
-      {items.length > 0 && (
-        <>
-          <button
-            ref={buttonRef}
-            aria-controls={menuId}
-            aria-expanded={isOpen}
-            className='min-h-[44px] rounded-button border-2 border-lilac px-4 md:hidden'
-            onClick={() => setIsOpen(!isOpen)}
-            type='button'
+    <>
+      {/* The first 24px of the page. Once they are out of view, the bar shrinks. */}
+      <div ref={markerRef} className='pointer-events-none absolute left-0 top-0 h-6 w-px' id={TOP_ANCHOR} />
+      <header className='menu-header font-semibold text-lilac'>
+        <div
+          ref={barRef}
+          className='menu-bar section-frame flex items-center justify-between gap-x-8 max-md:select-none'
+          data-small={isSmall ? '' : undefined}
+        >
+          <a
+            className={`menu-name flex min-h-[44px] items-center whitespace-nowrap font-bold hover:underline ${
+              isSmall ? 'text-lg' : 'text-xl md:text-[22px]'
+            }`}
+            href={`#${TOP_ANCHOR}`}
           >
-            {isOpen ? 'Close' : 'Menu'}
-          </button>
-          <nav
-            aria-label='Main'
-            className={clsx('w-full md:block md:w-auto', isOpen ? 'open grid grid-rows-[1fr]' : 'hidden')}
-            id={menuId}
-          >
-            <div className='min-h-0 overflow-hidden md:overflow-visible'>
-              <ul className='mt-3 flex flex-col rounded-button bg-ube-dark px-5 py-2 text-[22px] md:mt-0 md:flex-row md:flex-wrap md:gap-x-7 md:bg-transparent md:p-0 md:text-lg'>
-                {items.map(({ anchor, label }) => (
-                  <li key={anchor}>
-                    <a
-                      className='block py-3 leading-normal hover:underline md:py-2.5'
-                      href={`#${anchor}`}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </nav>
-        </>
-      )}
-    </header>
+            {SITE_NAME}
+          </a>
+          {items.length > 0 && (
+            <>
+              <button
+                ref={menuButtonRef}
+                aria-expanded={status === 'open' || status === 'dragging'}
+                aria-haspopup='dialog'
+                className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 md:hidden'
+                onClick={() => setStatus('opening')}
+                type='button'
+              >
+                Menu
+              </button>
+              <nav aria-label='Main' className='hidden md:block'>
+                <ul className='flex gap-x-7'>
+                  {items.map(({ anchor, label }) => (
+                    <li key={anchor}>
+                      <a
+                        aria-current={anchor === currentAnchor ? 'location' : undefined}
+                        className='relative flex min-h-[44px] items-center whitespace-nowrap'
+                        href={`#${anchor}`}
+                        onClick={(event) => markLinkedSection(anchor, event)}
+                      >
+                        {label}
+                        <span aria-hidden='true' className='menu-line absolute inset-x-0 bottom-1 h-[3px] bg-mango' />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )}
+        </div>
+        {items.length > 0 && (
+          <MenuDrawer
+            barRef={barRef}
+            contactLinks={contactLinks}
+            currentAnchor={currentAnchor}
+            items={items}
+            menuButtonRef={menuButtonRef}
+            setStatus={setStatus}
+            status={status}
+          />
+        )}
+      </header>
+    </>
   );
 };
 

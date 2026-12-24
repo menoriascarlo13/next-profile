@@ -7,9 +7,23 @@
     }
   }
 
-  /* Menu links stop above the heading, where its section starts */
-  main :is(h2, section)[id] {
-    @apply scroll-mt-[60px] md:scroll-mt-[88px];
+  :root {
+    --bar-height: 74px;
+    --bar-height-small: 52px;
+    --safe-top: env(safe-area-inset-top, 0px);
+
+    @media (min-width: 768px) {
+      --bar-height: 87px;
+      --bar-height-small: 56px;
+    }
+  }
+
+  /*
+   * A section that is linked to, or a control that gets focus, stops below the menu. Not scroll-padding on the page: focus
+   * in the menu itself would then scroll the page.
+   */
+  main :is(section, a, button, input, select, textarea) {
+    scroll-margin-top: calc(var(--bar-height-small) + var(--safe-top));
   }
 
   body {
@@ -65,5 +79,18 @@
   :focus-visible {
     outline: 3px solid var(--focus-color, theme("colors.mango"));
     outline-offset: 3px;
+  }
+
+  /*
+   * A section fills the width of the screen, so its outline goes inside, in the colour for its background. Only after the
+   * keyboard chose its link, see src/tools/markLinkedSection.ts.
+   */
+  main > section:focus {
+    outline: none;
+  }
+
+  main > section[data-by-keyboard]:focus > .section-frame {
+    outline: 3px solid var(--focus-color, theme("colors.mango"));
+    outline-offset: -3px;
   }
 }

@@ -45,7 +45,7 @@ test('everything has played after scrolling down and back up', async ({ page }) 
 test('a menu link shows its section and plays its drawings', async ({ isMobile, page }) => {
   await page.goto('/');
   await expect(page.locator('#work .wait')).toHaveCount(1);
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  if (isMobile) await page.getByRole('button', { exact: true, name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
 
   await expect(page.locator('#work .wait')).toHaveCount(0);

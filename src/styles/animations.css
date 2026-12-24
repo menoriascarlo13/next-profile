@@ -94,6 +94,40 @@
     animation: l3-open 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 
+  /* The menu bar shrinks */
+  .menu-bar {
+    transition: height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s linear;
+  }
+
+  .menu-name {
+    transition: font-size 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .menu-line {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The phone drawer. While a finger drags it, only the finger moves it. */
+  .menu-layer {
+    transition: display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+  }
+
+  .menu-scrim {
+    transition: opacity 0.3s linear;
+  }
+
+  .menu-drawer {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .menu-layer[data-state="dragging"] :is(.menu-scrim, .menu-drawer) {
+    transition: none;
+  }
+
+  .menu-layer[data-state="open"] .menu-item {
+    animation: l4-item 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+  }
+
   .answer {
     animation: l3-show 0.25s linear backwards;
   }
@@ -290,6 +324,13 @@
 @keyframes l3-open {
   from {
     grid-template-rows: 0fr;
+  }
+}
+
+@keyframes l4-item {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
   }
 }
 

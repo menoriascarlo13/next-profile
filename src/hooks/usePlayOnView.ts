@@ -1,4 +1,6 @@
-import { RefObject, useEffect, useLayoutEffect } from 'react';
+import { RefObject } from 'react';
+
+import useBrowserLayoutEffect from './useBrowserLayoutEffect';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
 
@@ -9,9 +11,6 @@ const ENTER_MAX_DELAY = 400;
 const CARD_HEAD_START = 250;
 const SCENE_STAGGER = 150;
 const SCENE_VISIBLE = 0.4;
-
-// React warns about layout effects on the server, where nothing can move
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const isOnScreen = (element: Element) => {
   const { bottom, top } = element.getBoundingClientRect();

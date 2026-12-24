@@ -3,13 +3,13 @@ import getEditable from '@/tools/getEditable';
 import { BlockPropsType } from '@/types/Blok';
 import { ServicesBlok } from '@/types/storyblok/components';
 
-const Services = ({ blok, headingClassName, id }: BlockPropsType<ServicesBlok>) => {
+const Services = ({ blok, headingClassName }: BlockPropsType<ServicesBlok>) => {
   const items = (blok.items ?? []).filter(({ image, title }) => title || image?.filename);
 
   if (!blok.title && items.length === 0) return null;
 
   return (
-    <section {...getEditable(blok)} id={id}>
+    <section {...getEditable(blok)}>
       {blok.title && (
         <h2 className={headingClassName} data-enter='title'>
           {blok.title}
