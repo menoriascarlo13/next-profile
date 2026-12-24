@@ -1,0 +1,14 @@
+{
+  "name": "release-tools",
+  "private": true,
+  "description": "Tools for .github/workflows/release.yml, kept out of the site's own packages",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@semantic-release/changelog": "6.0.3",
+    "@semantic-release/git": "10.0.1",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}

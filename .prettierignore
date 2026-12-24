@@ -1,12 +1,13 @@
 # Ignore artifacts:
 package-lock.json
-# Written by release-please:
+# Written by the release workflow:
 CHANGELOG.md
 /build
 /coverage
 /playwright-report
 /test-results
 /node_modules
+/.github/release/node_modules
 /.next
 /.husky
 /public

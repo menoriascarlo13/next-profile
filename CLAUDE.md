@@ -194,9 +194,10 @@ The type sets the [Semantic Versioning](https://semver.org) bump:
 
 ### Releases
 
-[release-please](https://github.com/googleapis/release-please) reads the commits on `main` (`.github/workflows/release-please.yml`) and keeps one release PR open with the next version and changelog entries. Merging that PR updates `CHANGELOG.md`, `package.json`, `package-lock.json` and `.release-please-manifest.json`, then creates the `vX.Y.Z` tag and GitHub Release.
+Releases are automatic and need no PR. On every push to `main`, `.github/workflows/release.yml` runs [semantic-release](https://github.com/semantic-release/semantic-release), which works out the version from the commits since the last tag. If there is a bump, it commits `CHANGELOG.md`, `package.json` and `package-lock.json` straight to `main`, then creates the `vX.Y.Z` tag and GitHub Release.
 
-- Don't edit the version, manifest, tags or new changelog entries by hand. The squash commit title becomes the changelog line, so write it for a reader.
-- Only merge the release PR when asked to make a release. Types with no bump don't open one.
-- To force a version, add `Release-As: 1.2.3` to the body of a commit on `main`.
-- The repository setting "Allow GitHub Actions to create and approve pull requests" must stay on.
+- Merging a `feat`, `fix`, `perf` or breaking PR therefore releases it at once. Types with no bump release nothing.
+- Don't edit the version, tags or new changelog entries by hand. The squash commit title becomes the changelog line, so write it for a reader.
+- Settings are in `.releaserc.json`. Its `changelogTitle` must match the top of `CHANGELOG.md` exactly, or new entries land above the title.
+- The release tools have their own `package.json` and lockfile in `.github/release/`, so they are never installed with the site.
+- The workflow pushes to `main` directly. A branch rule on `main` that requires PRs or status checks would block releases.
