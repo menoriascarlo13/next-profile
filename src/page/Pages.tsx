@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { StoryblokComponent, useStoryblokState } from '@storyblok/react';
-import Head from 'next/head';
 
+import Seo from '@/components/Seo/Seo';
 import Consoler from '@/services/consoler';
 import getHeadTitleResolver from '@/tools/getHeadTitleResolver';
 import { PagePropType } from '@/types/PagePropType';
@@ -28,10 +28,7 @@ const Pages = (props: PagePropType) => {
 
     return (
       <>
-        <Head>
-          <title>{storyBlok ? headTitle : 'My Site'}</title>
-          <link href='/favicon.ico' rel='icon' />
-        </Head>
+        <Seo story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
         {haveStoryblokComponents && <StoryblokComponent blok={storyBlok?.content} />}
         <div className='mt-20 mx-auto text-center px-5 lg:px-20'>Copyright @{year}</div>

@@ -3,20 +3,20 @@ import type { ImageLoaderProps } from 'next/image';
 // eslint-disable-next-line import/no-named-default
 import { default as NextImage } from 'next/image';
 
+import getStoryblokImageUrl, { isResizableImage } from '@/tools/getStoryblokImageUrl';
 import { ImagePropsType } from '@/types/Image';
 
 import styles from './Image.module.css';
 
-const imageLoader = ({ quality, src, width }: ImageLoaderProps) => {
-  return `${src}?w=${width}&q=${quality || 75}`;
-};
+const imageLoader = ({ quality, src, width }: ImageLoaderProps) => getStoryblokImageUrl({ quality, src, width });
 
 const Image = ({
-  alt = 'Image',
+  alt = '',
   backupSrc = '/400.svg',
   className,
   height,
   placeholder = 'blur',
+  sizes = '(max-width: 780px) 100vw, (max-width: 1440px) 20vw, (max-width: 1920px) 30vw, 33vw',
   src,
   width,
   ...props
@@ -41,9 +41,10 @@ const Image = ({
       loader={imageLoader}
       placeholder={placeholder}
       quality={75}
+      sizes={sizes}
       src={src || backupSrc}
+      unoptimized={!isResizableImage(src || backupSrc)}
       {...props}
-      sizes='(max-width: 780px) 100vw, (max-width: 1440px) 20vw, (max-width: 1920px) 30vw, 33vw'
     />
   );
 };

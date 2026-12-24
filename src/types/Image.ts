@@ -30,5 +30,6 @@ export type ImagePropsType = ImageSizeHint & {
   // }]}
   // This tells the loader that the image will be displayed as a quarter of the screen width on desktop (ex. in grid) so we can load smaller sized image.
   // sizeHints?: ResponsiveConfigType;
+  sizes?: string;
   src?: string;
 };

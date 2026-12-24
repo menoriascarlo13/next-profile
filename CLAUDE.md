@@ -20,7 +20,7 @@ npm run prettier:fix   # or prettier:check
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - There is no test framework or test script.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. The build succeeds without it, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags are only added when it is set. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 

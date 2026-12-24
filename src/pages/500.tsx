@@ -1,5 +1,5 @@
-const Custom500 = () => {
-  return <h1>Custom500 - Page Not Found</h1>;
-};
+import ErrorMessage from '@/components/ErrorMessage/ErrorMessage';
+
+const Custom500 = () => <ErrorMessage title='500 - Something Went Wrong' />;
 
 export default Custom500;
