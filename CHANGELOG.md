@@ -2,6 +2,13 @@
 
 All notable changes to this site. Entries are added by [release-please](https://github.com/googleapis/release-please) from commit titles, so don't add new ones by hand.
 
+## [1.0.1](https://github.com/menoriascarlo13/next-profile/compare/v1.0.0...v1.0.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep page working when certificates or contact fields are missing ([#14](https://github.com/menoriascarlo13/next-profile/issues/14)) ([fdc08b5](https://github.com/menoriascarlo13/next-profile/commit/fdc08b5614b735399e24571a003d96e0acd37cd4))
+
 ## 1.0.0 (2026-12-24)
 
 
