@@ -1,17 +1,13 @@
 import Image from '@/components/Image/Image';
 import LinkButton from '@/components/LinkButton/LinkButton';
 import getButtons from '@/tools/getButtons';
+import { getContactLinks, getSocials } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
-import getLinkUrl from '@/tools/getLinkUrl';
 import { BlockPropsType } from '@/types/Blok';
 import { ContactBlok } from '@/types/storyblok/components';
 
-const Contact = ({ blok, hasHeading, headingClassName, id }: BlockPropsType<ContactBlok>) => {
-  const socials = (blok.socials ?? []).flatMap(({ _uid, icon, label, url }) => {
-    const href = getLinkUrl(url);
-
-    return href && (icon?.filename || label) ? { _uid, href, icon, label } : [];
-  });
+const Contact = ({ blok, hasHeading, headingClassName }: BlockPropsType<ContactBlok>) => {
+  const socials = getSocials(blok.socials);
   const buttons = getButtons(blok.button);
   const hasLinks = socials.length > 0 || buttons.length > 0;
 
@@ -19,11 +15,8 @@ const Contact = ({ blok, hasHeading, headingClassName, id }: BlockPropsType<Cont
 
   // Without a heading block in front of it, the block's own title is the heading and every link is a button
   if (!hasHeading) {
-    const urls = buttons.map(({ href }) => href);
-    const otherSocials = socials.filter(({ href }) => !urls.includes(href));
-
     return (
-      <section {...getEditable(blok)} id={id}>
+      <section {...getEditable(blok)}>
         {blok.title && (
           <h2 className={headingClassName} data-enter='title'>
             {blok.title}
@@ -36,11 +29,8 @@ const Contact = ({ blok, hasHeading, headingClassName, id }: BlockPropsType<Cont
         )}
         {hasLinks && (
           <div className='flex flex-col gap-3 md:flex-row md:flex-wrap' data-enter=''>
-            {buttons.map(({ _uid, href, label }) => (
-              <LinkButton key={_uid} href={href} label={label} />
-            ))}
-            {otherSocials.map(({ _uid, href, label }) => (
-              <LinkButton key={_uid} href={href} label={label || href} variant='secondary' />
+            {getContactLinks(blok).map(({ _uid, href, label, variant }) => (
+              <LinkButton key={_uid} href={href} label={label} variant={variant} />
             ))}
           </div>
         )}
@@ -52,7 +42,6 @@ const Contact = ({ blok, hasHeading, headingClassName, id }: BlockPropsType<Cont
     <section
       {...getEditable(blok)}
       className='flex flex-wrap items-end justify-between gap-x-16 gap-y-9 md:[&>*]:min-w-0'
-      id={id}
     >
       <div className='max-w-[640px] flex-[1_1_100%] md:flex-[1_1_480px]' data-enter=''>
         {blok.title && <p className='mb-2.5 text-[22px] font-bold leading-[1.3] md:text-[26px]'>{blok.title}</p>}

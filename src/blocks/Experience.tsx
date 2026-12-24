@@ -25,10 +25,10 @@ const LAST_CIRCLE = 0.85;
 const getCircleDelay = (index: number, total: number) =>
   total > 1 ? +(FIRST_CIRCLE + (LAST_CIRCLE - FIRST_CIRCLE) * (index / (total - 1)) ** 1.32).toFixed(2) : FIRST_CIRCLE;
 
-const Experience = ({ blok, headingClassName, id }: BlockPropsType<ExperienceBlok>) => {
+const Experience = ({ blok, headingClassName }: BlockPropsType<ExperienceBlok>) => {
   const steps = (blok.steps ?? []).filter(({ image, title }) => title || image?.filename);
   const heading = blok.title && (
-    <h2 {...getEditable(blok)} className={headingClassName} data-enter='title' id={steps.length > 0 ? undefined : id}>
+    <h2 {...getEditable(blok)} className={headingClassName} data-enter='title'>
       {blok.title}
     </h2>
   );
@@ -39,7 +39,7 @@ const Experience = ({ blok, headingClassName, id }: BlockPropsType<ExperienceBlo
   const isLong = steps.length > MAX_IN_PHONE_ROW;
 
   return (
-    <section {...getEditable(blok)} id={id}>
+    <section {...getEditable(blok)}>
       {heading}
       <ol className={clsx('flex gap-2', isLong && 'max-md:flex-col max-md:gap-6')} data-anim=''>
         {steps.map((step, index) => {

@@ -46,13 +46,26 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 - An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
 - A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
-- `SiteHeader` is the menu above the first section, behind a Menu button on phones. `src/configs/menu.ts` lists its links by block name. A link shows only when its section has content, and its anchor sits on the section's heading block, or on the block itself without one.
+- `src/configs/menu.ts` lists the menu links by block name. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The menu, the filter names and the control text are the only page text in the code.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
+
+### Menu
+
+`SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones (below 768px, `WIDE_SCREEN` in `menu.ts`). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
+
+- The `<header>` keeps its full height and only the bar inside it shrinks, so the page never moves. The heights are `--bar-height` and `--bar-height-small` in `custom-base.css`.
+- `position: sticky` stops working when a parent has `overflow: hidden` or `auto`. Use `overflow: clip` on page wrappers.
+- An `IntersectionObserver` on a 24px marker shrinks the bar, and `useCurrentSection` finds the section on screen. Don't set React state on scroll events.
+- Sections and controls in `<main>` have `scroll-margin-top`, so they stop below the bar. Don't use `scroll-padding` on the page: focus in the bar would then scroll it.
+- The drawer is a `<dialog>` opened with `showModal()`. Its status goes `closed`, `opening`, `open`, `closing`, with `dragging` during a gesture. It closes only after it has slid out. The header has `pointer-events: none`, so the open dialog turns them on again.
+- `src/hooks/useDrawerDrag.ts` holds the gestures. During a drag it writes the position straight to the elements; on release it only sets the status. `src/tools/shouldOpenDrawer.ts` decides whether it opens or closes.
+- The drawer never opens from the edge of the screen, which phones use for back and forward.
+- `e2e/menu-drawer.spec.ts` sends real touches, in Chromium only. After a change to the gestures, also try them in Safari on an iPhone or in the simulator.
 
 ### Animations
 

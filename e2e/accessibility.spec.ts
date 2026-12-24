@@ -17,3 +17,14 @@ test.use({ expectErrorPage: true });
     expect(problems).toEqual([]);
   });
 });
+
+test('the open phone drawer has no accessibility problems', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 390 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { exact: true, name: 'Menu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});

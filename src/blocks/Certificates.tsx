@@ -48,7 +48,7 @@ const getMatches = (certificates: CardBlok[], filter: string) => {
 
 const getTransitionName = (uid: string) => `certificate-${uid.replace(/[^\w-]/g, '')}`;
 
-const Certificates = ({ blok, headingClassName, id }: BlockPropsType<CertificatesBlok>) => {
+const Certificates = ({ blok, headingClassName }: BlockPropsType<CertificatesBlok>) => {
   const certificates = blok.certificate ?? [];
   const isDesktop = useMediaQuery('(min-width: 1280px)');
   const isTablet = useMediaQuery('(min-width: 768px)');
@@ -111,7 +111,7 @@ const Certificates = ({ blok, headingClassName, id }: BlockPropsType<Certificate
     });
 
   return (
-    <section {...getEditable(blok)} id={id}>
+    <section {...getEditable(blok)}>
       {blok.title && (
         <h2 className={headingClassName} data-enter='title'>
           {blok.title}

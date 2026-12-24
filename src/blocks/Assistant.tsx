@@ -14,7 +14,7 @@ type ExchangeType = {
   question: string;
 };
 
-const Assistant = ({ blok, headingClassName, id }: BlockPropsType<AssistantBlok>) => {
+const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) => {
   const [question, setQuestion] = useState('');
   const [exchange, setExchange] = useState<ExchangeType | null>(null);
   const [error, setError] = useState('');
@@ -68,7 +68,7 @@ const Assistant = ({ blok, headingClassName, id }: BlockPropsType<AssistantBlok>
   };
 
   return (
-    <section {...getEditable(blok)} className='grid items-center gap-x-14 gap-y-5 [&>*]:min-w-0 lg:grid-cols-2' id={id}>
+    <section {...getEditable(blok)} className='grid items-center gap-x-14 gap-y-5 [&>*]:min-w-0 lg:grid-cols-2'>
       {blok.title && (
         <h2 className={`${headingClassName} md:!mb-0`} data-enter='title'>
           {blok.title}

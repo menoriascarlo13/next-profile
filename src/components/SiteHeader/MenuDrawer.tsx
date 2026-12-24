@@ -1,0 +1,171 @@
+import clsx from 'clsx';
+import { MouseEvent, RefObject, useEffect, useRef, useState } from 'react';
+
+import LinkButton from '@/components/LinkButton/LinkButton';
+import { MenuItemType, WIDE_SCREEN } from '@/configs/menu';
+import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
+import useDrawerDrag, { DrawerStatusType } from '@/hooks/useDrawerDrag';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import { ContactLinkType } from '@/tools/getContactLinks';
+import getTiming from '@/tools/getTiming';
+import markLinkedSection from '@/tools/markLinkedSection';
+
+type MenuDrawerPropsType = {
+  barRef: RefObject<HTMLElement>;
+  contactLinks: ContactLinkType[];
+  currentAnchor?: string;
+  items: MenuItemType[];
+  menuButtonRef: RefObject<HTMLButtonElement>;
+  setStatus: (status: DrawerStatusType) => void;
+  status: DrawerStatusType;
+};
+
+const FIRST_DELAY = 0.06;
+const STAGGER = 0.04;
+
+const getItemTiming = (index: number) => getTiming({ delay: FIRST_DELAY + index * STAGGER });
+
+/** The menu on phones. The gestures are in `useDrawerDrag`, the movement in `animations.css`. */
+const MenuDrawer = ({
+  barRef,
+  contactLinks,
+  currentAnchor,
+  items,
+  menuButtonRef,
+  setStatus,
+  status
+}: MenuDrawerPropsType) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Where the focus goes when the drawer has closed. Empty while it hasn't been open.
+  const nextFocusRef = useRef<HTMLElement | null>(null);
+  // After a drag the links are already in view, so they don't enter once more
+  const [hasDragged, setHasDragged] = useState(false);
+  const isWide = useMediaQuery(WIDE_SCREEN);
+
+  // Before the effect below, which needs the drawer without the position of the drag
+  useDrawerDrag({ barRef, dialogRef, drawerRef, scrimRef, setStatus, status });
+
+  useBrowserLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const drawer = drawerRef.current;
+    if (!dialog || !drawer) return undefined;
+
+    if (status === 'closed') {
+      if (dialog.open) dialog.close();
+      nextFocusRef.current?.focus({ preventScroll: true });
+      nextFocusRef.current = null;
+      setHasDragged(false);
+      return undefined;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+      closeButtonRef.current?.focus({ preventScroll: true });
+    }
+
+    if (status === 'dragging') setHasDragged(true);
+
+    if (status === 'opening') {
+      // Without a reflow the browser would not see the drawer off screen, and it would appear without sliding
+      drawer.getBoundingClientRect();
+      setStatus('open');
+    }
+
+    if (status === 'open') nextFocusRef.current = menuButtonRef.current;
+
+    if (status === 'closing') {
+      let isStillClosing = true;
+      // With reduced motion there is nothing to wait for
+      Promise.allSettled(drawer.getAnimations().map(({ finished }) => finished)).then(() => {
+        if (isStillClosing) setStatus('closed');
+      });
+
+      return () => {
+        isStillClosing = false;
+      };
+    }
+
+    return undefined;
+  }, [menuButtonRef, setStatus, status]);
+
+  useEffect(() => {
+    if (isWide) setStatus('closed');
+  }, [isWide, setStatus]);
+
+  const close = () => setStatus('closing');
+
+  const followLink = (anchor: string, event: MouseEvent) => {
+    nextFocusRef.current = markLinkedSection(anchor, event);
+    close();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label='Menu'
+      className='menu-layer text-lilac'
+      data-state={status}
+      onCancel={(event) => {
+        // Escape and the back button on Android: slide out first
+        event.preventDefault();
+        close();
+      }}
+      onClose={() => {
+        // Browsers can also close it at once, for example when Escape is pressed twice
+        if (!dialogRef.current?.open) setStatus('closed');
+      }}
+    >
+      <div ref={scrimRef} aria-hidden='true' className='menu-scrim absolute inset-0 bg-black/60' onClick={close} />
+      <div
+        ref={drawerRef}
+        className='menu-drawer absolute inset-y-0 right-0 w-[84%] max-w-[340px] overflow-clip rounded-l-[20px] bg-ube-dark'
+      >
+        <span
+          aria-hidden='true'
+          className='absolute left-3 top-1/2 h-[52px] w-[5px] -translate-y-1/2 rounded-full bg-lilac opacity-50'
+        />
+        <div className='menu-scroll flex h-full flex-col overflow-y-auto pb-[calc(28px+env(safe-area-inset-bottom,0px))] pl-9 pr-5 pt-[calc(4px+var(--safe-top))]'>
+          <button
+            ref={closeButtonRef}
+            className='min-h-[44px] shrink-0 self-end rounded-button border-2 border-lilac px-4 outline-offset-1'
+            onClick={close}
+            type='button'
+          >
+            Close
+          </button>
+          <nav aria-label='Main' className='mb-7 mt-5'>
+            <ul>
+              {items.map(({ anchor, label }, index) => (
+                <li key={anchor} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>
+                  <a
+                    aria-current={anchor === currentAnchor ? 'location' : undefined}
+                    className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
+                    href={`#${anchor}`}
+                    onClick={(event) => followLink(anchor, event)}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {contactLinks.length > 0 && (
+            <div
+              className={clsx('mt-auto flex flex-col gap-2.5', !hasDragged && 'menu-item')}
+              style={getItemTiming(items.length)}
+            >
+              {contactLinks.map(({ _uid, href, label, variant }) => (
+                <LinkButton key={_uid} href={href} label={label} variant={variant} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+};
+
+export default MenuDrawer;

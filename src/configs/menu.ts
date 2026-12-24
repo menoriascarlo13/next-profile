@@ -13,6 +13,9 @@ export const SITE_NAME = 'Carlo Menorias';
 
 export const TOP_ANCHOR = 'top';
 
+/** From here the links are in the bar and there is no drawer. The same as `md` in Tailwind. */
+export const WIDE_SCREEN = '(min-width: 768px)';
+
 const hasTitleOrImage = ({ image, title }: { image?: BlokImageType; title?: string }) =>
   Boolean(title || image?.filename);
 

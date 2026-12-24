@@ -14,6 +14,87 @@
     padding-inline: max(clamp(20px, 4vw, 48px), calc((100% - 1280px) / 2 + 48px));
   }
 
+  /*
+   * The menu. The header keeps its full height in the page, and only the bar inside it shrinks. Below the bar, clicks go
+   * to the page.
+   */
+  .menu-header {
+    @apply pointer-events-none sticky top-0 z-20;
+
+    height: calc(var(--bar-height) + var(--safe-top));
+  }
+
+  .menu-bar {
+    @apply pointer-events-auto absolute inset-x-0 top-0 bg-ube;
+
+    height: calc(var(--bar-height) + var(--safe-top));
+    padding-top: var(--safe-top);
+    touch-action: pan-y;
+  }
+
+  .menu-bar[data-small] {
+    @apply bg-ube-dark;
+
+    height: calc(var(--bar-height-small) + var(--safe-top));
+  }
+
+  .menu-line {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  :is([aria-current], :hover, :focus-visible) > .menu-line {
+    transform: none;
+  }
+
+  /*
+   * The phone drawer. `open` is the browser's own attribute and `data-state` comes from MenuDrawer.tsx. Both are needed to
+   * show it, so the drawer also slides out when the browser closes the dialog by itself.
+   */
+  .menu-layer {
+    @apply fixed inset-0 m-0 h-screen max-h-none w-full max-w-none select-none overflow-clip bg-transparent p-0;
+
+    height: 100dvh;
+    touch-action: pan-y;
+  }
+
+  /* The header lets clicks through to the page, and so does the dialog once it is closed and still slides out */
+  .menu-layer[open] {
+    pointer-events: auto;
+  }
+
+  .menu-layer::backdrop {
+    background: none;
+  }
+
+  .menu-scrim {
+    opacity: 0;
+  }
+
+  .menu-drawer {
+    transform: translateX(100%);
+  }
+
+  .menu-layer[open][data-state="open"] .menu-scrim {
+    opacity: 1;
+  }
+
+  .menu-layer[open][data-state="open"] .menu-drawer {
+    transform: none;
+  }
+
+  /* It scrolls, so it doesn't follow the setting of .menu-layer */
+  .menu-scroll {
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  /* The page behind stays where it is, also where the scrollbar takes up space */
+  html:has(.menu-layer:is([data-state="open"], [data-state="dragging"])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   .button {
     @apply rounded-button px-7 py-4 text-center text-[19px] font-bold leading-normal hover:underline;
   }

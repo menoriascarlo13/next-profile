@@ -17,8 +17,6 @@ export type BlockPropsType<Blok extends SectionBlokType> = {
   /** Whether a heading block stands in front of it. */
   hasHeading?: boolean;
   headingClassName?: string;
-  /** Anchor for the menu. */
-  id?: string;
 };
 
 /** The parts of an image field that the site uses. */

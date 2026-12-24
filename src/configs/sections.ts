@@ -15,6 +15,8 @@ export const SPACER_BLOCK = 'spacer';
 
 export const ASSISTANT_BLOCK = 'assistant';
 
+export const CONTACT_BLOCK = 'contact';
+
 /** An `experience` block without steps only introduces the block after it. */
 export const isHeadingBlok = (blok: SectionBlokType): boolean => blok.component === 'experience' && !blok.steps?.length;
 

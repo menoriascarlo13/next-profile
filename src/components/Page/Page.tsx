@@ -6,8 +6,17 @@ import CmsBar from '@/components/CmsBar/CmsBar';
 import CmsToggle from '@/components/CmsToggle/CmsToggle';
 import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { getMenuItem } from '@/configs/menu';
-import { ASSISTANT_BLOCK, getSection, hasOwnTitle, HERO_BLOCK, isHeadingBlok, SPACER_BLOCK } from '@/configs/sections';
+import {
+  ASSISTANT_BLOCK,
+  CONTACT_BLOCK,
+  getSection,
+  hasOwnTitle,
+  HERO_BLOCK,
+  isHeadingBlok,
+  SPACER_BLOCK
+} from '@/configs/sections';
 import usePlayOnView from '@/hooks/usePlayOnView';
+import { getContactLinks } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
 import { SectionBlokType } from '@/types/Blok';
 import { PageBlok } from '@/types/storyblok/components';
@@ -43,16 +52,13 @@ const getSections = (body: SectionBlokType[]) => {
 
   return groupBloks(body).map((bloks) => {
     const mainBlok = bloks[bloks.length - 1];
-    const headingBlok = bloks.find((blok) => isHeadingBlok(blok) && 'title' in blok && blok.title);
     const item = getMenuItem(mainBlok);
     const menuItem = item && !anchors.has(item.anchor) ? item : undefined;
     if (menuItem) anchors.add(menuItem.anchor);
 
     return {
-      // The section's heading carries the anchor, or the block itself when it has no heading
-      anchorBlok: headingBlok ?? mainBlok,
       bloks,
-      hasHeading: Boolean(headingBlok),
+      hasHeading: bloks.some((blok) => isHeadingBlok(blok) && 'title' in blok && blok.title),
       mainBlok,
       menuItem
     };
@@ -66,33 +72,41 @@ const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
   const sections = getSections(body);
   const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
+  const contactLinks = body.flatMap((item) => (item.component === CONTACT_BLOCK ? getContactLinks(item) : []));
+
   usePlayOnView(mainRef);
 
   return (
     <>
-      <SiteHeader items={sections.flatMap(({ menuItem }) => menuItem ?? [])} />
+      <SiteHeader
+        contactLinks={contactLinks}
+        items={sections.flatMap(({ menuItem }) => menuItem ?? [])}
+        mainRef={mainRef}
+      />
       <main ref={mainRef} {...getEditable(blok)}>
         {sections.map((section) => {
-          const { anchorBlok, bloks, hasHeading, mainBlok, menuItem } = section;
+          const { bloks, hasHeading, mainBlok, menuItem } = section;
           const { barClassName, className, headingClassName } = getSection(mainBlok);
 
           return (
             <Fragment key={bloks[0]._uid}>
-              {hasBars &&
-                bloks
-                  .filter(({ component }) => component !== SPACER_BLOCK)
-                  .map((nestedBlok) => <CmsBar key={nestedBlok._uid} blok={nestedBlok} className={barClassName} />)}
-              <div className={clsx('section-frame empty:hidden', className)}>
-                {bloks.map((nestedBlok) => (
-                  <StoryblokComponent
-                    key={nestedBlok._uid}
-                    blok={nestedBlok as SbBlokData}
-                    hasHeading={hasHeading}
-                    headingClassName={headingClassName}
-                    id={nestedBlok === anchorBlok ? menuItem?.anchor : undefined}
-                  />
-                ))}
-              </div>
+              {/* The anchor is around the bars too, so a menu link shows them. Focus moves here after a link. */}
+              <section aria-label={menuItem?.label} id={menuItem?.anchor} tabIndex={menuItem && -1}>
+                {hasBars &&
+                  bloks
+                    .filter(({ component }) => component !== SPACER_BLOCK)
+                    .map((nestedBlok) => <CmsBar key={nestedBlok._uid} blok={nestedBlok} className={barClassName} />)}
+                <div className={clsx('section-frame empty:hidden', className)}>
+                  {bloks.map((nestedBlok) => (
+                    <StoryblokComponent
+                      key={nestedBlok._uid}
+                      blok={nestedBlok as SbBlokData}
+                      hasHeading={hasHeading}
+                      headingClassName={headingClassName}
+                    />
+                  ))}
+                </div>
+              </section>
               {section === heroSection && <CmsToggle isOn={hasBars} onToggle={() => setHasBars(!hasBars)} />}
             </Fragment>
           );
