@@ -13,3 +13,51 @@ test('blocks with blank fields do not break the page', async ({ page }) => {
   expect(response?.status()).toBe(200);
   await expect(page.getByText(/^Copyright/)).toBeVisible();
 });
+
+test('home page has its title and meta tags', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page).toHaveTitle('John Carlo Menorias | Frontend Engineer / Developer');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://example.test/');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://example.test/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/400.svg');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
+});
+
+test('nested URL loads its own story', async ({ page }) => {
+  await page.goto('/work/project');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Project headline' })).toBeVisible();
+  await expect(page).toHaveTitle('Project | John Carlo Menorias');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://example.test/work/project');
+});
+
+test.describe('error pages', () => {
+  test.use({ expectErrorPage: true });
+
+  test('unknown URL shows the 404 page', async ({ page }) => {
+    const response = await page.goto('/nope');
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: '404 - Page Not Found' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '/');
+  });
+
+  test('Storyblok outage shows the 500 page', async ({ page }) => {
+    const response = await page.goto('/outage');
+
+    expect(response?.status()).toBe(500);
+    await expect(page.getByRole('heading', { level: 1, name: '500 - Something Went Wrong' })).toBeVisible();
+  });
+});
+
+test.describe('narrow screens', () => {
+  test.use({ viewport: { height: 640, width: 320 } });
+
+  test('home page does not scroll sideways', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
