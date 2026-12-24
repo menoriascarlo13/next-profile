@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.3.1](https://github.com/menoriascarlo13/next-profile/compare/v1.3.0...v1.3.1) (2026-12-24)
+
+### Bug Fixes
+
+* make the CMS block labels easier to understand ([#20](https://github.com/menoriascarlo13/next-profile/issues/20)) ([ebc6b35](https://github.com/menoriascarlo13/next-profile/commit/ebc6b354de616352c96ef12bcb704e5c9faddfc2))
+
 ## [1.3.0](https://github.com/menoriascarlo13/next-profile/compare/v1.2.0...v1.3.0) (2026-12-24)
 
 ### Features
