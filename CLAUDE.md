@@ -16,7 +16,6 @@ npm run prettier:fix   # or prettier:check
 ```
 
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
-- The `better-sqlite3` override is there because the version `@next-boost/hybrid-disk-cache` asks for doesn't install on Node 24.
 - Don't install with `--legacy-peer-deps`: it skips `@typescript-eslint/eslint-plugin` and ESLint fails to load.
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - There is no test framework or test script.
