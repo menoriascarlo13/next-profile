@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-A personal profile/portfolio site: Next.js 13.4 **Pages Router** (not App Router), React 18, TypeScript, Tailwind 3. All page content comes from Storyblok (headless CMS).
+A personal profile/portfolio site: Next.js 15.5 **Pages Router** (not App Router), React 18, TypeScript, Tailwind 3. All page content comes from Storyblok (headless CMS).
 
 ## Commands
 
@@ -18,6 +18,7 @@ npm run prettier:fix   # or prettier:check
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
 - The `better-sqlite3` override is there because the version `@next-boost/hybrid-disk-cache` asks for doesn't install on Node 24.
 - Don't install with `--legacy-peer-deps`: it skips `@typescript-eslint/eslint-plugin` and ESLint fails to load.
+- `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - There is no test framework or test script.
 
 `NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. The build succeeds without it, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
