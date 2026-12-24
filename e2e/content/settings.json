@@ -1,0 +1,9 @@
+{
+  "id": 5,
+  "name": "Settings",
+  "full_slug": "settings",
+  "content": {
+    "_uid": "settings",
+    "component": "settings"
+  }
+}

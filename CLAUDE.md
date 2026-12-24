@@ -21,17 +21,21 @@ npm run prettier:fix   # or prettier:check
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags are only added when it is set. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 
-Every URL is served by `src/pages/[[...slug]].tsx`. There are no per-page route files; new pages are created in Storyblok.
+Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route files; new pages are created in Storyblok.
 
 1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
 3. `src/page/Pages.tsx` renders the story through `useStoryblokState` (live editing in the Storyblok editor) and `<StoryblokComponent>`.
 4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
 5. Blok names resolve to React components through the map in `src/configs/components-config.ts`.
+
+`src/services/storyblok.ts` sets up the one Storyblok client. Import it in every route that loads content, and don't call `storyblokInit` anywhere else.
+
+`src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page`, so new pages appear in it by themselves after about an hour.
 
 ### Homepage sections
 
@@ -75,7 +79,7 @@ Pages have no `revalidate` interval, so in production they stay cached until on-
 Much of the repo is left over from an earlier starter/e-commerce project. Check that something is imported before treating it as a pattern to follow:
 
 - `Hero5050`, `HeroSingle`, `TextImage5050` and `Stylesheet` are commented out in `components-config.ts`; `Header` isn't rendered.
-- `src/middleware.ts` runs but its body is entirely commented out. `src/pages/_static/` is an unused variant of the main route that was its rewrite target. It is still loaded and shares the Storyblok client with the main route, so keep its `storyblokInit` options the same.
+- `src/middleware.ts` runs but its body is entirely commented out. `src/pages/_static/` is an unused variant of the main route that was its rewrite target. It is still loaded and shares the Storyblok client with the main route.
 - Product, cart, category and checkout types, constants and helpers are unused by the live site.
 
 ## Conventions
