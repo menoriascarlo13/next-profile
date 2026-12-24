@@ -1,0 +1,40 @@
+{
+  "id": 2,
+  "name": "Blank items",
+  "full_slug": "blank-items",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "showcase",
+        "component": "showcase",
+        "title": "",
+        "description": "",
+        "icons": [{ "id": 1, "filename": "", "alt": "" }]
+      },
+      {
+        "_uid": "certificates",
+        "component": "certificates",
+        "certificate": [
+          {
+            "_uid": "c1",
+            "title": "",
+            "description": "",
+            "image": { "filename": "", "alt": "" },
+            "logo": { "filename": "", "alt": "" },
+            "url": { "cached_url": "" }
+          }
+        ]
+      },
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "",
+        "description": "",
+        "socials": [{ "_uid": "s1", "label": "", "icon": { "filename": "", "alt": "" }, "url": { "cached_url": "" } }],
+        "button": [{ "_uid": "b1", "label": "", "url": { "cached_url": "" } }]
+      }
+    ]
+  }
+}

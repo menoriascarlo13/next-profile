@@ -1,0 +1,6 @@
+{
+  "id": 2,
+  "name": "Certificates without a list",
+  "full_slug": "certificates-missing-list",
+  "content": { "_uid": "page", "component": "page", "body": [{ "_uid": "certificates", "component": "certificates" }] }
+}

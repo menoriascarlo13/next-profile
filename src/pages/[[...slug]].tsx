@@ -10,6 +10,8 @@ import isObject from '@/tools/isObject';
 storyblokInit({
   accessToken: process.env.NEXT_PUBLIC_STORYBLOK_TOKEN, // add your access token
   apiOptions: {
+    // Only set by the e2e tests, to load saved content. Storyblok's own address is used otherwise.
+    endpoint: process.env.STORYBLOK_API_URL,
     region: 'us'
   },
   components,

@@ -1,0 +1,18 @@
+{
+  "id": 2,
+  "name": "Social link without an icon",
+  "full_slug": "contact-social-without-icon",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "Contact title",
+        "socials": [{ "_uid": "s1", "label": "GitHub", "url": { "cached_url": "https://example.com/github" } }],
+        "button": []
+      }
+    ]
+  }
+}

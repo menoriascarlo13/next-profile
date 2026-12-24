@@ -1,0 +1,18 @@
+{
+  "id": 2,
+  "name": "Button without a URL",
+  "full_slug": "contact-button-without-url",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "Contact title",
+        "socials": [],
+        "button": [{ "_uid": "b1", "label": "Email me" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": 1,
+  "name": "Home",
+  "full_slug": "home",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "hero",
+        "component": "hero",
+        "name": "Hero name",
+        "title": "Hero title",
+        "background_image": { "filename": "/400.svg" },
+        "profile_image": { "filename": "/400.svg", "alt": "Hero portrait" }
+      },
+      {
+        "_uid": "showcase",
+        "component": "showcase",
+        "title": "Showcase title",
+        "description": "Showcase description",
+        "icons": [
+          { "id": 1, "filename": "/400.svg", "alt": "Icon one" },
+          { "id": 2, "filename": "/400.svg", "alt": "Icon two" },
+          { "id": 3, "filename": "/400.svg", "alt": "Icon three" }
+        ]
+      },
+      { "_uid": "experience", "component": "experience", "title": "Experience title" },
+      {
+        "_uid": "certificates",
+        "component": "certificates",
+        "certificate": [
+          {
+            "_uid": "c1",
+            "title": "Certificate 1",
+            "description": "Description 1",
+            "image": { "filename": "/400.svg", "alt": "Preview 1" },
+            "logo": { "filename": "/400.svg", "alt": "Logo 1" },
+            "url": { "cached_url": "https://example.com/certificate-1" }
+          },
+          {
+            "_uid": "c2",
+            "title": "Certificate 2",
+            "description": "Description 2",
+            "image": { "filename": "/400.svg", "alt": "Preview 2" }
+          },
+          { "_uid": "c3", "title": "Certificate 3", "description": "Description 3" },
+          { "_uid": "c4", "title": "Certificate 4", "description": "Description 4" },
+          { "_uid": "c5", "title": "Certificate 5", "description": "Description 5" }
+        ]
+      },
+      { "_uid": "spacer", "component": "spacer" },
+      {
+        "_uid": "headline",
+        "component": "headline",
+        "title": "Headline title",
+        "subtitle": "Headline subtitle",
+        "paragraph": "Headline paragraph",
+        "textPosition": "center"
+      },
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "Contact title",
+        "description": "Contact description",
+        "socials": [
+          {
+            "_uid": "s1",
+            "label": "GitHub",
+            "icon": { "filename": "/400.svg" },
+            "url": { "cached_url": "https://example.com/github" }
+          },
+          {
+            "_uid": "s2",
+            "label": "LinkedIn",
+            "icon": { "filename": "/400.svg" },
+            "url": { "cached_url": "https://example.com/linkedin" }
+          }
+        ],
+        "button": [{ "_uid": "b1", "label": "Email me", "url": { "cached_url": "hello@example.com" } }]
+      }
+    ]
+  }
+}

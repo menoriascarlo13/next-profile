@@ -1,0 +1,21 @@
+{
+  "id": 2,
+  "name": "Even certificates",
+  "full_slug": "certificates-even",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "certificates",
+        "component": "certificates",
+        "certificate": [
+          { "_uid": "c1", "title": "Certificate 1" },
+          { "_uid": "c2", "title": "Certificate 2" },
+          { "_uid": "c3", "title": "Certificate 3" },
+          { "_uid": "c4", "title": "Certificate 4" }
+        ]
+      }
+    ]
+  }
+}

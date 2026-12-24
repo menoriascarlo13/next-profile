@@ -1,0 +1,25 @@
+{
+  "id": 2,
+  "name": "Empty",
+  "full_slug": "empty",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "hero",
+        "component": "hero",
+        "name": "",
+        "title": "",
+        "background_image": { "filename": "", "alt": "" },
+        "profile_image": { "filename": "", "alt": "" }
+      },
+      { "_uid": "showcase", "component": "showcase", "title": "", "description": "", "icons": [] },
+      { "_uid": "experience", "component": "experience", "title": "" },
+      { "_uid": "certificates", "component": "certificates", "certificate": [] },
+      { "_uid": "spacer", "component": "spacer" },
+      { "_uid": "headline", "component": "headline", "title": "", "subtitle": "", "paragraph": "", "textPosition": "" },
+      { "_uid": "contact", "component": "contact", "title": "", "description": "", "socials": [], "button": [] }
+    ]
+  }
+}

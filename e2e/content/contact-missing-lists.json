@@ -1,0 +1,10 @@
+{
+  "id": 2,
+  "name": "Contact without lists",
+  "full_slug": "contact-missing-lists",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [{ "_uid": "contact", "component": "contact", "title": "Contact title" }]
+  }
+}
