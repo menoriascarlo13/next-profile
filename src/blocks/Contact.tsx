@@ -3,7 +3,12 @@ import Link from 'next/link';
 
 import Image from '@/components/Image/Image';
 
+const hasUrl = ({ url }: any) => Boolean(url?.cached_url);
+
 const Contact = ({ blok }: any) => {
+  const buttons = (blok.button ?? []).filter(hasUrl);
+  const socials = (blok.socials ?? []).filter(hasUrl);
+
   return (
     <section {...storyblokEditable(blok)} className='px-5 lg:px-20'>
       <div
@@ -18,19 +23,19 @@ const Contact = ({ blok }: any) => {
         </div>
         <div className='lg:col-span-5 gap-[32px] flex flex-col justify-center items-center lg:justify-start lg:items-start'>
           <div className='flex gap-[10px]'>
-            {blok.socials.map(({ _uid, icon: { filename }, label, url }: any) => (
+            {socials.map(({ _uid, icon, label, url }: any) => (
               <Link
                 key={_uid}
                 className='overflow-hidden w-[24px] h-[24px] block relative transition-opacity hover:opacity-50'
                 href={url.cached_url}
                 target='_blank'
               >
-                <Image alt={label} height={24} sizes='24px' src={filename} width={24} />
+                <Image alt={label} height={24} sizes='24px' src={icon?.filename} width={24} />
               </Link>
             ))}
           </div>
           <div>
-            {blok.button.map(({ _uid, label, url }: any) => (
+            {buttons.map(({ _uid, label, url }: any) => (
               <Link key={_uid} className='button tertiary' href={`mailto:${url.cached_url}`} target='_blank'>
                 {label}
               </Link>

@@ -36,30 +36,24 @@ test('certificates link only when they have a URL', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Certificate 2' })).toHaveCount(0);
 });
 
-test.describe('known bugs', () => {
+test('certificates without their list do not break the page', async ({ page }) => {
+  const response = await page.goto('/certificates-missing-list');
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByText(/^Copyright/)).toBeVisible();
+  await expect(getLoadMore(page)).toHaveCount(0);
+});
+
+test.describe('even number of certificates', () => {
   // Below 1024px the step is always two, so the result doesn't depend on timing
-  test.use({ expectErrorPage: true, viewport: { height: 900, width: 800 } });
+  test.use({ viewport: { height: 900, width: 800 } });
 
   test('load more goes away once every certificate is shown', async ({ page }) => {
     await page.goto('/certificates-even');
     await expect(getLoadMore(page)).toHaveText('2/4 Certificates');
     await getLoadMore(page).click();
+
     await expect(getCards(page)).toHaveCount(4);
-
-    // The button stays when the total equals the current limit. Remove this line once fixed.
-    test.fail();
-
     await expect(getLoadMore(page)).toBeHidden({ timeout: 1000 });
-  });
-
-  test('certificates without their list do not break the page', async ({ page }) => {
-    const response = await page.goto('/certificates-missing-list');
-    expect(response?.status(), 'The sample content is missing').not.toBe(404);
-
-    // Certificates.tsx reads `certificate` without a fallback. Remove this line once fixed.
-    test.fail();
-
-    expect(response?.status()).toBe(200);
-    await expect(page.getByText(/^Copyright/)).toBeVisible();
   });
 });
