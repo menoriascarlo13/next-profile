@@ -64,10 +64,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) 
 
   try {
     return res.status(200).json({ answer: await askClaude({ apiKey, pageText: await getPageText(), question }) });
-  } catch (error: any) {
+  } catch (error) {
+    const { message, name, status } = (error ?? {}) as { message?: string; name?: string; status?: number };
     // The question is left out, since visitors can type private details
     Consoler({
-      err: { message: error?.message, name: error?.name, status: error?.status },
+      err: { message, name, status },
       message: 'Unable to answer a question at api/assistant.ts',
       type: 'error'
     });

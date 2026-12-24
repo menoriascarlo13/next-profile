@@ -1,7 +1,5 @@
-// import Hero5050 from '@/blocks/Hero5050/Hero5050';
-// import HeroSingle from '@/blocks/HeroSingle/HeroSingle';
-// import Stylesheet from '@/blocks/Stylesheet/Stylesheet';
-// import TextImage5050 from '@/blocks/TextImage5050/TextImage5050';
+import type { ComponentType } from 'react';
+
 import Assistant from '@/blocks/Assistant';
 import Certificates from '@/blocks/Certificates';
 import Contact from '@/blocks/Contact';
@@ -13,6 +11,12 @@ import Spacer from '@/blocks/Spacer';
 import Headline from '@/components/Headline/Headline';
 import Hero from '@/components/Hero/Hero';
 import Page from '@/components/Page/Page';
+import type { BlockPropsType, SectionByNameType, SectionNameType } from '@/types/Blok';
+
+// Each name has to be a block in Storyblok, with a component that takes that block
+type ComponentsType = {
+  [Name in SectionNameType]?: ComponentType<BlockPropsType<SectionByNameType<Name>>>;
+} & { page: typeof Page };
 
 const components = {
   assistant: Assistant,
@@ -21,15 +25,11 @@ const components = {
   experience: Experience,
   headline: Headline,
   hero: Hero,
-  // hero5050: Hero5050,
-  // heroSingle: HeroSingle,
   page: Page,
   projects: Projects,
   services: Services,
   showcase: Showcase,
   spacer: Spacer
-  // stylesheet: Stylesheet`
-  // textImage5050: TextImage5050
-};
+} satisfies ComponentsType;
 
 export default components;

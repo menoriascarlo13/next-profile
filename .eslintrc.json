@@ -4,7 +4,7 @@
     "browser": true,
     "es2021": true
   },
-  "ignorePatterns": ["*.js"],
+  "ignorePatterns": ["*.js", "src/types/storyblok/"],
   "plugins": ["sort-destructure-keys", "simple-import-sort", "typescript-sort-keys", "jsx-a11y", "prettier"],
   "extends": [
     "next",
@@ -22,6 +22,7 @@
   },
   "rules": {
     "prettier/prettier": ["error", { "semi": true }],
+    "@typescript-eslint/no-explicit-any": "error",
     "no-restricted-exports": "off",
     "no-underscore-dangle": "off",
     "react/jsx-props-no-spreading": "off",
@@ -49,5 +50,11 @@
     "sort-destructure-keys/sort-destructure-keys": [2, { "caseSensitive": false }],
     "typescript-sort-keys/interface": "error",
     "typescript-sort-keys/string-enum": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["e2e/**"],
+      "rules": { "@typescript-eslint/no-explicit-any": "off" }
+    }
+  ]
 }

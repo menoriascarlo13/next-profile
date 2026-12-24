@@ -1,3 +1,5 @@
+import isObject from '@/tools/isObject';
+
 // Blocks whose text says nothing about Carlo's work: the chat's own example questions
 const SKIPPED_BLOCKS = ['assistant'];
 
@@ -6,11 +8,11 @@ const SETTINGS = ['animation', 'component', 'textPosition'];
 /**
  * The text a visitor can read in a story, one line per block. Images only add their alt text, and links nothing.
  */
-const getStoryText = (value: any): string => {
+const getStoryText = (value: unknown): string => {
   if (Array.isArray(value)) return value.map(getStoryText).filter(Boolean).join('\n');
-  if (!value || typeof value !== 'object' || SKIPPED_BLOCKS.includes(value.component)) return '';
+  if (!isObject(value) || SKIPPED_BLOCKS.includes(String(value.component))) return '';
   // Images, on their own or in a list
-  if (typeof value.filename === 'string') return value.alt || '';
+  if (typeof value.filename === 'string') return typeof value.alt === 'string' ? value.alt : '';
   if (value.fieldtype || 'cached_url' in value) return '';
 
   const fields = Object.entries(value).filter(([key]) => !key.startsWith('_') && !SETTINGS.includes(key));

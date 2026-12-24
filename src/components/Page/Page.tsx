@@ -1,4 +1,4 @@
-import { StoryblokComponent, storyblokEditable } from '@storyblok/react';
+import { SbBlokData, StoryblokComponent } from '@storyblok/react';
 import clsx from 'clsx';
 import { Fragment, useRef, useState } from 'react';
 
@@ -8,15 +8,18 @@ import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { getMenuItem } from '@/configs/menu';
 import { ASSISTANT_BLOCK, getSection, hasOwnTitle, HERO_BLOCK, isHeadingBlok, SPACER_BLOCK } from '@/configs/sections';
 import usePlayOnView from '@/hooks/usePlayOnView';
+import getEditable from '@/tools/getEditable';
+import { SectionBlokType } from '@/types/Blok';
+import { PageBlok } from '@/types/storyblok/components';
 
 type PagePropsType = {
-  blok: any;
+  blok: PageBlok;
   hasAssistant?: boolean;
 };
 
 // A heading block shares one section with the block after it, even with spacers in between
-const groupBloks = (body: any[] = []): any[][] => {
-  const groups: any[][] = [];
+const groupBloks = (body: SectionBlokType[]): SectionBlokType[][] => {
+  const groups: SectionBlokType[][] = [];
   let isOpen = false;
 
   body.forEach((blok) => {
@@ -35,12 +38,12 @@ const groupBloks = (body: any[] = []): any[][] => {
 };
 
 // Each section with its menu link, if it has one. A page can repeat a block, but an anchor only once.
-const getSections = (body: any[]) => {
+const getSections = (body: SectionBlokType[]) => {
   const anchors = new Set<string>();
 
   return groupBloks(body).map((bloks) => {
     const mainBlok = bloks[bloks.length - 1];
-    const headingBlok = bloks.find((blok) => isHeadingBlok(blok) && blok.title);
+    const headingBlok = bloks.find((blok) => isHeadingBlok(blok) && 'title' in blok && blok.title);
     const item = getMenuItem(mainBlok);
     const menuItem = item && !anchors.has(item.anchor) ? item : undefined;
     if (menuItem) anchors.add(menuItem.anchor);
@@ -59,7 +62,7 @@ const getSections = (body: any[]) => {
 const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  const body = (blok?.body || []).filter(({ component }: any) => hasAssistant || component !== ASSISTANT_BLOCK);
+  const body = (blok?.body || []).filter(({ component }) => hasAssistant || component !== ASSISTANT_BLOCK);
   const sections = getSections(body);
   const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
@@ -68,7 +71,7 @@ const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
   return (
     <>
       <SiteHeader items={sections.flatMap(({ menuItem }) => menuItem ?? [])} />
-      <main ref={mainRef} {...storyblokEditable(blok)}>
+      <main ref={mainRef} {...getEditable(blok)}>
         {sections.map((section) => {
           const { anchorBlok, bloks, hasHeading, mainBlok, menuItem } = section;
           const { barClassName, className, headingClassName } = getSection(mainBlok);
@@ -83,7 +86,7 @@ const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
                 {bloks.map((nestedBlok) => (
                   <StoryblokComponent
                     key={nestedBlok._uid}
-                    blok={nestedBlok}
+                    blok={nestedBlok as SbBlokData}
                     hasHeading={hasHeading}
                     headingClassName={headingClassName}
                     id={nestedBlok === anchorBlok ? menuItem?.anchor : undefined}

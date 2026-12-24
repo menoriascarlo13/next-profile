@@ -1,3 +1,5 @@
+import { SectionBlokType, SectionNameType } from '@/types/Blok';
+
 export type SectionType = {
   /** Colours of the bar shown by "Show the CMS blocks". */
   barClassName: string;
@@ -14,12 +16,13 @@ export const SPACER_BLOCK = 'spacer';
 export const ASSISTANT_BLOCK = 'assistant';
 
 /** An `experience` block without steps only introduces the block after it. */
-export const isHeadingBlok = (blok?: any): boolean => blok?.component === 'experience' && !blok.steps?.length;
+export const isHeadingBlok = (blok: SectionBlokType): boolean => blok.component === 'experience' && !blok.steps?.length;
 
 // Blocks that got their own title in Launch 2. It replaces a heading block in front of them.
-const TITLED_BLOCKS = [ASSISTANT_BLOCK, 'certificates', 'projects', 'services'];
+const TITLED_BLOCKS: SectionNameType[] = [ASSISTANT_BLOCK, 'certificates', 'projects', 'services'];
 
-export const hasOwnTitle = (blok?: any): boolean => TITLED_BLOCKS.includes(blok?.component) && Boolean(blok.title);
+export const hasOwnTitle = (blok: SectionBlokType): boolean =>
+  TITLED_BLOCKS.includes(blok.component) && 'title' in blok && Boolean(blok.title);
 
 const ON_UBE = 'bg-ube text-lilac';
 const ON_LIGHT = 'text-ube [--focus-color:theme(colors.ube.DEFAULT)]';
@@ -38,7 +41,7 @@ const DEFAULT_SECTION: SectionType = {
 
 const LILAC_SECTION: SectionType = { ...DEFAULT_SECTION, className: `bg-lilac ${ON_LIGHT} ${SPACE}` };
 
-const SECTIONS: Record<string, SectionType> = {
+const SECTIONS: Partial<Record<SectionNameType, SectionType>> = {
   certificates: LILAC_SECTION,
   // The footer below has the same background and brings its own space
   contact: {
@@ -64,12 +67,12 @@ const SHOWCASE_WITHOUT_ICONS: SectionType = {
   headingClassName: 'text-[clamp(64px,15vw,208px)] leading-[0.9] tracking-[-0.015em] lining-nums mb-6 md:mb-10'
 };
 
-export const getSection = (blok?: any): SectionType => {
-  if (blok?.component === 'showcase') {
-    return blok.icons?.length > 0 ? SHOWCASE_WITH_ICONS : SHOWCASE_WITHOUT_ICONS;
+export const getSection = (blok: SectionBlokType): SectionType => {
+  if (blok.component === 'showcase') {
+    return blok.icons?.length ? SHOWCASE_WITH_ICONS : SHOWCASE_WITHOUT_ICONS;
   }
   // A heading with nothing after it
   if (isHeadingBlok(blok)) return DEFAULT_SECTION;
 
-  return SECTIONS[blok?.component] ?? DEFAULT_SECTION;
+  return SECTIONS[blok.component] ?? DEFAULT_SECTION;
 };

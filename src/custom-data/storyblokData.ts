@@ -6,9 +6,9 @@ import parseSlug from '@/tools/parseSlug';
 import parseStoryblokError from '@/tools/parseStoryblokError';
 
 import { HOME_PAGE } from '../configs/const';
-import { StoryblokDataProps, StoryblokParamsType } from '../types/Storyblok';
+import { StoryblokDataProps, StoryblokDataReturnType, StoryblokParamsType } from '../types/Storyblok';
 
-const storyblokData = async ({ query }: StoryblokDataProps) => {
+const storyblokData = async ({ query }: StoryblokDataProps): Promise<StoryblokDataReturnType> => {
   try {
     const insideStoryblok = query?._storyblok;
     const slug = parseSlug(query?.slug, { defaultSlug: HOME_PAGE });
@@ -22,10 +22,8 @@ const storyblokData = async ({ query }: StoryblokDataProps) => {
     const storyblokApi = getStoryblokApi();
 
     const { data } = await storyblokApi.get(`cdn/stories/${slug}`, sbParams);
-    // const header = await storyblokApi.get(`cdn/stories/header`, sbParams);
 
     return {
-      // header: header.data.story.content,
       key: data.story.id,
       story: data.story
     };
@@ -39,9 +37,7 @@ const storyblokData = async ({ query }: StoryblokDataProps) => {
     });
 
     return {
-      header: err.response,
-      key: err.status,
-      story: err.response
+      key: err.status
     };
   }
 };

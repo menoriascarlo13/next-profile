@@ -29,32 +29,4 @@
   .checkout {
     @apply border hover:border-solid hover:border-x-black hover:border-y-black;
   }
-
-  @keyframes icon-animation-close {
-    0% {
-      font-variation-settings: "TIME" 1;
-    }
-    100% {
-      font-variation-settings: "TIME" 100;
-    }
-  }
-
-  @keyframes icon-animation-open {
-    0% {
-      font-variation-settings: "TIME" 100;
-    }
-    100% {
-      font-variation-settings: "TIME" 1;
-    }
-  }
-
-  .active {
-    font-variation-settings: "TIME" 100;
-    animation: icon-animation-close 0.5s ease-in-out;
-  }
-
-  .inactive {
-    font-variation-settings: "TIME" 1;
-    animation: icon-animation-open 0.5s ease-in-out;
-  }
 }
