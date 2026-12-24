@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.2.0](https://github.com/menoriascarlo13/next-profile/compare/v1.1.0...v1.2.0) (2026-12-24)
+
+### Features
+
+* add a sitemap and robots.txt for search engines ([#18](https://github.com/menoriascarlo13/next-profile/issues/18)) ([24e8dc5](https://github.com/menoriascarlo13/next-profile/commit/24e8dc5047a59667e7f6cf2c3d2e7d0b34e6b8c3))
+
 ## [1.1.0](https://github.com/menoriascarlo13/next-profile/compare/v1.0.1...v1.1.0) (2026-12-24)
 
 
