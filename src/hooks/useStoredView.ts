@@ -16,8 +16,7 @@ const useStoredView = () => {
     }
   }, []);
 
-  const saveView = (next: ViewType) => {
-    setView(next);
+  const storeView = (next: ViewType) => {
     try {
       window.localStorage.setItem(VIEW_STORAGE_KEY, String(next));
     } catch {
@@ -25,7 +24,7 @@ const useStoredView = () => {
     }
   };
 
-  return [view, saveView] as const;
+  return [view, setView, storeView] as const;
 };
 
 export default useStoredView;

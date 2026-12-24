@@ -1,6 +1,7 @@
 import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import Button from '@/components/Button/Button';
 import Card from '@/components/Card/Card';
@@ -16,6 +17,7 @@ import {
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useStoredView from '@/hooks/useStoredView';
 import getLinkUrl from '@/tools/getLinkUrl';
+import startTransition from '@/tools/startTransition';
 
 // Written out in full, so Tailwind finds them
 const GRID: Record<ViewType, string> = {
@@ -42,11 +44,13 @@ const getMatches = (certificates: any[], filter: string) => {
   });
 };
 
+const getTransitionName = (uid: string) => `certificate-${uid.replace(/[^\w-]/g, '')}`;
+
 const Certificates = ({ blok, headingClassName, id }: any) => {
   const certificates = blok.certificate ?? [];
   const isDesktop = useMediaQuery('(min-width: 1280px)');
   const isTablet = useMediaQuery('(min-width: 768px)');
-  const [view, setView] = useStoredView();
+  const [view, setView, storeView] = useStoredView();
   const [selected, setSelected] = useState(ALL_FILTER);
   const [rows, setRows] = useState(ROWS_PER_STEP);
   // Empty until the visitor changes something, so nothing is announced while the page loads
@@ -76,26 +80,50 @@ const Certificates = ({ blok, headingClassName, id }: any) => {
 
   if (certificates.length === 0) return null;
 
-  const change = (update: () => void) => {
-    update();
-    setRows(ROWS_PER_STEP);
-    setHasChanged(true);
+  // The cards slide to their new places. Two quick changes both count, so an update can't rely on this render.
+  const slide = (update: () => void) => {
+    // Cards that are entering, or still waiting to, would move twice
+    Array.from(listRef.current?.children ?? []).forEach((card) => {
+      card.classList.remove('hold');
+      card.getAnimations?.().forEach((animation) => animation.finish());
+    });
+    startTransition(() =>
+      flushSync(() => {
+        update();
+        setHasChanged(true);
+      })
+    );
   };
 
-  const showMore = () => {
-    if (limit + step >= matches.length) focusIndex.current = shown.length;
-    setRows(rows + ROWS_PER_STEP);
-    setHasChanged(true);
-  };
+  const change = (update: () => void) =>
+    slide(() => {
+      update();
+      setRows(ROWS_PER_STEP);
+    });
+
+  const showMore = () =>
+    slide(() => {
+      const count = listRef.current?.children.length ?? 0;
+      if (count + step >= matches.length) focusIndex.current = count;
+      setRows((current) => current + ROWS_PER_STEP);
+    });
 
   return (
     <section {...storyblokEditable(blok)} id={id}>
-      {blok.title && <h2 className={headingClassName}>{blok.title}</h2>}
+      {blok.title && (
+        <h2 className={headingClassName} data-enter='title'>
+          {blok.title}
+        </h2>
+      )}
       <CertificateControls
         filter={filter}
         filters={filters}
         onFilter={(next) => change(() => setSelected(next))}
-        onView={(next) => change(() => setView(next))}
+        onView={(next) => {
+          // At once, since the change itself waits for the transition and the visitor may leave before that
+          storeView(next);
+          change(() => setView(next));
+        }}
         total={certificates.length}
         view={view}
       />
@@ -107,7 +135,13 @@ const Certificates = ({ blok, headingClassName, id }: any) => {
         className={clsx('grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-3 md:gap-x-6 md:gap-y-8', GRID[view])}
       >
         {shown.map(({ _uid, image, short_title: shortTitle, title, url }: any) => (
-          <li key={_uid} tabIndex={-1}>
+          <li
+            key={_uid}
+            // Cards added later fade in with the view transition instead
+            data-enter={hasChanged ? undefined : ''}
+            style={{ viewTransitionName: getTransitionName(_uid) }}
+            tabIndex={-1}
+          >
             <Card
               image={image}
               shortTitle={shortTitle?.trim()}

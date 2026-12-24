@@ -1,7 +1,7 @@
 // Blocks whose text says nothing about Carlo's work: the chat's own example questions
 const SKIPPED_BLOCKS = ['assistant'];
 
-const SETTINGS = ['component', 'textPosition'];
+const SETTINGS = ['animation', 'component', 'textPosition'];
 
 /**
  * The text a visitor can read in a story, one line per block. Images only add their alt text, and links nothing.

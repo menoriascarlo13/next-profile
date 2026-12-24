@@ -21,10 +21,18 @@ const Contact = ({ blok, hasHeading, headingClassName, id }: any) => {
 
     return (
       <section {...storyblokEditable(blok)} id={id}>
-        {blok.title && <h2 className={headingClassName}>{blok.title}</h2>}
-        {blok.description && <p className='mb-8 max-w-[640px]'>{blok.description}</p>}
+        {blok.title && (
+          <h2 className={headingClassName} data-enter='title'>
+            {blok.title}
+          </h2>
+        )}
+        {blok.description && (
+          <p className='mb-8 max-w-[640px]' data-enter=''>
+            {blok.description}
+          </p>
+        )}
         {hasLinks && (
-          <div className='flex flex-col gap-3 md:flex-row md:flex-wrap'>
+          <div className='flex flex-col gap-3 md:flex-row md:flex-wrap' data-enter=''>
             {buttons.map(({ _uid, label, url }: any) => (
               <LinkButton key={_uid} href={getButtonUrl(url) as string} label={label} />
             ))}
@@ -48,12 +56,12 @@ const Contact = ({ blok, hasHeading, headingClassName, id }: any) => {
       className='flex flex-wrap items-end justify-between gap-x-16 gap-y-9 md:[&>*]:min-w-0'
       id={id}
     >
-      <div className='max-w-[640px] flex-[1_1_100%] md:flex-[1_1_480px]'>
+      <div className='max-w-[640px] flex-[1_1_100%] md:flex-[1_1_480px]' data-enter=''>
         {blok.title && <p className='mb-2.5 text-[22px] font-bold leading-[1.3] md:text-[26px]'>{blok.title}</p>}
         {blok.description && <p>{blok.description}</p>}
       </div>
       {hasLinks && (
-        <div className='flex w-full flex-col gap-5 md:w-auto md:flex-row md:flex-wrap md:items-center'>
+        <div className='flex w-full flex-col gap-5 md:w-auto md:flex-row md:flex-wrap md:items-center' data-enter=''>
           {socials.length > 0 && (
             <ul className='flex flex-wrap gap-3.5'>
               {socials.map(({ _uid, icon, label, url }: any) => {

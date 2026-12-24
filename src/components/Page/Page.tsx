@@ -1,12 +1,13 @@
 import { StoryblokComponent, storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 
 import CmsBar from '@/components/CmsBar/CmsBar';
 import CmsToggle from '@/components/CmsToggle/CmsToggle';
 import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { getMenuItem } from '@/configs/menu';
 import { ASSISTANT_BLOCK, getSection, hasOwnTitle, HERO_BLOCK, isHeadingBlok, SPACER_BLOCK } from '@/configs/sections';
+import usePlayOnView from '@/hooks/usePlayOnView';
 
 type PagePropsType = {
   blok: any;
@@ -57,14 +58,17 @@ const getSections = (body: any[]) => {
 
 const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   const body = (blok?.body || []).filter(({ component }: any) => hasAssistant || component !== ASSISTANT_BLOCK);
   const sections = getSections(body);
   const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
+  usePlayOnView(mainRef);
+
   return (
     <>
       <SiteHeader items={sections.flatMap(({ menuItem }) => menuItem ?? [])} />
-      <main {...storyblokEditable(blok)}>
+      <main ref={mainRef} {...storyblokEditable(blok)}>
         {sections.map((section) => {
           const { anchorBlok, bloks, hasHeading, mainBlok, menuItem } = section;
           const { barClassName, className, headingClassName } = getSection(mainBlok);

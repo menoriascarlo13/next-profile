@@ -2,6 +2,7 @@ import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
 
 import Image from '@/components/Image/Image';
+import getTiming from '@/tools/getTiming';
 
 // More steps than this don't fit next to each other on a phone, so they are listed under each other there
 const MAX_IN_PHONE_ROW = 3;
@@ -9,18 +10,28 @@ const MAX_IN_PHONE_ROW = 3;
 const STEP = 'relative min-w-0';
 const CIRCLE = 'relative flex aspect-square items-center justify-center rounded-full bg-white';
 
-// Each step draws the line to the next one, from the middle of its circle, so any number of steps works
-const LINE_ACROSS =
-  "before:absolute before:left-1/2 before:top-1/2 before:h-1.5 before:w-[calc(100%+8px)] before:-translate-y-1/2 before:bg-ube-dark before:content-['']";
-const LINE_DOWN =
-  "max-md:before:absolute max-md:before:left-[33px] max-md:before:top-1/2 max-md:before:h-[calc(100%+24px)] max-md:before:w-1.5 max-md:before:bg-ube-dark max-md:before:content-['']";
-const LINE_ACROSS_ON_DESKTOP =
-  "md:before:absolute md:before:left-1/2 md:before:top-1/2 md:before:h-1.5 md:before:w-[calc(100%+8px)] md:before:-translate-y-1/2 md:before:bg-ube-dark md:before:content-['']";
+// Next to each other, one line runs from the middle of the first circle to the middle of the last, 8px being the gap
+const LINE_ACROSS = 'grow absolute left-1/2 top-1/2 -mt-[3px] h-1.5 bg-ube-dark';
+// Under each other steps differ in height, so each draws the line to the next one
+const LINE_DOWN = 'grow-down absolute left-[33px] top-1/2 h-[calc(100%+24px)] w-1.5 bg-ube-dark md:hidden';
+
+const LINE_DELAY = 0.3;
+const FIRST_CIRCLE = 0.1;
+const LAST_CIRCLE = 0.85;
+
+// The line starts fast and slows down, so it reaches the first circles sooner. With 3 steps: 0.1s, 0.4s and 0.85s.
+const getCircleDelay = (index: number, total: number) =>
+  total > 1 ? +(FIRST_CIRCLE + (LAST_CIRCLE - FIRST_CIRCLE) * (index / (total - 1)) ** 1.32).toFixed(2) : FIRST_CIRCLE;
 
 const Experience = ({ blok, headingClassName, id }: any) => {
   const steps = (blok.steps ?? []).filter(({ image, title }: any) => title || image?.filename);
   const heading = blok.title && (
-    <h2 {...storyblokEditable(blok)} className={headingClassName} id={steps.length > 0 ? undefined : id}>
+    <h2
+      {...storyblokEditable(blok)}
+      className={headingClassName}
+      data-enter='title'
+      id={steps.length > 0 ? undefined : id}
+    >
       {blok.title}
     </h2>
   );
@@ -33,9 +44,10 @@ const Experience = ({ blok, headingClassName, id }: any) => {
   return (
     <section {...storyblokEditable(blok)} id={id}>
       {heading}
-      <ol className={clsx('flex gap-2', isLong && 'max-md:flex-col max-md:gap-6')}>
+      <ol className={clsx('flex gap-2', isLong && 'max-md:flex-col max-md:gap-6')} data-anim=''>
         {steps.map((step: any, index: number) => {
-          const hasLine = index < steps.length - 1;
+          const delay = getCircleDelay(index, steps.length);
+          const hasNext = index < steps.length - 1;
 
           return (
             <li
@@ -44,18 +56,32 @@ const Experience = ({ blok, headingClassName, id }: any) => {
               className={clsx(
                 STEP,
                 'md:flex-1 md:text-center',
-                isLong ? 'max-md:flex max-md:items-center max-md:gap-4' : 'flex-1 text-center',
-                isLong && hasLine && LINE_DOWN
+                isLong ? 'max-md:flex max-md:items-center max-md:gap-4' : 'flex-1 text-center'
               )}
             >
-              <div
-                className={clsx(
-                  'relative flex justify-center',
-                  isLong && 'max-md:w-[72px] max-md:shrink-0',
-                  hasLine && (isLong ? LINE_ACROSS_ON_DESKTOP : LINE_ACROSS)
+              {isLong && hasNext && (
+                <span
+                  aria-hidden='true'
+                  className={LINE_DOWN}
+                  // From one circle to the next, a moment after each has started to appear
+                  style={getTiming({
+                    delay: delay + 0.2,
+                    duration: +(getCircleDelay(index + 1, steps.length) - delay).toFixed(2)
+                  })}
+                />
+              )}
+              <div className={clsx('relative flex justify-center', isLong && 'max-md:w-[72px] max-md:shrink-0')}>
+                {index === 0 && hasNext && (
+                  <span
+                    aria-hidden='true'
+                    className={clsx(LINE_ACROSS, isLong && 'max-md:hidden')}
+                    style={{
+                      ...getTiming({ delay: LINE_DELAY, duration: 1 }),
+                      width: `calc((100% + 8px) * ${steps.length - 1})`
+                    }}
+                  />
                 )}
-              >
-                <span className={clsx(CIRCLE, 'w-full max-w-[92px] md:max-w-[148px]')}>
+                <span className={clsx(CIRCLE, 'pop w-full max-w-[92px] md:max-w-[148px]')} style={getTiming({ delay })}>
                   {step.image?.filename && (
                     <span className='relative block h-1/2 w-[72%]'>
                       {/* The title next to it already says what the logo is */}

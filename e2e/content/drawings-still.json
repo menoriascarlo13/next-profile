@@ -1,0 +1,135 @@
+{
+  "id": 31,
+  "name": "drawings-still",
+  "full_slug": "drawings-still",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      {
+        "_uid": "hero",
+        "component": "hero",
+        "title": "I'm Carlo, a frontend engineer",
+        "intro": "Hero intro",
+        "profile_image": {
+          "filename": "/400.svg",
+          "alt": "Hero portrait"
+        }
+      },
+      {
+        "_uid": "services",
+        "component": "services",
+        "title": "What I do",
+        "items": [
+          {
+            "_uid": "service1",
+            "component": "service",
+            "title": "Shopify themes",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/service-shopify-themes.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "service2",
+            "component": "service",
+            "title": "AI and automation",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/service-ai-automation.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "service3",
+            "component": "service",
+            "title": "React sites",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/service-react-sites.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "service4",
+            "component": "service",
+            "title": "Integrations",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/service-integrations.svg",
+              "alt": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "projects",
+        "component": "projects",
+        "title": "Things I've built",
+        "items": [
+          {
+            "_uid": "project1",
+            "component": "project",
+            "title": "Redirects for 11 markets",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-redirects.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "project2",
+            "component": "project",
+            "title": "Claude connected to Shopify",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-claude-shopify.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "project3",
+            "component": "project",
+            "title": "Pull requests that update Jira",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-jira.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "project4",
+            "component": "project",
+            "title": "Quick add",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-quick-add.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "project5",
+            "component": "project",
+            "title": "Booking date picker",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-date-picker.svg",
+              "alt": ""
+            }
+          },
+          {
+            "_uid": "project6",
+            "component": "project",
+            "title": "This website",
+            "animation": "",
+            "image": {
+              "filename": "/illustrations/project-website.svg",
+              "alt": ""
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

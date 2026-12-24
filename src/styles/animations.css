@@ -1,0 +1,308 @@
+/*
+ * All movement on the site. The normal style of an element is its finished look, and a keyframe only holds where it
+ * starts. So without JavaScript, with reduced motion or on paper, nothing moves and nothing is missing.
+ *
+ * src/hooks/usePlayOnView.ts adds these classes in the browser:
+ *   enter, hold   a heading or item that enters, paused before it starts
+ *   play, wait    a scene (a drawing, the experience line), paused before it starts
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Parts of a scene. The variables come from src/tools/getTiming.ts. */
+  .play .draw {
+    animation: l3-draw var(--t, 0.5s) cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) backwards;
+  }
+
+  .play .grow {
+    animation: l3-grow var(--t, 0.35s) cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) backwards;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  .play .grow-down {
+    animation: l3-grow-down var(--t, 0.35s) linear var(--d, 0s) backwards;
+    transform-origin: center top;
+  }
+
+  .play .pop {
+    animation: l3-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0s) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .play .move {
+    animation: l3-move var(--t, 0.7s) cubic-bezier(0.5, 0, 0.15, 1) var(--d, 0s) backwards;
+  }
+
+  .play .type {
+    animation: l3-type var(--t, 0.8s) steps(20) var(--d, 0s) backwards;
+  }
+
+  .play .nudge {
+    animation: l3-nudge 0.35s ease-in-out var(--d, 0s);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .play .ticket {
+    animation: l3-ticket 1.9s cubic-bezier(0.5, 0, 0.15, 1) 0.2s backwards;
+  }
+
+  .play .day {
+    animation: l3-day 1.5s cubic-bezier(0.5, 0, 0.15, 1) 0.2s backwards;
+  }
+
+  .play .pickbg {
+    animation: l3-pickbg 0.2s linear var(--d, 0s) backwards;
+  }
+
+  .play .picktx {
+    animation: l3-picktx 0.2s linear var(--d, 0s) backwards;
+  }
+
+  .play.wait * {
+    animation-play-state: paused;
+  }
+
+  /* Section entrances */
+  .enter {
+    animation: l3-enter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .enter[data-enter="title"] {
+    animation-name: l3-title;
+  }
+
+  .enter.hold {
+    animation-play-state: paused;
+  }
+
+  /* The intro plays by itself as soon as the page is painted, without waiting for JavaScript */
+  .rise {
+    animation: l3-rise 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+  }
+
+  .rise-edge {
+    clip-path: inset(-0.1em -0.1em -0.14em);
+  }
+
+  .cover {
+    animation: l3-cover 0.75s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards;
+  }
+
+  /* Opens to its own height, whatever the length of the text */
+  .open {
+    animation: l3-open 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .answer {
+    animation: l3-show 0.25s linear backwards;
+  }
+
+  .dot {
+    animation: l3-dot 1.2s ease-in-out var(--d, 0s) infinite;
+  }
+
+  /* Certificates, the only elements with a view transition */
+  ::view-transition-group(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  ::view-transition-new(*):only-child {
+    animation: l3-new 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  /* Certificates that no longer match are gone at once */
+  ::view-transition-old(*):only-child {
+    display: none;
+  }
+}
+
+/*
+ * Until JavaScript has started, items on screen would show their finished look and then jump back to enter. They stay
+ * hidden for that moment, and appear by themselves after 3 seconds if JavaScript never starts.
+ */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-enter]:not(.enter) {
+    animation: l3-before 3s;
+  }
+}
+
+:root {
+  view-transition-name: none;
+}
+
+/* Clicks go to the page while the certificates slide */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes l3-before {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes l3-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes l3-title {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(100%);
+  }
+
+  to {
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+
+@keyframes l3-draw {
+  from {
+    opacity: 0;
+    stroke-dasharray: var(--len) var(--len);
+    stroke-dashoffset: var(--len);
+  }
+
+  /* Hidden before it starts, because a line with round ends would show a dot */
+  1% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dasharray: var(--len) var(--len);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes l3-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes l3-grow-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes l3-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes l3-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes l3-new {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes l3-move {
+  from {
+    transform: translate(var(--x, 0), var(--y, 0));
+  }
+}
+
+@keyframes l3-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes l3-nudge {
+  50% {
+    transform: scale(var(--s, 1.08));
+  }
+}
+
+@keyframes l3-ticket {
+  from {
+    transform: translateX(-216px);
+  }
+
+  40%,
+  55% {
+    transform: translateX(-108px);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes l3-day {
+  from {
+    transform: translate(-102px, -64px);
+  }
+
+  40%,
+  55% {
+    transform: translate(68px, -32px);
+  }
+
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes l3-pickbg {
+  from {
+    fill: theme("colors.lilac");
+  }
+}
+
+@keyframes l3-picktx {
+  from {
+    fill: theme("colors.ube.DEFAULT");
+  }
+}
+
+@keyframes l3-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes l3-cover {
+  from {
+    transform: translateY(0);
+  }
+}
+
+@keyframes l3-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes l3-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
+    transform: none;
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}

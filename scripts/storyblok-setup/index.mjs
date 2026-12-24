@@ -1,4 +1,4 @@
-/* Adds the Launch 2 blocks, fields, images and text to Storyblok. Run `npm run storyblok:setup -- --help`. */
+/* Adds the Launch 2 blocks, fields, images and text, and the Launch 3 animations to Storyblok. Run `npm run storyblok:setup -- --help`. */
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';

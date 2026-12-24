@@ -1,8 +1,11 @@
 import { storyblokEditable } from '@storyblok/react';
 import clsx from 'clsx';
+import { Fragment } from 'react';
 
 import { BRAND_NAME } from '@/configs/const';
 import getButtonUrl from '@/tools/getButtonUrl';
+import getTiming from '@/tools/getTiming';
+import getTitleWords from '@/tools/getTitleWords';
 import { HeroPropType } from '@/types/Hero';
 
 import Image from '../Image/Image';
@@ -37,6 +40,8 @@ const Hero = ({ blok, className }: HeroPropType) => {
             sizes='(min-width: 768px) 340px, 212px'
             src={profileImage.filename}
           />
+          {/* Out of sight, above the photo, except while it slides off */}
+          <span aria-hidden='true' className='cover absolute inset-0 -translate-y-[101%] bg-mango' />
         </div>
       )}
       <div className='min-w-0 flex-1'>
@@ -47,7 +52,18 @@ const Hero = ({ blok, className }: HeroPropType) => {
         )}
         {title && (
           <h1 className='mb-0 text-balance text-[clamp(52px,8.4vw,108px)] leading-[0.95] tracking-[-0.01em] md:mb-0 md:text-[clamp(52px,8.4vw,108px)]'>
-            {keepSlash(title)}
+            {/* Each word rises from behind its own edge, so the lines can break anywhere */}
+            {getTitleWords(keepSlash(title)).map(({ line, text }, index) => (
+              // eslint-disable-next-line react/no-array-index-key -- a title can repeat a word
+              <Fragment key={index}>
+                {index > 0 && ' '}
+                <span className='rise-edge inline-block'>
+                  <span className='rise inline-block' style={getTiming({ delay: line * 0.1 })}>
+                    {text}
+                  </span>
+                </span>
+              </Fragment>
+            ))}
           </h1>
         )}
         {intro && <p className='mt-4 text-xl leading-[1.4] md:mt-7 md:text-[26px] md:leading-[1.4]'>{intro}</p>}

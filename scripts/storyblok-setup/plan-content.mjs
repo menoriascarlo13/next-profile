@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  ANIMATIONS,
   IMAGES,
   LABEL_REPLACEMENTS,
   LINK_FIXES,
@@ -115,6 +116,14 @@ const planContent = (oldContent, { assets = {}, removeOld = false } = {}) => {
   });
 
   const find = (component) => sections[SECTIONS.findIndex((section) => section.component === component)];
+
+  // Only where the original drawing is still in place, so an item with an image of its own keeps showing it
+  [...(find('services').items ?? []), ...(find('projects').items ?? [])].forEach((item) => {
+    const file = item.image?.filename?.split('/').pop();
+    if (!isEmpty(item.animation) || !Object.hasOwn(ANIMATIONS, file)) return;
+    item.animation = ANIMATIONS[file].value;
+    changes.push(`${item.component} "${item.title}": animation "${item.animation}"`);
+  });
 
   const photo = find('hero').profile_image;
   if (photo?.filename && !photo.alt) {
