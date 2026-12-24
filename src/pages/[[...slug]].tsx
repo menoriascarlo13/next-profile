@@ -1,12 +1,10 @@
-/* eslint-disable no-console */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { apiPlugin, storyblokInit } from '@storyblok/react';
 import type { GetStaticProps } from 'next';
 
 import components from '@/configs/components-config';
 import Pages from '@/page/Pages';
 import pageSettings from '@/page/pageSettings';
-import Consoler from '@/services/consoler';
+import isObject from '@/tools/isObject';
 
 // Initialize Storyblok
 storyblokInit({
@@ -24,32 +22,32 @@ export const getStaticPaths = async () => ({
 });
 
 export const getStaticProps: GetStaticProps = async ({ params }) => {
-  try {
-    console.log('get static request');
+  const { key, story } = await pageSettings({
+    query: params
+  });
 
-    const { key, story } = await pageSettings({
-      query: params
-    });
+  if (Number(key) === 404) {
+    // Re-check after a minute so a page published later at this URL can appear
+    return {
+      notFound: true,
+      revalidate: 60
+    };
+  }
 
-    const props = {
+  // On any other failure (e.g. Storyblok is down) `story` has no content.
+  // Throwing keeps the last good page cached instead of replacing it with an empty one.
+  if (!isObject((story as any)?.content)) {
+    throw new Error(`Unable to load Storyblok story (status: ${key})`);
+  }
+
+  return {
+    props: {
       // header,
       params,
       story,
       storyKey: key
-    };
-
-    return { props };
-  } catch (err) {
-    Consoler({
-      err,
-      message: 'Unable to create Page due to Error at [[...slug.tsx]]: ',
-      type: 'error'
-    });
-
-    return {
-      notFound: true
-    };
-  }
+    }
+  };
 };
 
 export default Pages;

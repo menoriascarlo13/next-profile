@@ -34,7 +34,13 @@ const Card = ({ className, description, image, logo, title }: CardPropsTypeWithR
     >
       <figure className='relative aspect-[398/299]'>
         {image ? (
-          <Image alt={image?.alt} height={500} src={image?.filename} width={500} />
+          <Image
+            alt={image?.alt}
+            height={500}
+            sizes='(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw'
+            src={image?.filename}
+            width={500}
+          />
         ) : (
           <Image alt='certificate' height={500} src='/400.svg' width={500} />
         )}
@@ -43,7 +49,14 @@ const Card = ({ className, description, image, logo, title }: CardPropsTypeWithR
       <div className='flex mt-5 gap-4'>
         {logo && (
           <div className='relative w-[40px] h-[40px] '>
-            <Image alt={logo?.alt} className='object-contain' height={40} src={logo?.filename} width={40} />
+            <Image
+              alt={logo?.alt}
+              className='object-contain'
+              height={40}
+              sizes='40px'
+              src={logo?.filename}
+              width={40}
+            />
           </div>
         )}
         <div>
