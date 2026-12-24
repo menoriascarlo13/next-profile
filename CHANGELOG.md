@@ -2,6 +2,19 @@
 
 All notable changes to this site. Entries are added by [release-please](https://github.com/googleapis/release-please) from commit titles, so don't add new ones by hand.
 
+## 1.0.0 (2026-12-24)
+
+
+### Bug Fixes
+
+* build with Node 24 so Vercel deployments work ([ce57de5](https://github.com/menoriascarlo13/next-profile/commit/ce57de54019fd67db204fda6f31834f9d0856b48))
+* improve search info, 404s, image sizes and labels ([#4](https://github.com/menoriascarlo13/next-profile/issues/4)) ([4a36ea4](https://github.com/menoriascarlo13/next-profile/commit/4a36ea48219afd899e008b298f4cb02d0360a6c3))
+* keep footer year consistent on cached pages ([#7](https://github.com/menoriascarlo13/next-profile/issues/7)) ([d9a86ee](https://github.com/menoriascarlo13/next-profile/commit/d9a86eef8e268ef5d59d548420994e6df46b1b66))
+* make husky hooks executable ([cfaa4f8](https://github.com/menoriascarlo13/next-profile/commit/cfaa4f871885ed755cf5960a3f71ad3b8eb8654e))
+* make husky hooks work without generated files or a terminal ([c848287](https://github.com/menoriascarlo13/next-profile/commit/c84828722b36fd328cbaee7656b9332878c35cea))
+* update packages and clear critical swiper advisory ([#9](https://github.com/menoriascarlo13/next-profile/issues/9)) ([59a74ca](https://github.com/menoriascarlo13/next-profile/commit/59a74ca7b8280d6f094bff6caa60f91293fece95))
+* upgrade Next.js to 15.5.31 for security fixes ([4488fab](https://github.com/menoriascarlo13/next-profile/commit/4488fabf902b1a1104007a6ee066398f09ade26e))
+
 ## 2023 (before versioning)
 
 - Added the experience, showcase, certificates, contact and spacer blocks.
