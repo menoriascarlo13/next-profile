@@ -10,19 +10,26 @@ test('contact shows its text, social links and email button', async ({ page }) =
   await expect(page.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', 'mailto:hello@example.com');
 });
 
-test.describe('known bugs', () => {
-  test.use({ expectErrorPage: true });
+test.describe('missing fields', () => {
+  test('contact without its lists still shows its title', async ({ page }) => {
+    const response = await page.goto('/contact-missing-lists');
 
-  ['/contact-missing-lists', '/contact-social-without-icon', '/contact-button-without-url'].forEach((url) => {
-    test(`${url} does not break the page`, async ({ page }) => {
-      const response = await page.goto(url);
-      expect(response?.status(), 'The sample content is missing').not.toBe(404);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
+  });
 
-      // Contact.tsx reads these fields without a fallback. Remove this line once fixed.
-      test.fail();
+  test('social link without an icon keeps its name', async ({ page }) => {
+    const response = await page.goto('/contact-social-without-icon');
 
-      expect(response?.status()).toBe(200);
-      await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
-    });
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  });
+
+  test('button without a URL is left out', async ({ page }) => {
+    const response = await page.goto('/contact-button-without-url');
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
+    await expect(page.getByText('Email me')).toHaveCount(0);
   });
 });
