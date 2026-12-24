@@ -122,8 +122,16 @@ test.describe('on large screens', () => {
     });
   });
 
+  test('two certificates per row is the default', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('button', { name: '2 per row' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(getShowMore(page)).toHaveText('Show more (4 of 11)');
+  });
+
   test('changing the filter or the view goes back to the first rows', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: '4 per row' }).click();
     await expect(getShowMore(page)).toHaveText('Show more (8 of 11)');
     await getShowMore(page).click();
     await expect(getCards(page)).toHaveCount(11);
@@ -157,13 +165,14 @@ test.describe('on large screens', () => {
       });
     });
     await page.goto('/');
-    await page.getByRole('button', { name: '2 per row' }).click();
+    await page.getByRole('button', { name: '3 per row' }).click();
 
-    await expect(getCards(page)).toHaveCount(4);
+    await expect(getCards(page)).toHaveCount(6);
   });
 
   test('the last show more moves focus to the first new certificate', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: '4 per row' }).click();
     await expect(getShowMore(page)).toHaveText('Show more (8 of 11)');
     await getShowMore(page).focus();
     await page.keyboard.press('Enter');

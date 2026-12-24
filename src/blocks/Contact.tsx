@@ -12,7 +12,7 @@ const getMailUrl = (link: any) => {
   return email && `mailto:${email}`;
 };
 
-const Contact = ({ blok }: any) => {
+const Contact = ({ blok, id }: any) => {
   const socials = (blok.socials ?? []).filter(
     ({ icon, label, url }: any) => getLinkUrl(url) && (icon?.filename || label)
   );
@@ -25,6 +25,7 @@ const Contact = ({ blok }: any) => {
     <section
       {...storyblokEditable(blok)}
       className='flex flex-wrap items-end justify-between gap-x-16 gap-y-9 md:[&>*]:min-w-0'
+      id={id}
     >
       <div className='max-w-[640px] flex-[1_1_100%] md:flex-[1_1_480px]'>
         {blok.title && <p className='mb-2.5 text-[22px] font-bold leading-[1.3] md:text-[26px]'>{blok.title}</p>}

@@ -20,7 +20,7 @@ export const VIEWS = [2, 3, 4] as const;
 
 export type ViewType = (typeof VIEWS)[number];
 
-export const DEFAULT_VIEW: ViewType = 4;
+export const DEFAULT_VIEW: ViewType = 2;
 
 export const VIEW_STORAGE_KEY = 'certificates-per-row';
 

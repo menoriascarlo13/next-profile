@@ -1,6 +1,17 @@
 @tailwind base;
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Menu links stop above the heading, about where its section starts */
+  main :is(h2, section)[id] {
+    @apply scroll-mt-16 md:scroll-mt-24;
+  }
+
   body {
     @apply min-h-screen bg-ube text-lg leading-normal text-lilac;
   }

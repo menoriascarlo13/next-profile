@@ -39,9 +39,10 @@ Every URL is served by `src/pages/[[...slug]].tsx`. There are no per-page route 
 
 - An `experience` block is only a heading. It joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text.
 - A `showcase` with icons is a white logo grid; one without icons is text on mango.
+- `SiteHeader` is the menu above the first section. `src/configs/menu.ts` lists its links by block name. A link shows only when its section has content, and its anchor sits on the section's heading block, or on the block itself without one.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
-- `src/configs/certificates.ts` holds the certificate filters and their keywords. Filter names and the control text are the only page text in the code.
+- `src/configs/certificates.ts` holds the certificate filters and their keywords. The menu, the filter names and the control text are the only page text in the code.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
 
 Note the similar names: `src/page/` holds the shared page component and data loading, `src/pages/` holds Next.js routes.

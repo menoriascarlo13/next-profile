@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import Image from '@/components/Image/Image';
 import getLogo from '@/configs/logos';
 
-const Showcase = ({ blok }: any) => {
+const Showcase = ({ blok, id: anchor }: any) => {
   const icons = (blok.icons ?? []).filter(({ filename }: any) => filename);
 
   if (icons.length === 0) {
@@ -22,7 +22,7 @@ const Showcase = ({ blok }: any) => {
   }
 
   return (
-    <section {...storyblokEditable(blok)}>
+    <section {...storyblokEditable(blok)} id={anchor}>
       {blok.title && (
         <h2 className='mb-3.5 max-w-[20ch] text-balance text-[clamp(40px,5vw,64px)] leading-[1.05]'>{blok.title}</h2>
       )}

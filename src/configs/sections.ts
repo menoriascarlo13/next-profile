@@ -24,7 +24,8 @@ const SECTIONS: Record<string, SectionType> = {
     className: `${ON_UBE} pt-[72px] md:pt-[104px]`,
     headingClassName: 'text-[min(84px,21.5vw)] leading-[0.9] mb-6 md:mb-9 md:text-[clamp(64px,12vw,168px)]'
   },
-  hero: { className: `${ON_UBE} py-9 md:py-16`, headingClassName: HEADING }
+  // The menu above it brings part of the space
+  hero: { className: `${ON_UBE} pb-9 pt-6 md:pb-16 md:pt-10`, headingClassName: HEADING }
 };
 
 const SHOWCASE_WITH_ICONS: SectionType = { className: `bg-white ${ON_LIGHT} ${SPACE}`, headingClassName: HEADING };

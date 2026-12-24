@@ -35,7 +35,7 @@ const getMatches = (certificates: any[], filter: string) => {
   });
 };
 
-const Certificates = ({ blok }: any) => {
+const Certificates = ({ blok, id }: any) => {
   const certificates = blok.certificate ?? [];
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [view, setView] = useStoredView();
@@ -79,7 +79,7 @@ const Certificates = ({ blok }: any) => {
   };
 
   return (
-    <section {...storyblokEditable(blok)}>
+    <section {...storyblokEditable(blok)} id={id}>
       <CertificateControls
         filter={filter}
         filters={filters}
