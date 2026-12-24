@@ -3,7 +3,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 import React, { ReactNode } from 'react';
-import { A11y } from 'swiper';
+import { A11y } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { SwiperModule, SwiperOptions } from 'swiper/types';
 

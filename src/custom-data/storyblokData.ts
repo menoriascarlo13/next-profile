@@ -3,6 +3,7 @@ import { getStoryblokApi } from '@storyblok/react';
 
 import Consoler from '@/services/consoler';
 import parseSlug from '@/tools/parseSlug';
+import parseStoryblokError from '@/tools/parseStoryblokError';
 
 import { HOME_PAGE } from '../configs/const';
 import { StoryblokDataProps, StoryblokParamsType } from '../types/Storyblok';
@@ -28,7 +29,9 @@ const storyblokData = async ({ query }: StoryblokDataProps) => {
       key: data.story.id,
       story: data.story
     };
-  } catch (err: any) {
+  } catch (error) {
+    const err = parseStoryblokError(error);
+
     Consoler({
       err,
       message: `Error Fetching Slug Storyblok Data at storyblokData.ts => Query: ${JSON.stringify(query)}`,
