@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.4.0](https://github.com/menoriascarlo13/next-profile/compare/v1.3.1...v1.4.0) (2026-12-24)
+
+### Features
+
+* add animations to the homepage ([#22](https://github.com/menoriascarlo13/next-profile/issues/22)) ([99eaf6c](https://github.com/menoriascarlo13/next-profile/commit/99eaf6cef5cb3970c199fc37cee83321d3c2947a))
+
 ## [1.3.1](https://github.com/menoriascarlo13/next-profile/compare/v1.3.0...v1.3.1) (2026-12-24)
 
 ### Bug Fixes
