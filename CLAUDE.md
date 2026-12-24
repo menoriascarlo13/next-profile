@@ -7,7 +7,7 @@ A personal profile/portfolio site: Next.js 13.4 **Pages Router** (not App Router
 ## Commands
 
 ```bash
-npm install            # not `npm ci`: package-lock.json is out of sync with package.json, so ci fails
+npm install            # Node 24
 npm run dev            # http://localhost:3000
 npm run build
 npm run lint
@@ -15,7 +15,8 @@ npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 ```
 
-- `npm install` rewrites `package-lock.json`; don't commit that as part of unrelated work.
+- `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
+- The `better-sqlite3` override is there because the version `@next-boost/hybrid-disk-cache` asks for doesn't install on Node 24.
 - Don't install with `--legacy-peer-deps`: it skips `@typescript-eslint/eslint-plugin` and ESLint fails to load.
 - There is no test framework or test script.
 
