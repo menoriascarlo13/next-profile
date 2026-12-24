@@ -163,4 +163,12 @@ The type sets the [Semantic Versioning](https://semver.org) bump:
 
 - A PR takes the largest bump among its changes. Keep unrelated changes in separate PRs.
 - In the description, give what changed and why, the version bump (e.g. `Version: minor`), and the results of the checks above. For a breaking change, add a `BREAKING CHANGE:` line saying what to update in Storyblok.
-- Nothing reads these bumps automatically: there are no release tags. Change `version` in `package.json` only when asked to make a release.
+
+### Releases
+
+[release-please](https://github.com/googleapis/release-please) reads the commits on `main` (`.github/workflows/release-please.yml`) and keeps one release PR open with the next version and changelog entries. Merging that PR updates `CHANGELOG.md`, `package.json`, `package-lock.json` and `.release-please-manifest.json`, then creates the `vX.Y.Z` tag and GitHub Release.
+
+- Don't edit the version, manifest, tags or new changelog entries by hand. The squash commit title becomes the changelog line, so write it for a reader.
+- Only merge the release PR when asked to make a release. Types with no bump don't open one.
+- To force a version, add `Release-As: 1.2.3` to the body of a commit on `main`.
+- The repository setting "Allow GitHub Actions to create and approve pull requests" must stay on.
