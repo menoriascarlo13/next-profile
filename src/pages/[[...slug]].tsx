@@ -1,22 +1,10 @@
-import { apiPlugin, storyblokInit } from '@storyblok/react';
+import '@/services/storyblok';
+
 import type { GetStaticProps } from 'next';
 
-import components from '@/configs/components-config';
 import Pages from '@/page/Pages';
 import pageSettings from '@/page/pageSettings';
 import isObject from '@/tools/isObject';
-
-// Initialize Storyblok
-storyblokInit({
-  accessToken: process.env.NEXT_PUBLIC_STORYBLOK_TOKEN, // add your access token
-  apiOptions: {
-    // Only set by the e2e tests, to load saved content. Storyblok's own address is used otherwise.
-    endpoint: process.env.STORYBLOK_API_URL,
-    region: 'us'
-  },
-  components,
-  use: [apiPlugin] // provide api client that the storyblok using
-});
 
 export const getStaticPaths = async () => ({
   fallback: 'blocking',

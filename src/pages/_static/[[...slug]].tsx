@@ -2,23 +2,10 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-console */
-import { apiPlugin, storyblokInit } from '@storyblok/react';
+import '@/services/storyblok';
 
-import components from '@/configs/components-config';
 import Pages from '@/page/Pages';
 import pageSettings from '@/page/pageSettings';
-
-// Initialize Storyblok
-storyblokInit({
-  accessToken: process.env.NEXT_PUBLIC_STORYBLOK_TOKEN, // add your access token
-  // Keep in step with ../[[...slug]].tsx: both share one client, and whichever file loads last sets it up
-  apiOptions: {
-    endpoint: process.env.STORYBLOK_API_URL,
-    region: 'us'
-  },
-  components,
-  use: [apiPlugin] // provide api client that the storyblok using
-});
 
 export const getStaticPaths = async () => ({
   fallback: 'blocking',

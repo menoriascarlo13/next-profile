@@ -1,0 +1,10 @@
+{
+  "id": 4,
+  "name": "Q&A",
+  "full_slug": "q&a",
+  "content": {
+    "_uid": "page-q-and-a",
+    "component": "page",
+    "body": []
+  }
+}
