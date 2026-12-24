@@ -13,11 +13,16 @@ test('contact shows its text, social links and email button', async ({ page }) =
 test.describe('known bugs', () => {
   test.use({ expectErrorPage: true });
 
-  test('contact without its lists does not break the page', async ({ page }) => {
-    // Contact.tsx reads `socials` and `button` without a fallback. Remove this line once fixed.
-    test.fail();
+  ['/contact-missing-lists', '/contact-social-without-icon', '/contact-button-without-url'].forEach((url) => {
+    test(`${url} does not break the page`, async ({ page }) => {
+      const response = await page.goto(url);
+      expect(response?.status(), 'The sample content is missing').not.toBe(404);
 
-    const response = await page.goto('/contact-missing-lists');
-    expect(response?.status()).toBe(200);
+      // Contact.tsx reads these fields without a fallback. Remove this line once fixed.
+      test.fail();
+
+      expect(response?.status()).toBe(200);
+      await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
+    });
   });
 });

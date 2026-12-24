@@ -41,9 +41,9 @@ Changing a section or adding functionality should not silently break the rest of
 
 ## Known problems the tests will meet
 
-- **Contrast:** axe already reports the two `opacity-30` Showcase descriptions. That exact finding is allowed; anything else fails.
+- **Contrast:** the Showcase and certificate descriptions are too faint. Those exact findings are allowed; anything else fails.
 - **Certificates, extra click:** "load more" stays after the last certificate when the total equals the current limit.
-- **Missing fields:** Certificates and Contact read list fields without a fallback, so a block with a missing list breaks the page.
+- **Missing fields:** Certificates and Contact read their lists, and Contact also reads each social's `icon` and each button's `url`, without a fallback. A missing one breaks the page.
 - **Certificates, step size:** `useDesktop` only updates on the window `load` event, so the step can be 2 or 4 on desktop depending on timing. Tests must accept both.
 
-The two Certificates and Contact bugs are recorded as expected failures, which start failing the suite once fixed, as a reminder to remove the marker.
+The Certificates and Contact bugs are recorded as expected failures, which start failing the suite once fixed, as a reminder to remove the marker.

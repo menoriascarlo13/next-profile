@@ -39,13 +39,14 @@ Note the similar names: `src/page/` holds the shared page component and data loa
 
 Create the component in `src/blocks/`, taking a `blok` prop and spreading `{...storyblokEditable(blok)}` on its root element, then register it in `components-config.ts`. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
 
-Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist.
+Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist. Also add it with blank fields to `e2e/content/empty.json`, and with blank list items to `blank-items.json` if it has a list.
 
 ### E2E tests
 
 `npm run test:e2e` builds the site and tests the production build on desktop and mobile sizes. To run part of it: `npm run test:e2e -- e2e/blocks/hero.spec.ts --project=mobile`.
 
 - **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
+- The tests build with Arial instead of Figtree (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
 - The tests can't notice a field renamed in Storyblok. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.

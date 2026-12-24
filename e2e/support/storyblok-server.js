@@ -21,9 +21,12 @@ const getStory = async (slug) => {
   }
 };
 
-const getResponse = async (pathname) => {
+const getResponse = async ({ pathname, searchParams }) => {
   if (pathname === '/health') return [200, { ok: true }];
   if (!pathname.startsWith(STORIES_PATH)) return [404, { error: 'Not found' }];
+
+  // Visitors must never be shown unpublished content
+  if (searchParams.get('version') !== 'published') return [400, { error: 'Only published stories are served' }];
 
   const slug = decodeURIComponent(pathname.slice(STORIES_PATH.length));
   if (slug === 'outage') return [500, { error: 'Simulated outage' }];
@@ -37,7 +40,7 @@ createServer(async (req, res) => {
   let body;
 
   try {
-    [status, body] = await getResponse(new URL(req.url, 'http://localhost').pathname);
+    [status, body] = await getResponse(new URL(req.url, 'http://localhost'));
   } catch (error) {
     console.error(`Unable to serve ${req.url}:`, error);
     [status, body] = [500, { error: 'Invalid test content' }];

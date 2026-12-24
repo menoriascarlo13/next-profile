@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
 const SITE = 'http://localhost:3210';
@@ -28,6 +30,7 @@ export default defineConfig({
     {
       command: 'npm run build && npx next start -p 3210',
       env: {
+        NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(__dirname, 'e2e/support/google-fonts.js'),
         NEXT_PUBLIC_SITE_URL: 'https://example.test',
         NEXT_PUBLIC_STORYBLOK_TOKEN: 'e2e',
         STORYBLOK_API_URL: `${STORYBLOK}/v2`

@@ -7,11 +7,13 @@ test('home page renders the CMS story', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Hero title' })).toBeVisible();
 });
 
-test('blocks with blank fields do not break the page', async ({ page }) => {
-  const response = await page.goto('/empty');
+['/empty', '/blank-items'].forEach((url) => {
+  test(`blank fields in ${url} do not break the page`, async ({ page }) => {
+    const response = await page.goto(url);
 
-  expect(response?.status()).toBe(200);
-  await expect(page.getByText(/^Copyright/)).toBeVisible();
+    expect(response?.status()).toBe(200);
+    await expect(page.getByText(/^Copyright/)).toBeVisible();
+  });
 });
 
 test('home page has its title and meta tags', async ({ page }) => {
