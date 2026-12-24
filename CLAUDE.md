@@ -60,8 +60,90 @@ Much of the repo is left over from an earlier starter/e-commerce project. Check 
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.
 - **Imports:** `@/*` maps to `src/*`.
 
+## Web standards
+
+- **HTML:** use semantic elements and landmarks, one `h1` per page, and no skipped heading levels. Use `<button>` for actions and links for navigation; add ARIA only when no native element fits.
+- **Accessibility:** target WCAG 2.2 AA. Everything must work by keyboard with a visible focus style, inputs need labels, and text needs 4.5:1 contrast (3:1 for large text). Be careful with `opacity-*` on text, which lowers contrast.
+- **Alt text:** the `Image` component defaults to `alt=''`, so pass real alt text for any image that carries meaning.
+- **Responsive:** build mobile first, avoid horizontal scrolling at 320px, and respect `prefers-reduced-motion`.
+- **CMS data:** any Storyblok field can be empty. Handle missing values instead of rendering empty elements or crashing.
+- **SEO:** page metadata goes through `src/components/Seo/`.
+
+## Performance
+
+Targets, for real visitors at the 75th percentile:
+
+| Metric | Target        | Measures                          |
+| ------ | ------------- | --------------------------------- |
+| LCP    | 2.5s or less  | Main content visible              |
+| FCP    | 1.8s or less  | First content visible             |
+| INP    | 200ms or less | Response to clicks, taps and keys |
+| CLS    | 0.1 or less   | Layout movement                   |
+
+- **LCP:** set `priority` only on the main above-the-fold image (`Hero` does this); leave the rest lazy-loaded. Pass `sizes` that match the rendered width. Keep above-the-fold content in the server-rendered HTML, not behind an effect or a client fetch.
+- **FCP:** load fonts through `next/font` in `src/services/fonts.ts`, never a stylesheet link. Avoid CSS `@import` from other domains and blocking scripts in the head; use `next/script` for third-party code.
+- **INP:** keep event handlers short and split work over 50ms. Load heavy, below-the-fold or interaction-only components with `next/dynamic`. Prefer CSS to JavaScript for animation, and animate `transform` and `opacity`.
+- **CLS:** reserve space for images, embeds and anything that loads late.
+- Check the "First Load JS" figure from `npm run build` before and after adding a dependency.
+
+## Checks before a PR
+
+Always run `npm run lint`, `npx tsc --noEmit` and `npm run build`.
+
+### Accessibility and speed
+
+For changes that affect what visitors see or load, test the production build, not `npm run dev`, whose speed scores are misleading. It needs the Storyblok token.
+
+```bash
+npm run build && npx next start -p 3111
+```
+
+Then, in another terminal, run these one at a time, since running them together skews the speed scores:
+
+```bash
+# Replace 159 with the installed Chrome's major version
+npx -y -p @axe-core/cli -p chromedriver@159 sh -c 'axe http://localhost:3111 --tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa --exit --chromedriver-path "$(command -v chromedriver)"'
+
+npx -y lighthouse http://localhost:3111 --view
+```
+
+- Test each affected page, not only the home page.
+- axe: add no new violations. Automated checks miss many problems, so also go through the page by keyboard.
+- Lighthouse: aim for 90+ in Performance and 100 in Accessibility, Best Practices and SEO. Scores vary between runs, so repeat before calling something a regression.
+- Lighthouse can't measure INP on page load. Use Total Blocking Time (200ms or less) as a stand-in, and check interactions in the Chrome DevTools Performance panel.
+
+### Security
+
+```bash
+npm audit --omit=dev
+```
+
+- Add no new high or critical advisories. Don't run `npm audit fix --force`: it installs breaking major versions. Upgrade those packages one at a time.
+- Anything named `NEXT_PUBLIC_*` is sent to the browser. Never put a secret in one, and use only a read-only Storyblok token there.
+- Never commit `.env` files, tokens or keys. The GitHub repository is public.
+- API routes are public: check the method, validate input, require a secret for anything that changes state, and don't return internal errors. `storyblok-revalidate.ts` doesn't check a secret yet, so don't copy it as a pattern.
+- Treat CMS content as untrusted: avoid `dangerouslySetInnerHTML`, sanitize it if unavoidable, and check that CMS links aren't `javascript:` URLs.
+- In Claude Code, run `/security-review` on changes to API routes, middleware, environment variables or dependencies.
+
 ## Commits
 
 Conventional Commits, enforced by commitlint. Pre-commit runs ESLint and Prettier on staged files through lint-staged. Both need `node_modules`, so run `npm install` in a new checkout or worktree before committing.
 
 A plain `git commit` in a terminal opens a commitizen prompt; `git commit -m "..."` skips it. Hook files in `.husky/` must stay executable, or Git silently ignores them.
+
+## Pull requests and versioning
+
+PR titles use the same Conventional Commits format as commits: `type(optional-scope): summary`, with the summary in lower case and no full stop, e.g. `fix: correct hero image size`. PRs are squash-merged, so the title can become the commit on `main`. With a single commit GitHub suggests that commit's message instead, so keep the two the same.
+
+The type sets the [Semantic Versioning](https://semver.org) bump:
+
+| Title                                                              | Bump  | Use for                                                                     |
+| ------------------------------------------------------------------ | ----- | --------------------------------------------------------------------------- |
+| `feat!:` or any type with `!`                                      | Major | Breaking changes, e.g. renaming a blok or field that Storyblok content uses |
+| `feat:`                                                            | Minor | New blocks, pages or features                                               |
+| `fix:`, `perf:`                                                    | Patch | Bug fixes and speed improvements                                            |
+| `docs:`, `style:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:` | None  | No change for visitors or editors                                           |
+
+- A PR takes the largest bump among its changes. Keep unrelated changes in separate PRs.
+- In the description, give what changed and why, the version bump (e.g. `Version: minor`), and the results of the checks above. For a breaking change, add a `BREAKING CHANGE:` line saying what to update in Storyblok.
+- Nothing reads these bumps automatically: there are no release tags. Change `version` in `package.json` only when asked to make a release.
