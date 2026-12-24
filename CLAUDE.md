@@ -11,6 +11,7 @@ npm install            # Node 24
 npm run dev            # http://localhost:3000
 npm run build
 npm run lint
+npm run test:e2e       # needs: npx playwright install chromium (once)
 npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 ```
@@ -18,7 +19,7 @@ npm run prettier:fix   # or prettier:check
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
 - Don't install with `--legacy-peer-deps`: it skips `@typescript-eslint/eslint-plugin` and ESLint fails to load.
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
-- There is no test framework or test script.
+- The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
 `NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags are only added when it is set. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
@@ -38,6 +39,18 @@ Note the similar names: `src/page/` holds the shared page component and data loa
 
 Create the component in `src/blocks/`, taking a `blok` prop and spreading `{...storyblokEditable(blok)}` on its root element, then register it in `components-config.ts`. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
 
+Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist.
+
+### E2E tests
+
+`npm run test:e2e` builds the site and tests the production build on desktop and mobile sizes. To run part of it: `npm run test:e2e -- e2e/blocks/hero.spec.ts --project=mobile`.
+
+- **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
+- The tests can't notice a field renamed in Storyblok. When the CMS fields change, update the sample content to match.
+- Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
+- `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
+- The tests replace `.next`. Stop `npm run dev` first, and run `npm run build` again before `next start`.
+
 `src/blocks/` is for CMS sections and `src/components/` for reusable UI, though `hero`, `headline` and `page` are registered bloks that live in `src/components/`.
 
 ### Caching
@@ -49,7 +62,7 @@ Pages have no `revalidate` interval, so in production they stay cached until on-
 Much of the repo is left over from an earlier starter/e-commerce project. Check that something is imported before treating it as a pattern to follow:
 
 - `Hero5050`, `HeroSingle`, `TextImage5050` and `Stylesheet` are commented out in `components-config.ts`; `Header` isn't rendered.
-- `src/middleware.ts` runs but its body is entirely commented out. `src/pages/_static/` is an unused variant of the main route that was its rewrite target.
+- `src/middleware.ts` runs but its body is entirely commented out. `src/pages/_static/` is an unused variant of the main route that was its rewrite target. It is still loaded and shares the Storyblok client with the main route, so keep its `storyblokInit` options the same.
 - Product, cart, category and checkout types, constants and helpers are unused by the live site.
 
 ## Conventions
@@ -105,7 +118,7 @@ Targets, for real visitors at the 75th percentile:
 
 ## Checks before a PR
 
-Always run `npm run lint`, `npx tsc --noEmit` and `npm run build`.
+Always run `npm run lint`, `npx tsc --noEmit` and `npm run test:e2e`, which includes the build. `.github/workflows/checks.yml` runs the same checks on every PR.
 
 ### Accessibility and speed
 
