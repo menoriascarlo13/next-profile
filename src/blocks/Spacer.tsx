@@ -1,5 +1,4 @@
-import { storyblokEditable } from '@storyblok/react';
-
-const Spacer = ({ blok }: any) => <div {...storyblokEditable(blok)} className=' h-10 md:h-20' />;
+// Sections have their own spacing. The block stays registered because pages in Storyblok still use it.
+const Spacer = () => null;
 
 export default Spacer;

@@ -2,15 +2,25 @@
 
 @layer base {
   body {
-    @apply font-body pb-[10vh] min-h-screen text-white bg-[#121120];
+    @apply min-h-screen bg-ube text-lg leading-normal text-lilac;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-heading font-extrabold leading-tight;
+
+    overflow-wrap: break-word;
   }
 
   h1 {
-    @apply font-bold leading-tight text-4xl md:text-6xl mb-5 md:mb-8;
+    @apply mb-5 text-4xl md:mb-8 md:text-6xl;
   }
 
   h2 {
-    @apply leading-tight text-3xl md:text-5xl;
+    @apply text-3xl md:text-5xl;
   }
 
   h3 {
@@ -25,14 +35,6 @@
     @apply text-base md:text-xl;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5 {
-    @apply tracking-wide leading-tight;
-  }
-
   h2,
   h3,
   h4,
@@ -40,8 +42,9 @@
     @apply mb-1 md:mb-4;
   }
 
-  h1,
-  h2 {
-    @apply font-bold;
+  /* Sections on a light background set --focus-color to a darker one */
+  :focus-visible {
+    outline: 3px solid var(--focus-color, theme("colors.mango"));
+    outline-offset: 3px;
   }
 }

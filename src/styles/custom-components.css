@@ -9,46 +9,24 @@
     @apply text-4xl md:text-7xl leading-tight;
   }
 
-  .button,
-  .link {
-    @apply py-3 rounded-sm border-solid duration-500 tracking-wider;
+  /* The background fills the screen, the content stops at 1280px. Padding keeps it to one element. */
+  .section-frame {
+    padding-inline: max(clamp(20px, 4vw, 48px), calc((100% - 1280px) / 2 + 48px));
   }
 
   .button {
-    @apply px-3;
-  }
-
-  .button.primary,
-  .button.secondary {
-    @apply border-solid border-x-[1px] border-y-[1px];
+    @apply rounded-button px-7 py-4 text-center text-[19px] font-bold leading-normal hover:underline;
   }
 
   .button.primary {
-    @apply border-black;
+    @apply bg-mango text-ube-dark;
   }
 
-  .button.primary:hover,
-  .button.active {
-    @apply bg-black text-white border-black;
-  }
-
-  .button.secondary,
-  .button.checkout {
-    @apply bg-black text-white;
-  }
-
-  .button.secondary:hover,
-  .button.checkout:hover {
-    @apply bg-white text-black;
+  .button.secondary {
+    @apply min-h-[52px] border-2 border-solid border-current bg-transparent px-8 py-2 text-lg;
   }
 
   .button.checkout {
-    @apply py-3 text-lg tracking-widest;
-  }
-
-  .button.tertiary {
-    background: linear-gradient(278deg, rgba(154, 133, 220, 1) 0%, rgba(109, 75, 193, 1) 50%);
-
-    @apply py-[13px] px-[24px] rounded-lg transition-opacity hover:opacity-80 text-center flex md:text-left md:block;
+    @apply bg-black py-3 text-white;
   }
 }

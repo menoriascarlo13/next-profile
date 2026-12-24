@@ -1,9 +1,8 @@
-import home from '../content/home.json';
 import { expect, test } from '../support/test';
 
-test('spacer adds space between sections', async ({ isMobile, page }) => {
+test('spacer adds nothing between a heading and its block', async ({ page }) => {
   await page.goto('/');
 
-  const position = home.content.body.findIndex(({ component }) => component === 'spacer');
-  await expect(page.locator('main > *').nth(position)).toHaveCSS('height', isMobile ? '40px' : '80px');
+  const heading = page.getByRole('heading', { name: 'Contact heading' });
+  await expect(heading.locator('xpath=following-sibling::*[1]')).toContainText('Contact title');
 });

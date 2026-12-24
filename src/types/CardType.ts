@@ -1,7 +1,6 @@
 export type CardPropsType = {
-  className: string[] | string;
-  description: string;
-  image: any;
-  logo: any;
-  title: string;
+  image?: any;
+  sizes: string;
+  title?: string;
+  url?: string;
 };

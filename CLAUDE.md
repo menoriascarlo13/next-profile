@@ -33,6 +33,17 @@ Every URL is served by `src/pages/[[...slug]].tsx`. There are no per-page route 
 4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
 5. Blok names resolve to React components through the map in `src/configs/components-config.ts`.
 
+### Homepage sections
+
+`Page.tsx` groups the blocks into full-width sections, and `src/configs/sections.ts` sets each section's background, spacing and heading size.
+
+- An `experience` block is only a heading. It joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text.
+- A `showcase` with icons is a white logo grid; one without icons is text on mango.
+- `spacer` renders nothing. It stays registered because Storyblok pages still use it.
+- A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
+- `src/configs/certificates.ts` holds the certificate filters and their keywords. Filter names and the control text are the only page text in the code.
+- `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
+
 Note the similar names: `src/page/` holds the shared page component and data loading, `src/pages/` holds Next.js routes.
 
 ### Adding a block
@@ -46,7 +57,7 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 `npm run test:e2e` builds the site and tests the production build on desktop and mobile sizes. To run part of it: `npm run test:e2e -- e2e/blocks/hero.spec.ts --project=mobile`.
 
 - **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
-- The tests build with Arial instead of Figtree (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
+- The tests build with Arial instead of the site's fonts (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
 - The tests can't notice a field renamed in Storyblok. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
@@ -69,7 +80,9 @@ Much of the repo is left over from an earlier starter/e-commerce project. Check 
 ## Conventions
 
 - **Images:** use `@/components/Image/Image`, not `next/image`. It defaults to `fill`, so the parent needs `relative` positioning and a size. Its custom loader means remote domains need no `next.config.js` entry.
-- **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `tertiary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
+- **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
+- **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows, gradients or fade-ins. Sections on a light background set `--focus-color`, so the focus outline stays visible.
+- **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses.
 - **Logging:** use `Consoler({ type, message, err })` from `@/services/consoler`.
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.
 - **Imports:** `@/*` maps to `src/*`.
