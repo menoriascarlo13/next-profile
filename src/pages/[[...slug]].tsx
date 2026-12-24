@@ -45,7 +45,9 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       // header,
       params,
       story,
-      storyKey: key
+      storyKey: key,
+      // Set here, not while rendering, so cached HTML and the browser always agree
+      year: new Date().getFullYear()
     }
   };
 };

@@ -32,7 +32,7 @@ export const getStaticProps = async ({ params }: any) => {
 
   try {
     return {
-      props: { header, key, repo, story }
+      props: { header, key, repo, story, year: new Date().getFullYear() }
     };
   } catch (error) {
     console.log('Error at getStatic slug: ', error);
