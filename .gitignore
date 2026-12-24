@@ -27,6 +27,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# copies of the homepage, saved by npm run storyblok:setup
+/storyblok-backups
+
 # local env files
 .env*.local
 

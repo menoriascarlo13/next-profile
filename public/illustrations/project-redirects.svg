@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>Eleven old addresses all leading to one new store</title>
+  <rect width="360" height="240" fill="#F6DDF9" />
+  <path d="M44 30 C130 30 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="30" r="7" fill="#3C1A78" />
+  <path d="M44 48 C130 48 150 120 232 120" stroke="#FFB52E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="48" r="7" fill="#FFB52E" />
+  <path d="M44 66 C130 66 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="66" r="7" fill="#3C1A78" />
+  <path d="M44 84 C130 84 150 120 232 120" stroke="#FFB52E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="84" r="7" fill="#FFB52E" />
+  <path d="M44 102 C130 102 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="102" r="7" fill="#3C1A78" />
+  <path d="M44 120 C130 120 150 120 232 120" stroke="#FFB52E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="120" r="7" fill="#FFB52E" />
+  <path d="M44 138 C130 138 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="138" r="7" fill="#3C1A78" />
+  <path d="M44 156 C130 156 150 120 232 120" stroke="#FFB52E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="156" r="7" fill="#FFB52E" />
+  <path d="M44 174 C130 174 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="174" r="7" fill="#3C1A78" />
+  <path d="M44 192 C130 192 150 120 232 120" stroke="#FFB52E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="192" r="7" fill="#FFB52E" />
+  <path d="M44 210 C130 210 150 120 232 120" stroke="#3C1A78" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="40" cy="210" r="7" fill="#3C1A78" />
+  <circle cx="270" cy="120" r="56" fill="#3C1A78" />
+  <path d="M243 103 H297 L300 147 H240 Z" fill="#FFB52E" />
+  <path d="M258 112 V100 A12 12 0 0 1 282 100 V112" stroke="#FFFFFF" stroke-width="3.78" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

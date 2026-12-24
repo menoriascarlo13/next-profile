@@ -10,12 +10,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint --dir src --dir e2e",
+    "storyblok:setup": "node scripts/storyblok-setup/index.mjs",
     "test:e2e": "playwright test",
     "postinstall": "husky install",
     "prettier:check": "npx prettier --check .",
     "prettier:fix": "npx prettier --write ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@storyblok/react": "^2.4.8",
     "@types/node": "24.19.5",
     "@types/react": "18.3.33",

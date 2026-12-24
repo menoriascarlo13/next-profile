@@ -88,7 +88,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         ))}
       </div>
 
-      <div aria-label='Certificates per row' className='hidden rounded-button border-2 border-ube lg:flex' role='group'>
+      <div aria-label='Certificates per row' className='hidden rounded-button border-2 border-ube xl:flex' role='group'>
         {VIEWS.map((columns) => (
           <button
             key={columns}

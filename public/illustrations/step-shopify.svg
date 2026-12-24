@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="84" viewBox="0 0 80 84">
+  <title>Shopping bag</title>
+  <path d="M12 22 H68 L71 68 H9 Z" fill="#3C1A78" />
+  <path d="M28 31 V18 A12 12 0 0 1 52 18 V31" stroke="#FFB52E" stroke-width="3.92" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

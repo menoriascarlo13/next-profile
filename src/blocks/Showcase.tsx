@@ -4,8 +4,9 @@ import clsx from 'clsx';
 import Image from '@/components/Image/Image';
 import getLogo from '@/configs/logos';
 
-const Showcase = ({ blok, id: anchor }: any) => {
+const Showcase = ({ blok, headingClassName, id: anchor }: any) => {
   const icons = (blok.icons ?? []).filter(({ filename }: any) => filename);
+  const tools = (blok.tools ?? []).filter(({ title }: any) => title);
 
   if (icons.length === 0) {
     if (!blok.title && !blok.description) return null;
@@ -23,29 +24,46 @@ const Showcase = ({ blok, id: anchor }: any) => {
 
   return (
     <section {...storyblokEditable(blok)} id={anchor}>
-      {blok.title && (
-        <h2 className='mb-3.5 max-w-[20ch] text-balance text-[clamp(40px,5vw,64px)] leading-[1.05]'>{blok.title}</h2>
-      )}
-      {blok.description && <p className='md:text-xl'>{blok.description}</p>}
-      <ul className='mt-11 grid grid-cols-3 gap-x-4 gap-y-9 first:mt-0 md:mt-16 md:grid-cols-6 lg:gap-x-6 lg:gap-y-14 xl:gap-x-10'>
+      {blok.title && <h2 className={headingClassName}>{blok.title}</h2>}
+      {blok.description && <p className='mb-7 md:mb-10 md:text-xl'>{blok.description}</p>}
+      <ul className='grid grid-cols-3 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-10 md:gap-y-11 lg:grid-cols-6'>
         {icons.map(({ alt, filename, id }: any) => {
           const { boxClassName = 'w-full', imageClassName } = getLogo(filename);
 
           return (
-            <li key={id} className='flex h-14 items-center justify-center lg:h-[84px]'>
-              <div className={clsx('relative h-full max-w-[92px] lg:max-w-[150px]', boxClassName)}>
-                <Image
-                  alt={alt || ''}
-                  className={imageClassName}
-                  placeholder='empty'
-                  sizes='(min-width: 1024px) 150px, 92px'
-                  src={filename}
-                />
-              </div>
+            <li key={id} className='flex flex-col items-center gap-3 text-center text-base font-semibold'>
+              <span className='flex h-[52px] w-full items-center justify-center md:h-[76px]'>
+                <span className={clsx('relative block h-full max-w-[88px] md:max-w-[132px]', boxClassName)}>
+                  {/* The name under it already says what the logo is */}
+                  <Image
+                    className={imageClassName}
+                    placeholder='empty'
+                    sizes='(min-width: 768px) 132px, 88px'
+                    src={filename}
+                  />
+                </span>
+              </span>
+              {alt}
             </li>
           );
         })}
       </ul>
+      {tools.length > 0 && (
+        <>
+          {blok.tools_title && (
+            <h3 className='mb-[18px] mt-14 text-[26px] leading-[1.2] md:mb-[18px] md:text-[26px]'>
+              {blok.tools_title}
+            </h3>
+          )}
+          <ul className={clsx('flex flex-wrap gap-3', !blok.tools_title && 'mt-14')}>
+            {tools.map(({ _uid, title }: any) => (
+              <li key={_uid} className='rounded-button bg-lilac px-5 py-3 font-bold'>
+                {title}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 };

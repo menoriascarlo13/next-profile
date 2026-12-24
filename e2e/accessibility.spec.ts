@@ -6,7 +6,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ expectErrorPage: true });
 
-['/', '/work/project', '/nope'].forEach((url) => {
+['/', '/own-titles', '/steps', '/work/project', '/nope'].forEach((url) => {
   test(`${url} has no new accessibility problems`, async ({ page }) => {
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();

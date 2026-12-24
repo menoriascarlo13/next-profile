@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <title>A product card with sizes to pick and an add to cart button</title>
+  <rect width="360" height="240" fill="#FFFFFF" />
+  <rect x="40" y="26" width="130" height="188" rx="4" fill="#F6DDF9" />
+  <rect x="40" y="26" width="130" height="122" rx="4" fill="#FFB52E" />
+  <path d="M78 71 H132 L135 115 H75 Z" fill="#3C1A78" />
+  <path d="M93 80 V68 A12 12 0 0 1 117 68 V80" stroke="#3C1A78" stroke-width="3.78" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="54" y="164" width="72" height="9" rx="0" fill="#3C1A78" />
+  <rect x="54" y="184" width="44" height="9" rx="0" fill="#3C1A78" />
+  <rect x="150" y="72" width="176" height="124" rx="4" fill="#FFFFFF" stroke="#3C1A78" stroke-width="5" />
+  <rect x="168" y="90" width="38" height="36" rx="3" fill="#F6DDF9" />
+  <text font-family="Arial, sans-serif" x="187" y="114" fill="#3C1A78" font-size="15" font-weight="700" text-anchor="middle">S</text>
+  <rect x="216" y="90" width="38" height="36" rx="3" fill="#3C1A78" />
+  <text font-family="Arial, sans-serif" x="235" y="114" fill="#FFFFFF" font-size="15" font-weight="700" text-anchor="middle">M</text>
+  <rect x="264" y="90" width="38" height="36" rx="3" fill="#F6DDF9" />
+  <text font-family="Arial, sans-serif" x="283" y="114" fill="#3C1A78" font-size="15" font-weight="700" text-anchor="middle">L</text>
+  <rect x="168" y="140" width="140" height="38" rx="3" fill="#FFB52E" />
+  <text font-family="Arial, sans-serif" x="238" y="165" fill="#2B0F5C" font-size="15" font-weight="700" text-anchor="middle">Add to cart</text>
+</svg>

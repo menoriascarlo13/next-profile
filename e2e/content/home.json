@@ -12,8 +12,178 @@
         "component": "hero",
         "name": "Hero name",
         "title": "Hero title",
-        "background_image": { "filename": "/400.svg" },
-        "profile_image": { "filename": "/400.svg", "alt": "Hero portrait" }
+        "background_image": {
+          "filename": "/400.svg"
+        },
+        "profile_image": {
+          "filename": "/400.svg",
+          "alt": "Hero portrait"
+        },
+        "intro": "Hero intro",
+        "links": [
+          {
+            "_uid": "l1",
+            "component": "button",
+            "label": "Write to me",
+            "url": {
+              "cached_url": "mailto:hello@example.com"
+            }
+          },
+          {
+            "_uid": "l2",
+            "component": "button",
+            "label": "Hero profile",
+            "url": {
+              "cached_url": "https://example.com/profile"
+            }
+          },
+          {
+            "_uid": "l3",
+            "component": "button",
+            "label": "Hero without URL",
+            "url": {
+              "cached_url": ""
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "services",
+        "component": "services",
+        "title": "Services title",
+        "items": [
+          {
+            "_uid": "sv1",
+            "component": "service",
+            "title": "Service 1",
+            "description": "Service text 1",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Service drawing 1"
+            }
+          },
+          {
+            "_uid": "sv2",
+            "component": "service",
+            "title": "Service 2",
+            "description": "Service text 2",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Service drawing 2"
+            }
+          },
+          {
+            "_uid": "sv3",
+            "component": "service",
+            "title": "Service 3",
+            "description": "Service text 3",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Service drawing 3"
+            }
+          },
+          {
+            "_uid": "sv4",
+            "component": "service",
+            "title": "Service 4",
+            "description": "Service text 4",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Service drawing 4"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "projects",
+        "component": "projects",
+        "title": "Projects title",
+        "items": [
+          {
+            "_uid": "p1",
+            "component": "project",
+            "title": "Project 1",
+            "stack": "Stack 1",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 1"
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          },
+          {
+            "_uid": "p2",
+            "component": "project",
+            "title": "Project 2",
+            "stack": "Stack 2",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 2"
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          },
+          {
+            "_uid": "p3",
+            "component": "project",
+            "title": "Project 3",
+            "stack": "Stack 3",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 3"
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          },
+          {
+            "_uid": "p4",
+            "component": "project",
+            "title": "Project 4",
+            "stack": "Stack 4",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 4"
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          },
+          {
+            "_uid": "p5",
+            "component": "project",
+            "title": "Project 5",
+            "stack": "Stack 5",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 5"
+            },
+            "link_label": "",
+            "url": {
+              "cached_url": ""
+            }
+          },
+          {
+            "_uid": "p6",
+            "component": "project",
+            "title": "Project 6",
+            "stack": "",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Project drawing 6"
+            },
+            "link_label": "See the code",
+            "url": {
+              "cached_url": "https://example.com/code"
+            }
+          }
+        ]
       },
       {
         "_uid": "showcase",
@@ -21,14 +191,95 @@
         "title": "Showcase title",
         "description": "Showcase description",
         "icons": [
-          { "id": 1, "filename": "/400.svg", "alt": "Icon one" },
-          { "id": 2, "filename": "/400.svg", "alt": "Icon two" },
-          { "id": 3, "filename": "/400.svg", "alt": "Icon three" }
+          {
+            "id": 1,
+            "filename": "/400.svg",
+            "alt": "Icon one"
+          },
+          {
+            "id": 2,
+            "filename": "/400.svg",
+            "alt": "Icon two"
+          },
+          {
+            "id": 3,
+            "filename": "/400.svg",
+            "alt": "Icon three"
+          }
+        ],
+        "tools_title": "Tools title",
+        "tools": [
+          {
+            "_uid": "t1",
+            "component": "tool",
+            "title": "Tool one"
+          },
+          {
+            "_uid": "t2",
+            "component": "tool",
+            "title": "Tool two"
+          }
         ]
       },
-      { "_uid": "years", "component": "experience", "title": "Years heading" },
-      { "_uid": "career", "component": "showcase", "title": "Career title", "description": "Career description" },
-      { "_uid": "experience", "component": "experience", "title": "Experience title" },
+      {
+        "_uid": "path",
+        "component": "experience",
+        "title": "Path title",
+        "steps": [
+          {
+            "_uid": "st1",
+            "component": "step",
+            "title": "Step 1",
+            "note": "Step note 1",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Step logo"
+            }
+          },
+          {
+            "_uid": "st2",
+            "component": "step",
+            "title": "Step 2",
+            "note": "Step note 2",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Step logo"
+            }
+          },
+          {
+            "_uid": "st3",
+            "component": "step",
+            "title": "Step 3",
+            "note": "Step note 3",
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Step logo"
+            }
+          }
+        ]
+      },
+      {
+        "_uid": "years",
+        "component": "experience",
+        "title": "Years heading"
+      },
+      {
+        "_uid": "career",
+        "component": "showcase",
+        "title": "Career title",
+        "description": "Career description"
+      },
+      {
+        "_uid": "assistant",
+        "component": "assistant",
+        "title": "Assistant title",
+        "suggestions": "First question?\nSecond question?\n"
+      },
+      {
+        "_uid": "experience",
+        "component": "experience",
+        "title": "Experience title"
+      },
       {
         "_uid": "certificates",
         "component": "certificates",
@@ -37,26 +288,75 @@
             "_uid": "c1",
             "title": "Certificate 1",
             "description": "Description 1",
-            "image": { "filename": "/400.svg", "alt": "Preview 1" },
-            "logo": { "filename": "/400.svg", "alt": "Logo 1" },
-            "url": { "cached_url": "https://example.com/certificate-1" }
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Preview 1"
+            },
+            "logo": {
+              "filename": "/400.svg",
+              "alt": "Logo 1"
+            },
+            "url": {
+              "cached_url": "https://example.com/certificate-1"
+            }
           },
           {
             "_uid": "c2",
             "title": "Certificate 2",
             "description": "Description 2",
-            "image": { "filename": "/400.svg", "alt": "Preview 2" },
-            "url": { "cached_url": "" }
+            "image": {
+              "filename": "/400.svg",
+              "alt": "Preview 2"
+            },
+            "url": {
+              "cached_url": ""
+            }
           },
-          { "_uid": "c3", "title": "Certificate 3", "description": "Description 3" },
-          { "_uid": "c4", "title": "Certificate 4", "description": "Node.js" },
-          { "_uid": "c5", "title": "Certificate 5", "description": "React.js" },
-          { "_uid": "c6", "title": "Certificate 6 with REACT", "description": "Description 6" },
-          { "_uid": "c7", "title": "Certificate 7", "description": "TypeScript · React" },
-          { "_uid": "c8", "title": "Certificate 8", "description": "Liquid" },
-          { "_uid": "c9", "title": "Certificate 9", "description": "react" },
-          { "_uid": "c10", "title": "Certificate 10", "description": "React" },
-          { "_uid": "c11", "title": "Certificate 11", "description": "Description 11" }
+          {
+            "_uid": "c3",
+            "title": "Certificate 3",
+            "description": "Description 3"
+          },
+          {
+            "_uid": "c4",
+            "title": "Certificate 4",
+            "description": "Node.js"
+          },
+          {
+            "_uid": "c5",
+            "title": "Certificate 5",
+            "description": "React.js"
+          },
+          {
+            "_uid": "c6",
+            "title": "Certificate 6 with REACT",
+            "description": "Description 6"
+          },
+          {
+            "_uid": "c7",
+            "title": "Certificate 7",
+            "description": "TypeScript · React"
+          },
+          {
+            "_uid": "c8",
+            "title": "Certificate 8",
+            "description": "Liquid"
+          },
+          {
+            "_uid": "c9",
+            "title": "Certificate 9",
+            "description": "react"
+          },
+          {
+            "_uid": "c10",
+            "title": "Certificate 10",
+            "description": "React"
+          },
+          {
+            "_uid": "c11",
+            "title": "Certificate 11",
+            "description": "Description 11"
+          }
         ]
       },
       {
@@ -67,8 +367,15 @@
         "paragraph": "Headline paragraph",
         "textPosition": "center"
       },
-      { "_uid": "contact-heading", "component": "experience", "title": "Contact heading" },
-      { "_uid": "spacer", "component": "spacer" },
+      {
+        "_uid": "contact-heading",
+        "component": "experience",
+        "title": "Contact heading"
+      },
+      {
+        "_uid": "spacer",
+        "component": "spacer"
+      },
       {
         "_uid": "contact",
         "component": "contact",
@@ -78,17 +385,33 @@
           {
             "_uid": "s1",
             "label": "GitHub",
-            "icon": { "filename": "/400.svg" },
-            "url": { "cached_url": "https://example.com/github" }
+            "icon": {
+              "filename": "/400.svg"
+            },
+            "url": {
+              "cached_url": "https://example.com/github"
+            }
           },
           {
             "_uid": "s2",
             "label": "LinkedIn",
-            "icon": { "filename": "/400.svg" },
-            "url": { "cached_url": "https://example.com/linkedin" }
+            "icon": {
+              "filename": "/400.svg"
+            },
+            "url": {
+              "cached_url": "https://example.com/linkedin"
+            }
           }
         ],
-        "button": [{ "_uid": "b1", "label": "Email me", "url": { "cached_url": "hello@example.com" } }]
+        "button": [
+          {
+            "_uid": "b1",
+            "label": "Email me",
+            "url": {
+              "cached_url": "hello@example.com"
+            }
+          }
+        ]
       }
     ]
   }

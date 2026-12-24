@@ -1,0 +1,623 @@
+{
+  "content": {
+    "_uid": "de4d9119-a877-4153-881a-b4e7245f9796",
+    "body": [
+      {
+        "_uid": "003402d3-551c-44ed-9826-86dd35db7640",
+        "name": "I'm Carlo",
+        "title": "FRONTEND ENGINEER / DEVELOPER",
+        "component": "hero",
+        "profile_image": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": "https://a-us.storyblok.com/f/1015545/800x800/fee06c73d7/1674736930110.jpeg",
+          "id": 211434
+        },
+        "gradient_image": {
+          "alt": null,
+          "fieldtype": "asset",
+          "filename": null,
+          "id": null
+        },
+        "background_image": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": "https://a-us.storyblok.com/f/1015545/1440x790/acd76d9ba4/head-part.svg",
+          "id": 211354
+        }
+      },
+      {
+        "_uid": "6d33b03f-81ca-4adf-8cd5-20583f012d40",
+        "icons": [
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/0236e1e7b1/sass-svgrepo-com.svg",
+            "id": 211364
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/2ff36a5c03/jquery-1-logo-svgrepo-com.svg",
+            "id": 211355
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/05ba106ed7/reactjs-svgrepo-com.svg",
+            "id": 211363
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/729151d2e4/tailwindcss-svgrepo-com.svg",
+            "id": 211362
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/58f58fbc34/wordpress-svgrepo-com.svg",
+            "id": 211361
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/4c2f451342/nodejs-svgrepo-com.svg",
+            "id": 211360
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/6be4f6b13c/html-5-svgrepo-com.svg",
+            "id": 211359
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/e4908d6b17/css-3-svgrepo-com.svg",
+            "id": 211357
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/800x800/b77be22616/javascript-svgrepo-com.svg",
+            "id": 211358
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/249x150/0f1371aae3/next_js_logo-cropped.svg",
+            "id": 267476
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/1200x1445/b891dc164a/1200px-svelte_logo-svg.png",
+            "id": 811278
+          },
+          {
+            "alt": "",
+            "fieldtype": "asset",
+            "filename": "https://a-us.storyblok.com/f/1015545/2048x2048/293e4ae346/2048px-graphql_logo-svg.png",
+            "id": 811280
+          }
+        ],
+        "title": "Over the last +9 years, I've garnered skills that can impact development",
+        "component": "showcase",
+        "description": "Developing different functions using this technologies"
+      },
+      {
+        "_uid": "c752b06d-75dd-4953-8435-e2fdcf8e825f",
+        "title": "9+ Years of XP",
+        "gradient": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": "https://a-us.storyblok.com/f/1015545/1440x567/d05fb28469/ellipse-338.svg",
+          "id": 211365
+        },
+        "component": "experience"
+      },
+      {
+        "_uid": "5d914f78-5b66-46a3-990c-b407feabb88d",
+        "icons": [],
+        "title": "From Wordpress to React.js",
+        "component": "showcase",
+        "description": "From Creative Dev to Frontend Dev"
+      },
+      {
+        "_uid": "6675d8af-88a4-44bd-8b87-64218b6abb19",
+        "title": "Certificates",
+        "gradient": {
+          "alt": null,
+          "fieldtype": "asset",
+          "filename": "",
+          "id": null
+        },
+        "component": "experience"
+      },
+      {
+        "_uid": "cf5e0f26-0db2-46c9-9b0d-2e4ad5967254",
+        "component": "certificates",
+        "certificate": [
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-e4980f6f-2210-49c7-bf91-597516b21bfb/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-e4980f6f-2210-49c7-bf91-597516b21bfb/"
+            },
+            "_uid": "55cf3d08-4033-4273-945e-775b0b0657b7",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/be689c42e3/uc-e4980f6f-2210-49c7-bf91-597516b21bfb.jpg",
+              "id": 211435
+            },
+            "title": " React - The Complete Guide 2023 (incl. React Router & Redux)",
+            "component": "card",
+            "description": " TypeScript · React.js · Front-end Coding"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-2515605b-48e7-466b-8883-1767ec2f1065/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-2515605b-48e7-466b-8883-1767ec2f1065/"
+            },
+            "_uid": "d9f14421-3e74-483f-b432-0fd50bb50803",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/e4960788bc/uc-2515605b-48e7-466b-8883-1767ec2f1065.jpg",
+              "id": 211471
+            },
+            "title": "Understanding TypeScript",
+            "component": "card",
+            "description": " TypeScript · React.js · Front-end Coding"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-f43ccd12-8e29-4cd1-81bc-7d91de851c75/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-f43ccd12-8e29-4cd1-81bc-7d91de851c75/"
+            },
+            "_uid": "917988f4-405a-49dd-a30b-5606b60c7d7d",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/f2ce05ffb4/uc-f43ccd12-8e29-4cd1-81bc-7d91de851c75.jpg",
+              "id": 211490
+            },
+            "title": "Next.js & React - The Complete Guide (incl. Two Paths!)",
+            "component": "card",
+            "description": "TypeScript · React.js · Front-end Coding"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-f4089bdd-7482-4273-9bed-666c1751a2f7/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-f4089bdd-7482-4273-9bed-666c1751a2f7/"
+            },
+            "_uid": "2dfcd2a2-28a4-403e-8e3f-c26c11dac988",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/79920ba8ae/uc-f4089bdd-7482-4273-9bed-666c1751a2f7.jpg",
+              "id": 211504
+            },
+            "title": "Accelerated ES6 JavaScript Training",
+            "component": "card",
+            "description": "Front-end Coding · JavaScript"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-81bb6512-07fa-48e5-8cf7-9bc8306952d5/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-81bb6512-07fa-48e5-8cf7-9bc8306952d5/"
+            },
+            "_uid": "7f9b527b-bef6-4844-b967-81c9627ce11c",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/5a3977da50/uc-81bb6512-07fa-48e5-8cf7-9bc8306952d5.jpg",
+              "id": 212347
+            },
+            "title": " GitHub Actions - The Complete Guide",
+            "component": "card",
+            "description": "Github"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-81bb6512-07fa-48e5-8cf7-9bc8306952d5/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-81bb6512-07fa-48e5-8cf7-9bc8306952d5/"
+            },
+            "_uid": "fad28f2a-50e0-43ee-bcb2-7a252564374d",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/66583e1472/uc-c9818be4-5d2d-4872-ab9b-6d319e994165.jpg",
+              "id": 212348
+            },
+            "title": " Tailwind CSS - Zero to Hero tailwind css - tailwind v3 2023",
+            "component": "card",
+            "description": "Tailwind CSS · Front-end"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-d51e095c-2e17-49a1-a692-f21bc3afb052/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-d51e095c-2e17-49a1-a692-f21bc3afb052/"
+            },
+            "_uid": "16300e2a-cc2a-4e4b-8359-de759716717b",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/2a386ada3d/uc-d51e095c-2e17-49a1-a692-f21bc3afb052-1.jpg",
+              "id": 212349
+            },
+            "title": " Next JS ChatGPT clone with Next.JS & OpenAI (NextJS 13 2023)",
+            "component": "card",
+            "description": "Tailwind CSS · Vercel · MongoDB · Next.js"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-093014fe-ef8c-45ac-9cb0-353d68e7798a/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-093014fe-ef8c-45ac-9cb0-353d68e7798a/"
+            },
+            "_uid": "40984d91-8b23-4691-b94b-8c723f6087f4",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/324fee2dc4/uc-093014fe-ef8c-45ac-9cb0-353d68e7798a.jpg",
+              "id": 212350
+            },
+            "title": "Next.js by Example",
+            "component": "card",
+            "description": "Tailwind CSS · Next.js"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.ude.my/UC-9e5d2994-41c7-40b7-8a08-9387f343a143",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.ude.my/UC-9e5d2994-41c7-40b7-8a08-9387f343a143"
+            },
+            "_uid": "b4bbe3a6-dd57-4f3c-907f-03cb26c59cd6",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/dc6e459878/uc-9e5d2994-41c7-40b7-8a08-9387f343a143.jpg",
+              "id": 219778
+            },
+            "title": "NodeJS - The Complete Guide (MVC, REST APIs, GraphQL, Deno)",
+            "component": "card",
+            "description": "React.js · Node.js · MongoDB · REST · GraphQL"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://ude.my/UC-d417ab83-57a9-49b0-8a20-0060056ec448/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://ude.my/UC-d417ab83-57a9-49b0-8a20-0060056ec448/"
+            },
+            "_uid": "aa3688b2-ac95-4bf5-a2bb-805686d7de4a",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/311300da4b/uc-d417ab83-57a9-49b0-8a20-0060056ec448.jpg",
+              "id": 266605
+            },
+            "title": "MERN From Scratch 2023 | eCommerce Platform",
+            "component": "card",
+            "description": "React.js · Node.js · MongoDB · REST · Redux · React Router"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-0a97c7e9-27cc-46f2-a05d-b8b606c7dd3d/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-0a97c7e9-27cc-46f2-a05d-b8b606c7dd3d/"
+            },
+            "_uid": "e9ed879c-e1b2-4dca-9eb8-4cb2b2a48f03",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/32af0459fc/uc-0a97c7e9-27cc-46f2-a05d-b8b606c7dd3d.jpg",
+              "id": 268462
+            },
+            "title": "React & TypeScript - The Practical Guide",
+            "component": "card",
+            "description": "React.js · Typescript · Redux · React Router"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://ude.my/UC-7200fe94-edba-446a-a17c-d2a98f978eab",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://ude.my/UC-7200fe94-edba-446a-a17c-d2a98f978eab"
+            },
+            "_uid": "34aacca6-e79b-4142-a660-d16f19cd8287",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/81678d3f37/uc-7200fe94-edba-446a-a17c-d2a98f978eab.jpg",
+              "id": 343324
+            },
+            "title": "Remix.js - The Practical Guide",
+            "component": "card",
+            "description": "React.js · Remix · Prisma · MongoDB"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://ude.my/UC-7e9b8316-7ffa-4dbe-bb56-fe90cfc20dd6",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://ude.my/UC-7e9b8316-7ffa-4dbe-bb56-fe90cfc20dd6"
+            },
+            "_uid": "6f2987bb-79bc-41c5-94c7-08b65d633a5a",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/d068004889/uc-7e9b8316-7ffa-4dbe-bb56-fe90cfc20dd6.jpg",
+              "id": 348856
+            },
+            "title": "Shopify Development - Learn Shopify Liquid Programming",
+            "component": "card",
+            "description": "HTML · CSS3 ·  JavaScript · Liquid Template Engine"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://ude.my/UC-6ca43bc8-ef27-4295-925c-626345f2f484",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://ude.my/UC-6ca43bc8-ef27-4295-925c-626345f2f484"
+            },
+            "_uid": "886f304d-0a75-4992-8981-2a95ab4a9189",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/d7a3b67750/uc-6ca43bc8-ef27-4295-925c-626345f2f484.jpg",
+              "id": 363062
+            },
+            "title": " Shopify Theme Development: Online Store 2.0 + TailwindCSS ",
+            "component": "card",
+            "description": "HTML · TailwindCSS · JavaScript · Liquid Template Engine"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.udemy.com/certificate/UC-1b8537a5-6ef6-4be9-b6cc-ecc87b48cf4a/",
+              "target": "_blank",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.udemy.com/certificate/UC-1b8537a5-6ef6-4be9-b6cc-ecc87b48cf4a/"
+            },
+            "_uid": "a8c20034-bed4-4b66-be2f-f7a1340fb00d",
+            "logo": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1290x2500/befa9db286/udemy-seeklogo-com.svg",
+              "id": 211438
+            },
+            "image": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/1600x1190/979041492a/uc-1b8537a5-6ef6-4be9-b6cc-ecc87b48cf4a.jpg",
+              "id": 811279
+            },
+            "title": "GraphQL by Example",
+            "component": "card",
+            "description": "HTML · CSS · JavaScript · Typescript · React · GraphQL · Apollo GraphQL"
+          }
+        ]
+      },
+      {
+        "_uid": "dc6f9e70-c0f4-46a5-bfee-e1b59e6e1bd2",
+        "component": "spacer"
+      },
+      {
+        "_uid": "5c21b849-edc0-48d0-b2fe-af3bade486a3",
+        "title": "Contact",
+        "gradient": {
+          "alt": null,
+          "fieldtype": "asset",
+          "filename": "",
+          "id": null
+        },
+        "component": "experience"
+      },
+      {
+        "_uid": "a786410b-7083-4269-9a45-617e8669d17d",
+        "component": "spacer"
+      },
+      {
+        "_uid": "36874061-de72-4c01-a9bf-2b562d0ae523",
+        "title": "Send me a message or say Hi! on social networks",
+        "button": [
+          {
+            "url": {
+              "id": "",
+              "url": "menoriasjcarlo@gmail.com",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "menoriasjcarlo@gmail.com"
+            },
+            "_uid": "6b03214b-fb81-4832-a08b-7bd2adf51d26",
+            "label": "Let’s collaborate together ✨ ",
+            "component": "button"
+          }
+        ],
+        "socials": [
+          {
+            "url": {
+              "id": "",
+              "url": "https://www.linkedin.com/in/johncarlomenorias/",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "https://www.linkedin.com/in/johncarlomenorias/"
+            },
+            "_uid": "7509cb86-10b3-43b5-ba26-6a24c96ec1ba",
+            "icon": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/144x144/bd89ef67a2/icons8-linked-in.svg",
+              "id": 268464
+            },
+            "label": "linkedIn",
+            "component": "social"
+          },
+          {
+            "url": {
+              "id": "",
+              "url": "mailto:menoriasjcarlo@gmail.com",
+              "linktype": "url",
+              "fieldtype": "multilink",
+              "cached_url": "mailto:menoriasjcarlo@gmail.com"
+            },
+            "_uid": "055ee870-b5ad-4e94-a3a9-6180e09052ed",
+            "icon": {
+              "alt": "",
+              "fieldtype": "asset",
+              "filename": "https://a-us.storyblok.com/f/1015545/144x144/2f295f70c2/icons8-gmail.svg",
+              "id": 268463
+            },
+            "label": "Email",
+            "component": "social"
+          }
+        ],
+        "component": "contact",
+        "description": "Whether you're a Company  or a Team in need of support or a startup company looking to have an insight or help for development, I'd love to talk about it! 💜"
+      },
+      {
+        "_uid": "c5408f57-2e7a-4704-be73-d021c46aef69",
+        "component": "spacer"
+      }
+    ],
+    "component": "page"
+  },
+  "full_slug": "home",
+  "id": 7,
+  "name": "Home",
+  "slug": "home",
+  "unpublished_changes": false
+}

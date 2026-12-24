@@ -1,25 +1,46 @@
 import { storyblokEditable } from '@storyblok/react';
 
 import Image from '@/components/Image/Image';
+import LinkButton from '@/components/LinkButton/LinkButton';
+import getButtonUrl from '@/tools/getButtonUrl';
 import getLinkUrl from '@/tools/getLinkUrl';
 
-// The button's field holds a plain email address
-const getMailUrl = (link: any) => {
-  const email = String(link?.cached_url || '')
-    .trim()
-    .replace(/^mailto:/i, '');
-
-  return email && `mailto:${email}`;
-};
-
-const Contact = ({ blok, id }: any) => {
+const Contact = ({ blok, hasHeading, headingClassName, id }: any) => {
   const socials = (blok.socials ?? []).filter(
     ({ icon, label, url }: any) => getLinkUrl(url) && (icon?.filename || label)
   );
-  const buttons = (blok.button ?? []).filter(({ label, url }: any) => label && getMailUrl(url));
+  const buttons = (blok.button ?? []).filter(({ label, url }: any) => label && getButtonUrl(url));
   const hasLinks = socials.length > 0 || buttons.length > 0;
 
   if (!blok.title && !blok.description && !hasLinks) return null;
+
+  // Without a heading block in front of it, the block's own title is the heading and every link is a button
+  if (!hasHeading) {
+    const urls = buttons.map(({ url }: any) => getButtonUrl(url));
+    const otherSocials = socials.filter(({ url }: any) => !urls.includes(getLinkUrl(url)));
+
+    return (
+      <section {...storyblokEditable(blok)} id={id}>
+        {blok.title && <h2 className={headingClassName}>{blok.title}</h2>}
+        {blok.description && <p className='mb-8 max-w-[640px]'>{blok.description}</p>}
+        {hasLinks && (
+          <div className='flex flex-col gap-3 md:flex-row md:flex-wrap'>
+            {buttons.map(({ _uid, label, url }: any) => (
+              <LinkButton key={_uid} href={getButtonUrl(url) as string} label={label} />
+            ))}
+            {otherSocials.map(({ _uid, label, url }: any) => (
+              <LinkButton
+                key={_uid}
+                href={getLinkUrl(url) as string}
+                label={label || getLinkUrl(url)}
+                variant='secondary'
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section
@@ -61,9 +82,7 @@ const Contact = ({ blok, id }: any) => {
             </ul>
           )}
           {buttons.map(({ _uid, label, url }: any) => (
-            <a key={_uid} className='button primary' href={getMailUrl(url)}>
-              {label}
-            </a>
+            <LinkButton key={_uid} href={getButtonUrl(url) as string} label={label} />
           ))}
         </div>
       )}

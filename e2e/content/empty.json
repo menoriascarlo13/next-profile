@@ -11,15 +11,76 @@
         "component": "hero",
         "name": "",
         "title": "",
-        "background_image": { "filename": "", "alt": "" },
-        "profile_image": { "filename": "", "alt": "" }
+        "background_image": {
+          "filename": "",
+          "alt": ""
+        },
+        "profile_image": {
+          "filename": "",
+          "alt": ""
+        },
+        "intro": "",
+        "links": []
       },
-      { "_uid": "showcase", "component": "showcase", "title": "", "description": "", "icons": [] },
-      { "_uid": "experience", "component": "experience", "title": "" },
-      { "_uid": "certificates", "component": "certificates", "certificate": [] },
-      { "_uid": "spacer", "component": "spacer" },
-      { "_uid": "headline", "component": "headline", "title": "", "subtitle": "", "paragraph": "", "textPosition": "" },
-      { "_uid": "contact", "component": "contact", "title": "", "description": "", "socials": [], "button": [] }
+      {
+        "_uid": "services",
+        "component": "services",
+        "title": "",
+        "items": []
+      },
+      {
+        "_uid": "projects",
+        "component": "projects",
+        "title": "",
+        "items": []
+      },
+      {
+        "_uid": "assistant",
+        "component": "assistant",
+        "title": "",
+        "suggestions": ""
+      },
+      {
+        "_uid": "showcase",
+        "component": "showcase",
+        "title": "",
+        "description": "",
+        "icons": [],
+        "tools_title": "",
+        "tools": []
+      },
+      {
+        "_uid": "experience",
+        "component": "experience",
+        "title": "",
+        "steps": []
+      },
+      {
+        "_uid": "certificates",
+        "component": "certificates",
+        "certificate": [],
+        "title": ""
+      },
+      {
+        "_uid": "spacer",
+        "component": "spacer"
+      },
+      {
+        "_uid": "headline",
+        "component": "headline",
+        "title": "",
+        "subtitle": "",
+        "paragraph": "",
+        "textPosition": ""
+      },
+      {
+        "_uid": "contact",
+        "component": "contact",
+        "title": "",
+        "description": "",
+        "socials": [],
+        "button": []
+      }
     ]
   }
 }
