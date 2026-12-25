@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { TEXTS } from '../src/configs/texts';
 import home from './content/home.json';
+import { BRIDGE_SCRIPT, getSite, sendStory } from './support/editor';
 import { expect, test } from './support/test';
 
 const [hero, ...others] = home.content.body;
@@ -16,9 +17,7 @@ const getStory = (changes: object, id = home.id) => ({
 const openEditor = async (page: Page, path: string) => {
   await page.route('https://app.storyblok.com/**', (route) =>
     route.fulfill({
-      body: `window.StoryblokBridge = class {
-        on(events, callback) { (window.editorCallbacks ||= []).push(callback); }
-      };`,
+      body: BRIDGE_SCRIPT,
       contentType: 'text/javascript'
     })
   );
@@ -26,21 +25,8 @@ const openEditor = async (page: Page, path: string) => {
   await page.setContent(
     `<iframe src="${path}?_storyblok=${home.id}&_storyblok_tk[timestamp]=1" width="1200" height="800"></iframe>`
   );
-  const [, site] = page.frames();
-  await site.waitForFunction(() => 'editorCallbacks' in window, null, { timeout: 5000 });
-
-  const type = (story: object) =>
-    site.evaluate(
-      async (event) => {
-        const { editorCallbacks } = window as unknown as { editorCallbacks: ((change: unknown) => void)[] };
-        editorCallbacks.forEach((callback) => callback(event));
-        // Long enough for React to undo the change, if something resets it
-        await new Promise((resolve) => {
-          setTimeout(resolve, 200);
-        });
-      },
-      { action: 'input', story }
-    );
+  const site = await getSite(page);
+  const type = (story: object) => sendStory(site, story);
 
   return { site, type };
 };
