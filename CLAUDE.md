@@ -31,7 +31,7 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
-3. `src/page/Pages.tsx` renders the story through `useStoryblokState` (live editing in the Storyblok editor) and `<StoryblokComponent>`.
+3. `src/page/Pages.tsx` renders the story through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` resets every change) and `<StoryblokComponent>`.
 4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
 5. Blok names resolve to React components through the map in `src/configs/components-config.ts`.
 
