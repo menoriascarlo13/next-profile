@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.5.1](https://github.com/menoriascarlo13/next-profile/compare/v1.5.0...v1.5.1) (2026-12-25)
+
+### Bug Fixes
+
+* show text in the preview while typing in Storyblok ([#26](https://github.com/menoriascarlo13/next-profile/issues/26)) ([44b5e0a](https://github.com/menoriascarlo13/next-profile/commit/44b5e0adbeec8cc08da09d670e7c610e31bf8fbf))
+
 ## [1.5.0](https://github.com/menoriascarlo13/next-profile/compare/v1.4.0...v1.5.0) (2026-12-24)
 
 ### Features
