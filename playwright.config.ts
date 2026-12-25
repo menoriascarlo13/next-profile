@@ -13,7 +13,7 @@ const SITE_ENV = {
   ANTHROPIC_BASE_URL: CLAUDE,
   NEXT_PUBLIC_SITE_URL: 'https://example.test',
   NEXT_PUBLIC_STORYBLOK_TOKEN: 'e2e',
-  STORYBLOK_API_URL: `${STORYBLOK}/v2`,
+  STORYBLOK_API_URL: STORYBLOK,
   TAGALOG_TEXTS: readFileSync(path.join(__dirname, 'e2e/translations/tl.json'), 'utf8')
 };
 

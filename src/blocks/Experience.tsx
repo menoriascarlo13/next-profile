@@ -25,7 +25,7 @@ const LAST_CIRCLE = 0.85;
 const getCircleDelay = (index: number, total: number) =>
   total > 1 ? +(FIRST_CIRCLE + (LAST_CIRCLE - FIRST_CIRCLE) * (index / (total - 1)) ** 1.32).toFixed(2) : FIRST_CIRCLE;
 
-const Experience = ({ blok, headingClassName }: BlockPropsType<ExperienceBlok>) => {
+const Experience = ({ block: blok, headingClassName }: BlockPropsType<ExperienceBlok>) => {
   const steps = (blok.steps ?? []).filter(({ image, title }) => title || image?.filename);
   const heading = blok.title && (
     <h2 {...getEditable(blok)} className={headingClassName} data-enter='title'>

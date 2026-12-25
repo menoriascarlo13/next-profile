@@ -13,7 +13,7 @@ type ExchangeType = {
   question: string;
 };
 
-const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) => {
+const Assistant = ({ block: blok, headingClassName }: BlockPropsType<AssistantBlok>) => {
   const language = useLanguage();
   const { assistant: texts } = useTexts();
   const [question, setQuestion] = useState('');

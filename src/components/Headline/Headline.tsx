@@ -6,7 +6,7 @@ import { HeadlineBlok } from '@/types/storyblok/components';
 
 import styles from './Headline.module.css';
 
-const Headline = ({ blok }: BlockPropsType<HeadlineBlok>) => (
+const Headline = ({ block: blok }: BlockPropsType<HeadlineBlok>) => (
   <section className={clsx(styles.Headline, TextAlignPositionOptions[blok.textPosition || 'left'])}>
     <div className='container container-auto'>
       {blok.title && <h1 className='title'>{blok.title}</h1>}

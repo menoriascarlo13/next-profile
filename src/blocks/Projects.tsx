@@ -20,7 +20,7 @@ const ProjectLink = ({ href, label }: { href: string; label: string }) =>
     </a>
   );
 
-const Projects = ({ blok, headingClassName }: BlockPropsType<ProjectsBlok>) => {
+const Projects = ({ block: blok, headingClassName }: BlockPropsType<ProjectsBlok>) => {
   const items = (blok.items ?? []).filter(({ image, title }) => title || image?.filename);
 
   if (!blok.title && items.length === 0) return null;

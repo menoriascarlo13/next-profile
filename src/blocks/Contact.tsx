@@ -6,7 +6,7 @@ import getEditable from '@/tools/getEditable';
 import { BlockPropsType } from '@/types/Blok';
 import { ContactBlok } from '@/types/storyblok/components';
 
-const Contact = ({ blok, hasHeading, headingClassName }: BlockPropsType<ContactBlok>) => {
+const Contact = ({ block: blok, hasHeading, headingClassName }: BlockPropsType<ContactBlok>) => {
   const socials = getSocials(blok.socials);
   const buttons = getButtons(blok.button);
   const hasLinks = socials.length > 0 || buttons.length > 0;

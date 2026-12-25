@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import { StoryblokComponent } from '@storyblok/react';
-
+import Page from '@/components/Page/Page';
 import Seo from '@/components/Seo/Seo';
 import { BRAND_NAME, HOME_PAGE } from '@/configs/const';
 import useLiveStory from '@/hooks/useLiveStory';
@@ -34,9 +33,7 @@ const Pages = (props: PagePropType) => {
       <>
         <Seo slug={slug} story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
-        {haveStoryblokComponents && (
-          <StoryblokComponent blok={storyBlok?.content} hasAssistant={hasAssistant} slug={slug} />
-        )}
+        {haveStoryblokComponents && <Page block={storyBlok.content} hasAssistant={hasAssistant} slug={slug} />}
         <footer className='section-frame pb-8 pt-12 text-base md:pb-10 md:pt-[72px]'>
           © {year} {BRAND_NAME}
         </footer>

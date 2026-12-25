@@ -1,4 +1,4 @@
-import type { ISbStoryData } from '@storyblok/react';
+import type { Story } from '@storyblok/react';
 
 import type { PageBlok } from './storyblok/components';
 import type { StoryblokAsset } from './storyblok/storyblok';
@@ -13,7 +13,7 @@ export type SectionByNameType<Name extends SectionNameType> = Extract<SectionBlo
 
 /** What `Page` passes to each section. */
 export type BlockPropsType<Blok extends SectionBlokType> = {
-  blok: Blok;
+  block: Blok;
   /** Whether a heading block stands in front of it. */
   hasHeading?: boolean;
   headingClassName?: string;
@@ -29,4 +29,4 @@ export type BlokLinkType = {
   url?: string;
 };
 
-export type StoryType = ISbStoryData<PageBlok>;
+export type StoryType = Omit<Story, 'content'> & { content: PageBlok };

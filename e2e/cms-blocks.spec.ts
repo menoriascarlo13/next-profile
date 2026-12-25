@@ -22,3 +22,11 @@ test('a page without an intro has no button', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '2 steps' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show the CMS blocks' })).toHaveCount(0);
 });
+
+test("a block the site doesn't know is skipped", async ({ page }) => {
+  await page.goto('/unknown-block');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hero title');
+  await expect(page.getByRole('heading', { name: 'Services title' })).toBeVisible();
+  await expect(page.getByText('Unknown block')).toHaveCount(0);
+});

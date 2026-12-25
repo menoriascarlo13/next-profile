@@ -6,7 +6,7 @@ import getEditable from '@/tools/getEditable';
 import { BlockPropsType } from '@/types/Blok';
 import { ShowcaseBlok } from '@/types/storyblok/components';
 
-const Showcase = ({ blok, headingClassName }: BlockPropsType<ShowcaseBlok>) => {
+const Showcase = ({ block: blok, headingClassName }: BlockPropsType<ShowcaseBlok>) => {
   const icons = (blok.icons ?? []).flatMap(({ alt, filename, id }) => (filename ? { alt, filename, id } : []));
   const tools = (blok.tools ?? []).filter(({ title }) => title);
 
