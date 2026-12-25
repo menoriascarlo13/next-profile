@@ -74,9 +74,14 @@ createApiClient({
   // The site has its own page cache. A second one could rebuild a page with the old content after publishing.
   cache: false,
   region: 'us',
-  throwOnError: true
+  // Fail within seconds, so a page or the chat never waits for minutes when Storyblok asks for a long pause
+  retry: { limit: 2, maxRetryAfter: 2000 },
+  throwOnError: true,
+  timeout: 8000
 });
 ```
+
+Added after the final review: the limits above, and an error interceptor that hides the token, because a timeout error holds the full address. Tested in `e2e/setup/storyblok-client.spec.ts`.
 
 - [ ] **Step 4:** Remove `import '@/services/storyblok'` from the three routes. In `playwright.config.ts`, set `STORYBLOK_API_URL` to `STORYBLOK`: the new client adds `/v2` itself.
 - [ ] **Step 5:** In `loadStory.ts`, call `getStoryblokClient().stories.get(slug, { query: { cv: Date.now(), version, ...params } })` and return `data.story as StoryType`.
