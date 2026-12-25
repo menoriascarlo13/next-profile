@@ -49,6 +49,7 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - Text without a translation shows in English. When an English text changes, `/tl` shows the new English text, but `/sv` keeps the old Swedish one until someone updates it.
 - `src/translations/fields.json` lists the translated fields by block. Certificates and tool names stay in English. Add the text fields of a new block there.
 - **Text in the code:** `src/configs/texts/`, read with `useTexts()`. `en.ts` sets the type, so a text missing in another language fails the type check. Never write visitor text in a component.
+- While someone types in the Storyblok editor, `src/tools/pickLanguage.ts` picks the Swedish text in the browser. After saving, the page comes from the server again.
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
 - A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.
 - The language switcher uses plain links on purpose: the page loads again, so its animations and chat start fresh.
