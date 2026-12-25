@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.8.0](https://github.com/menoriascarlo13/next-profile/compare/v1.7.0...v1.8.0) (2026-12-25)
+
+### Features
+
+* check accessibility in the Storyblok editor ([#30](https://github.com/menoriascarlo13/next-profile/issues/30)) ([200bb4a](https://github.com/menoriascarlo13/next-profile/commit/200bb4a986515e2337bc9516e926812f3cfefd23))
+
 ## [1.7.0](https://github.com/menoriascarlo13/next-profile/compare/v1.6.0...v1.7.0) (2026-12-25)
 
 ### Features
