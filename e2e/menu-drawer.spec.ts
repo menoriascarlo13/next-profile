@@ -288,6 +288,17 @@ test.describe('on phones', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
+  test('a swipe that starts on the languages closes it, and changes nothing', async ({ page }) => {
+    await open(page);
+    const finger = await getFinger(page);
+    const box = await getDialog(page).getByRole('link', { name: 'Svenska' }).boundingBox();
+    const from: PointType = [(box?.x ?? 0) + 10, (box?.y ?? 0) + 20];
+    await finger.swipe(from, [from[0] + 90, from[1]], 50);
+
+    await expectClosed(page);
+    await expect(page).toHaveURL('/');
+  });
+
   test('an interrupted touch goes back to the state before it', async ({ page }) => {
     const finger = await getFinger(page);
     await finger.down([300, 37]);

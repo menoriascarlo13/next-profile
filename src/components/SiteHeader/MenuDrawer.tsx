@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { MouseEvent, RefObject, useEffect, useRef, useState } from 'react';
 
-import LanguageSwitcher from '@/components/LanguageSwitcher/LanguageSwitcher';
+import LanguageRow from '@/components/LanguagePicker/LanguageRow';
 import LinkButton from '@/components/LinkButton/LinkButton';
 import { MenuItemType, WIDE_SCREEN } from '@/configs/menu';
 import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
@@ -159,12 +159,12 @@ const MenuDrawer = ({
               </ul>
             </nav>
           )}
-          <div className={clsx('mb-7 mt-4', !hasDragged && 'menu-item')} style={getItemTiming(items.length)}>
-            <LanguageSwitcher slug={slug} />
+          <div className={clsx('mt-auto pt-5', !hasDragged && 'menu-item')} style={getItemTiming(items.length)}>
+            <LanguageRow slug={slug} />
           </div>
           {contactLinks.length > 0 && (
             <div
-              className={clsx('mt-auto flex flex-col gap-2.5', !hasDragged && 'menu-item')}
+              className={clsx('mt-5 flex flex-col gap-2.5', !hasDragged && 'menu-item')}
               style={getItemTiming(items.length + 1)}
             >
               {contactLinks.map(({ _uid, href, label, variant }) => (

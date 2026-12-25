@@ -33,7 +33,7 @@ const en = {
     integrations: 'A store connected to email, delivery, payments and reports',
     jira: 'A ticket moving across a board from in progress to testing',
     'quick-add': 'A product card with sizes to pick and an add to cart button',
-    'react-sites': 'Content blocks on the left filling a web page on the right',
+    'react-sites': 'Code becoming a web page on a laptop and a phone',
     redirects: 'Eleven old addresses all leading to one new store',
     'shopify-themes': 'A store page with one section being moved into place',
     website: 'Storyblok blocks matched to the sections of this website'

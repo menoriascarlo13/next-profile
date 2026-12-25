@@ -162,6 +162,53 @@ test.describe('storyblok:setup', () => {
     expect(service?.schema.animation.options).toHaveLength(10);
   });
 
+  test('old drawings are replaced, and nothing else', async () => {
+    const backup = test.info().outputPath('backup');
+    await runSetup(storyblok.url, backup, ['--apply']);
+
+    // As Launch 2 left it: smaller drawings, three with another name, and one image replaced by hand
+    const { assets, story } = storyblok.state;
+    const oldNames: Record<string, string> = {
+      'project-booking-calendar.svg': 'project-date-picker.svg',
+      'project-jira-automation.svg': 'project-jira.svg',
+      'project-this-website.svg': 'project-website.svg'
+    };
+    const makeOld = (filename: string) => {
+      const name = filename.split('/').pop() ?? '';
+      return filename.replace('/720x480/', '/360x240/').replace(name, oldNames[name] ?? name);
+    };
+    assets.forEach((asset) => Object.assign(asset, { filename: makeOld(asset.filename) }));
+    const services = find(story.content.body, 'services').items;
+    const projects = find(story.content.body, 'projects').items;
+    [...services, ...projects].forEach(({ image }: any) => Object.assign(image, { filename: makeOld(image.filename) }));
+    services[1].image = { alt: 'My own', filename: 'https://a-us.storyblok.com/f/1015545/360x240/1/my-own.svg', id: 1 };
+    services[2].image.alt = 'Content blocks on the left filling a web page on the right';
+    services[3].image.alt = 'My own text';
+    story.unpublished_changes = false;
+
+    const { output } = await runSetup(storyblok.url, backup, ['--apply']);
+    expect(output).toContain('project "Booking date picker": new drawing project-booking-calendar.svg');
+    expect(output).toContain('service "AI and automation" has an image of its own');
+    expect(output).toMatch(/They stay in Storyblok: .*project-jira\.svg/);
+
+    const { body } = storyblok.state.story.content;
+    const images = [...find(body, 'services').items, ...find(body, 'projects').items].map(({ image }: any) => image);
+    expect(images[1].filename).toContain('my-own.svg');
+    expect(images[2].alt).toBe('Code becoming a web page on a laptop and a phone');
+    expect(images[3].alt).toBe('My own text');
+    images
+      .filter((_, index) => index !== 1)
+      .forEach(({ filename, id }) => {
+        expect(filename).toMatch(/^https:\/\/a-us\.storyblok\.com\/f\/1015545\/720x480\//);
+        expect(id).toEqual(expect.any(Number));
+      });
+    // 13 from before, which are all still there, and nine new drawings
+    expect(storyblok.state.assets).toHaveLength(22);
+
+    const second = await runSetup(storyblok.url, backup, ['--apply']);
+    expect(second.output).toContain('Nothing to change.');
+  });
+
   test('unpublished changes stop it before it writes anything', async () => {
     storyblok.state.story.unpublished_changes = true;
     const { code, output } = await runSetup(storyblok.url, test.info().outputPath('backup'), ['--apply']);

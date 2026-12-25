@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  ALT_REPLACEMENTS,
   ANIMATIONS,
   IMAGES,
   LABEL_REPLACEMENTS,
   LINK_FIXES,
   LOGO_NAMES,
+  NEW_DRAWING_NAMES,
+  OLD_DRAWING_SIZE,
   PHOTO_ALT,
   REPLACEMENTS,
   SECTIONS,
@@ -27,6 +30,14 @@ const isSection = (component) => (blok, index, body) => {
   // The heading in front of the text about the years, not the one of the certificates or contact
   const next = body.slice(index + 1).find((other) => other.component !== 'spacer');
   return REPLACEMENTS.experience.title.includes(blok.title) || next?.component === 'showcase';
+};
+
+// The name of the drawing that takes the place of this image, if the image is one of the first drawings
+const getNewDrawing = (filename = '') => {
+  const [size, , file] = filename.split('/').slice(-3);
+  const name = NEW_DRAWING_NAMES[file] ?? file;
+
+  return size === OLD_DRAWING_SIZE && Object.hasOwn(ANIMATIONS, name) ? name : undefined;
 };
 
 const isOldHeading = (blok) =>
@@ -117,9 +128,33 @@ const planContent = (oldContent, { assets = {}, removeOld = false } = {}) => {
 
   const find = (component) => sections[SECTIONS.findIndex((section) => section.component === component)];
 
-  // Only where the original drawing is still in place, so an item with an image of its own keeps showing it
-  [...(find('services').items ?? []), ...(find('projects').items ?? [])].forEach((item) => {
-    const file = item.image?.filename?.split('/').pop();
+  const items = [...(find('services').items ?? []), ...(find('projects').items ?? [])];
+  // In a preview the new drawing has no address yet
+  const drawings = new Map();
+  const unused = [];
+
+  items.forEach((item) => {
+    const { alt, filename } = item.image ?? {};
+    const drawing = getNewDrawing(filename);
+
+    if (drawing) {
+      images.add(drawing);
+      drawings.set(item, drawing);
+      item.image = { ...assets[drawing], alt: ALT_REPLACEMENTS[alt] ?? alt, fieldtype: 'asset' };
+      unused.push(filename.split('/').slice(-3).join('/'));
+      changes.push(`${item.component} "${item.title}": new drawing ${drawing}`);
+      if (item.image.alt !== alt) changes.push(`${item.component} "${item.title}": alt text "${item.image.alt}"`);
+    } else if (filename && !Object.hasOwn(ANIMATIONS, filename.split('/').pop())) {
+      notes.push(`${item.component} "${item.title}" has an image of its own, which is kept: ${filename}`);
+    }
+  });
+  if (unused.length > 0) {
+    notes.push(`Old drawings the homepage no longer uses. They stay in Storyblok: ${unused.join(', ')}`);
+  }
+
+  // Only where a drawing is in place, so an item with an image of its own keeps showing it
+  items.forEach((item) => {
+    const file = drawings.get(item) ?? item.image?.filename?.split('/').pop();
     if (!isEmpty(item.animation) || !Object.hasOwn(ANIMATIONS, file)) return;
     item.animation = ANIMATIONS[file].value;
     changes.push(`${item.component} "${item.title}": animation "${item.animation}"`);

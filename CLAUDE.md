@@ -52,7 +52,8 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - While someone types in the Storyblok editor, `src/tools/pickLanguage.ts` picks the Swedish text in the browser. After saving, the page comes from the server again.
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
 - A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.
-- The language switcher uses plain links on purpose: the page loads again, so its animations and chat start fresh.
+- `src/components/LanguagePicker/` has the dropdown in the bar and the row in the phone drawer. Both use plain links on purpose: the page loads again, so its animations and chat start fresh. The links are always in the HTML, for search engines. A click adds the section from the address (`/#work` becomes `/sv#work`).
+- To add a language: its code in `next.config.js` and `LANGUAGES`, a text file in `src/configs/texts/`, and its page text. Then check that the menu bar still fits at 1024px.
 - `npm run storyblok:translate` previews, `-- --apply` marks the fields and saves the Swedish texts from `src/translations/sv.json` as a draft. It never replaces a translation, and never publishes. The preview also lists texts missing in either language. Ask before `--apply`.
 - `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
 - In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.
@@ -94,7 +95,7 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - Until the hook has started, `[data-enter]` items stay hidden, so their finished look doesn't flash. They appear by themselves after 3 seconds if the scripts fail.
 - The headline and photo in the `hero` play from CSS alone. `getTitleWords.ts` guesses which words are on the second line.
 - Delays, durations and distances go through `src/tools/getTiming.ts`. Everything plays once, within 2.5 seconds. Only the dots of the chat repeat.
-- `src/components/Drawings/` holds the ten animated drawings (360 x 240, the five site colours, Arial). `service.animation` and `project.animation` in Storyblok pick one by the names in `Drawings/index.ts`. Without a name, or with an unknown one, `Illustration` shows `image`. `image.alt` is the label in both cases.
+- `src/components/Drawings/` holds the ten animated drawings (360 x 240, the colours in `colors.ts`, Arial). `objects.tsx` has the things that are in more than one drawing, such as the armchair and the shop. `service.animation` and `project.animation` in Storyblok pick one by the names in `Drawings/index.ts`. Without a name, or with an unknown one, `Illustration` shows `image`. `image.alt` is the label in both cases.
 - To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, its label in `src/configs/texts/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand and run `npm run storyblok:types`; the type check then fails until the option has a drawing. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
 - Certificates slide with the View Transitions API (`src/tools/startTransition.ts`). Only they have a `view-transition-name`; the root has none, so the rest of the page doesn't fade.
 
@@ -110,13 +111,14 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 
 ### Storyblok setup script
 
-`npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text, and the Launch 3 `animation` field and its values, through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.
+`npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text, the Launch 3 `animation` field and its values, and the Launch 5 drawings, through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.
 
 - It reads `STORYBLOK_PERSONAL_ACCESS_TOKEN` from `.env.local`. That token can change the whole space: never commit it, add it to Vercel or use it in `src/`.
-- It sets `animation` only where the original drawing is still the `image`.
+- It sets `animation` only where one of our drawings is the `image`.
+- It replaces the first drawings with the Launch 5 ones. Some have the same name, so it recognises the old ones by the size in their address (`360x240`). The old files stay in Storyblok.
 - It fills empty fields and replaces only text that is still exactly the Launch 1 text. It saves a draft, never publishes, and stops when someone else's changes are unpublished. Backups go to `storyblok-backups/`.
 - Ask before running it with `--apply`.
-- The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (360 x 240, flat shapes, the five site colours, Arial for text).
+- The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (viewBox 360 x 240, saved as 720 x 480, flat shapes, Arial for text).
 
 ### Block types
 

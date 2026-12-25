@@ -34,7 +34,7 @@ const sv: TextsType = {
     integrations: 'En butik kopplad till e-post, leverans, betalningar och rapporter',
     jira: 'Ett ärende som flyttas över en tavla från pågående till test',
     'quick-add': 'Ett produktkort med storlekar att välja och en köpknapp',
-    'react-sites': 'Innehållsblock till vänster som fyller en webbsida till höger',
+    'react-sites': 'Kod som blir en webbsida på dator och mobil',
     redirects: 'Elva gamla adresser som alla leder till en ny butik',
     'shopify-themes': 'En butikssida där en sektion flyttas på plats',
     website: 'Storyblok-block kopplade till sektionerna på den här webbplatsen'
