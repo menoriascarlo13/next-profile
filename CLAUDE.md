@@ -15,6 +15,7 @@ npm run test:e2e       # needs: npx playwright install chromium (once)
 npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 npm run storyblok:setup # preview of the Storyblok changes, see below
+npm run storyblok:blog # preview of the blog's blocks, see below
 npm run storyblok:types # after a block changes in Storyblok, see below
 npm run storyblok:translate # preview of the Swedish texts, see Languages
 ```
@@ -130,6 +131,14 @@ The A11y tab in the Storyblok editor checks the page with `@storyblok/accessibil
 - It fills empty fields and replaces only text that is still exactly the Launch 1 text. It saves a draft, never publishes, and stops when someone else's changes are unpublished. Backups go to `storyblok-backups/`.
 - Ask before running it with `--apply`.
 - The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (viewBox 360 x 240, saved as 720 x 480, flat shapes, Arial for text).
+
+### Blog script
+
+`npm run storyblok:blog` adds the blog's blocks and fields, and the page `/blog` as a draft. It only previews; `-- --apply` makes the changes. It shares the code of the setup script, but has nothing about this site in it, so it also works on a client's space.
+
+- `STORYBLOK_SPACE_ID` picks the space for all the Storyblok scripts. The default is this site's.
+- The space needs the blocks `page` and `headline`. It never publishes and never changes the homepage.
+- Ask before running it with `--apply`.
 
 ### Block types
 

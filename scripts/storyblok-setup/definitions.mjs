@@ -1,12 +1,8 @@
 // What the setup script adds to Storyblok: blocks, fields, images and the text from the design.
 
-export const SPACE_ID = '1015545';
+import { asset as image, blocks, text } from './fields.mjs';
 
 export const HOME_SLUG = 'home';
-
-const text = (options) => ({ type: 'text', ...options });
-const image = () => ({ filetypes: ['images'], type: 'asset' });
-const blocks = (...names) => ({ component_whitelist: names, restrict_components: true, type: 'bloks' });
 
 /** The animated drawings, by the still image each one replaces. The values are the names in src/components/Drawings. */
 export const ANIMATIONS = {

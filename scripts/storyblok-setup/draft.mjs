@@ -35,6 +35,9 @@ export const getToken = () => {
   return token;
 };
 
+/** The space to work in. Call it after `getToken`, which loads .env.local. */
+export const getSpaceId = () => process.env.STORYBLOK_SPACE_ID || '1015545';
+
 // Storyblok can return the keys of an object in another order than they were saved in
 const sortKeys = (value) => {
   if (Array.isArray(value)) return value.map(sortKeys);

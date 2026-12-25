@@ -5,9 +5,10 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 import createApi from './api.mjs';
-import { HOME_SLUG, SPACE_ID } from './definitions.mjs';
+import { HOME_SLUG } from './definitions.mjs';
 import {
   BASE_URL,
+  getSpaceId,
   getToken,
   isOwnDraft,
   print,
@@ -75,7 +76,8 @@ const run = async () => {
     return;
   }
 
-  const api = createApi({ baseUrl: BASE_URL, spaceId: SPACE_ID, token: getToken() });
+  const token = getToken();
+  const api = createApi({ baseUrl: BASE_URL, spaceId: getSpaceId(), token });
   const story = await api.getStory(HOME_SLUG);
   const blocks = planBlocks(await api.getComponents());
   const removeOld = values['remove-old'];
