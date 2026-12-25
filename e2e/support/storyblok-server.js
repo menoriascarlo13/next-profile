@@ -6,12 +6,17 @@ const path = require('node:path');
 const CONTENT_DIR = path.join(__dirname, '../content');
 const STORIES_PATH = '/v2/cdn/stories/';
 const TEST_PATH = '/test/stories/';
-const PORT = 4010;
+const PORT = Number(process.env.PORT || 4010);
+// Slugs this server pretends not to have
+const MISSING_STORIES = (process.env.MISSING_STORIES ?? '').split(',');
 
 // Stories a test saved or deleted while running, by slug. A deleted one is null.
 const changedStories = new Map();
 
-const getStory = async (slug) => {
+// As the real API does: a folder's start page is at `blog` and at `blog/`
+const getStory = async (address) => {
+  const slug = address.replace(/\/$/, '');
+  if (MISSING_STORIES.includes(slug)) return null;
   if (changedStories.has(slug)) return changedStories.get(slug);
 
   const file = path.join(CONTENT_DIR, `${slug}.json`);
@@ -44,10 +49,15 @@ const getTranslation = (story, language) =>
     ? { ...translate(story, language), full_slug: `sv/${story.full_slug}`, lang: 'sv' }
     : { ...translate(story), lang: 'default' };
 
+const leaveOut = ({ content, ...story }, fields) => ({
+  ...story,
+  content: Object.fromEntries(Object.entries(content).filter(([key]) => !fields.includes(key)))
+});
+
 const getStories = async ({ contentType, page, perPage }) => {
   const files = (await readdir(CONTENT_DIR, { recursive: true })).filter((file) => file.endsWith('.json')).sort();
   const stories = (await Promise.all(files.map((file) => getStory(file.slice(0, -'.json'.length))))).filter(
-    ({ content }) => !contentType || content.component === contentType
+    (story) => story && (!contentType || story.content.component === contentType)
   );
 
   return { stories: stories.slice((page - 1) * perPage, page * perPage), total: stories.length };
@@ -80,12 +90,13 @@ const getResponse = async (req) => {
   if (searchParams.get('version') !== 'published') return [400, { error: 'Only published stories are served' }];
 
   if (isList) {
+    const excluded = (searchParams.get('excluding_fields') ?? '').split(',');
     const { stories, total } = await getStories({
       contentType: searchParams.get('content_type'),
       page: Number(searchParams.get('page') || 1),
       perPage: Number(searchParams.get('per_page') || 25)
     });
-    return [200, { cv: 1, stories: stories.map((story) => getTranslation(story)) }, { total }];
+    return [200, { cv: 1, stories: stories.map((story) => leaveOut(getTranslation(story), excluded)) }, { total }];
   }
 
   const slug = decodeURIComponent(pathname.slice(STORIES_PATH.length));

@@ -1,0 +1,30 @@
+{
+  "id": 21,
+  "name": "Project story",
+  "full_slug": "blog/project-story",
+  "first_published_at": "2026-01-01T08:00:00.000Z",
+  "published_at": "2026-05-03T08:00:00.000Z",
+  "content": {
+    "_uid": "project-story",
+    "component": "article",
+    "title": "Project story title",
+    "summary": "Project story summary",
+    "kind": "project",
+    "date": "2026-05-02 00:00",
+    "cover": {
+      "alt": "Project story cover",
+      "fieldtype": "asset",
+      "filename": "/400.svg"
+    },
+    "client": "Client name",
+    "role": "Role name",
+    "link": {
+      "cached_url": "https://example.com/project",
+      "fieldtype": "multilink",
+      "linktype": "url",
+      "url": "https://example.com/project"
+    },
+    "link_label": "See the website",
+    "body": []
+  }
+}

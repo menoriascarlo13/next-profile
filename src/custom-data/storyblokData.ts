@@ -7,16 +7,18 @@ import { HOME_PAGE } from '../configs/const';
 import { StoryblokDataProps, StoryblokDataReturnType } from '../types/Storyblok';
 import loadStory from './loadStory';
 
+/** Drafts are never public, so the live site only loads what is published. */
+export const getContentVersion = (query?: StoryblokDataProps['query']) =>
+  process.env.NODE_ENV === 'development' || query?._storyblok ? 'draft' : 'published';
+
 const storyblokData = async ({ language, query }: StoryblokDataProps): Promise<StoryblokDataReturnType> => {
   try {
-    const insideStoryblok = query?._storyblok;
     const slug = parseSlug(query?.slug, { defaultSlug: HOME_PAGE });
-    const isDevelopment = process.env.NODE_ENV === 'development';
 
     const story = await loadStory({
       language,
       slug,
-      version: isDevelopment || insideStoryblok ? 'draft' : 'published'
+      version: getContentVersion(query)
     });
 
     return { key: story.id, story };

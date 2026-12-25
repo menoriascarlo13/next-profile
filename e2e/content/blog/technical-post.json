@@ -1,0 +1,28 @@
+{
+  "id": 22,
+  "name": "Technical post",
+  "full_slug": "blog/technical-post",
+  "first_published_at": "2026-02-01T08:00:00.000Z",
+  "content": {
+    "_uid": "technical-post",
+    "component": "article",
+    "title": "Technical post title",
+    "summary": "Technical post summary",
+    "kind": "technical",
+    "date": "2026-06-10 00:00",
+    "cover": {
+      "alt": "",
+      "fieldtype": "asset",
+      "filename": ""
+    },
+    "client": "Hidden client",
+    "role": "Hidden role",
+    "link": {
+      "cached_url": "",
+      "fieldtype": "multilink",
+      "linktype": "story"
+    },
+    "link_label": "",
+    "body": []
+  }
+}

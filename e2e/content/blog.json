@@ -1,0 +1,19 @@
+{
+  "id": 20,
+  "name": "Blog",
+  "full_slug": "blog/",
+  "is_startpage": true,
+  "content": {
+    "_uid": "blog-page",
+    "component": "page",
+    "seo_description": "Blog description",
+    "body": [
+      {
+        "_uid": "blog-headline",
+        "component": "headline",
+        "title": "Blog title",
+        "paragraph": "Blog intro"
+      }
+    ]
+  }
+}

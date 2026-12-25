@@ -46,6 +46,7 @@ const tl: TextsType = {
     server: '500 - Nagkaroon ng problema'
   },
   menu: {
+    blog: 'Blog',
     close: 'Isara',
     language: 'Wika',
     links: {

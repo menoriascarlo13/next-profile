@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
 const SITE = 'http://localhost:3210';
 const SITE_WITHOUT_KEY = 'http://localhost:3211';
 const STORYBLOK = 'http://localhost:4010';
+// The same content without the blog page
+const STORYBLOK_WITHOUT_BLOG = 'http://localhost:4011';
 const CLAUDE = 'http://localhost:4020';
 
 // Set for both sites, so nothing from .env.local is used
@@ -40,6 +42,13 @@ export default defineConfig({
       url: `${STORYBLOK}/health`
     },
     {
+      command: 'node e2e/support/storyblok-server.js',
+      env: { MISSING_STORIES: 'blog', PORT: '4011' },
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      url: `${STORYBLOK_WITHOUT_BLOG}/health`
+    },
+    {
       command: 'node e2e/support/claude-server.js',
       reuseExistingServer: false,
       stdout: 'pipe',
@@ -60,9 +69,14 @@ export default defineConfig({
       url: `${SITE}/favicon.ico`
     },
     {
-      // The same build without a Claude key or a webhook secret. Servers start in order, so the build above is ready.
+      // The same build without a Claude key, a webhook secret or the blog page. Servers start in order, so the build above is ready.
       command: 'npx next start -p 3211',
-      env: { ...SITE_ENV, ANTHROPIC_API_KEY: '', STORYBLOK_WEBHOOK_SECRET: '' },
+      env: {
+        ...SITE_ENV,
+        ANTHROPIC_API_KEY: '',
+        STORYBLOK_API_URL: `${STORYBLOK_WITHOUT_BLOG}/v2`,
+        STORYBLOK_WEBHOOK_SECRET: ''
+      },
       reuseExistingServer: false,
       stdout: 'pipe',
       url: `${SITE_WITHOUT_KEY}/favicon.ico`

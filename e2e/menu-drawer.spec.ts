@@ -129,6 +129,7 @@ test.describe('on phones', () => {
       'Ask',
       'Certificates',
       'Contact',
+      'Blog',
       'English',
       'Svenska',
       'Tagalog',
@@ -157,7 +158,7 @@ test.describe('on phones', () => {
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'transform' });
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'opacity' });
     const links = timings.filter(({ name }) => name === 'link');
-    expect(links.map(({ duration }) => duration)).toEqual(Array(8).fill(350));
+    expect(links.map(({ duration }) => duration)).toEqual(Array(9).fill(350));
     expect(Number(links[1].delay) - Number(links[0].delay)).toBeCloseTo(40);
   });
 

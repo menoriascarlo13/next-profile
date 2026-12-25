@@ -45,6 +45,7 @@ const sv: TextsType = {
     server: '500 - Något gick fel'
   },
   menu: {
+    blog: 'Blogg',
     close: 'Stäng',
     language: 'Språk',
     links: {

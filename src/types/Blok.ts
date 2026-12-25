@@ -1,6 +1,6 @@
 import type { ISbStoryData } from '@storyblok/react';
 
-import type { PageBlok } from './storyblok/components';
+import type { ArticleBlok, PageBlok } from './storyblok/components';
 import type { StoryblokAsset } from './storyblok/storyblok';
 
 /** Any block that a page can hold directly. */
@@ -29,4 +29,5 @@ export type BlokLinkType = {
   url?: string;
 };
 
-export type StoryType = ISbStoryData<PageBlok>;
+/** A page or an article. `content.component` tells which. */
+export type StoryType = ISbStoryData<ArticleBlok | PageBlok>;

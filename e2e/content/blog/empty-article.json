@@ -1,0 +1,28 @@
+{
+  "id": 23,
+  "name": "Empty article",
+  "full_slug": "blog/empty-article",
+  "first_published_at": "2026-01-15T08:00:00.000Z",
+  "content": {
+    "_uid": "empty-article",
+    "component": "article",
+    "title": "",
+    "summary": "",
+    "kind": "",
+    "date": "",
+    "cover": {
+      "alt": "",
+      "fieldtype": "asset",
+      "filename": ""
+    },
+    "client": "",
+    "role": "",
+    "link": {
+      "cached_url": "",
+      "fieldtype": "multilink",
+      "linktype": "story"
+    },
+    "link_label": "",
+    "body": []
+  }
+}

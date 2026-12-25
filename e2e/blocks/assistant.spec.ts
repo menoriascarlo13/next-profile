@@ -156,7 +156,10 @@ test('without a key there is no section, menu link or route', async ({ page, req
   await page.goto(`${SITE_WITHOUT_KEY}/no-key`);
   await expect(page.getByRole('heading', { name: 'No key' })).toBeVisible();
   await expect(page.getByText('Assistant title')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  // The homepage's links, which have the chat only with a key
+  const menu = page.locator('.menu-drawer nav').first();
+  await expect(menu).toContainText('Services');
+  await expect(menu).not.toContainText('Ask');
 
   const response = await request.post(`${SITE_WITHOUT_KEY}${API}`, {
     data: { question: 'Hi' },

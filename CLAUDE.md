@@ -31,7 +31,7 @@ npm run storyblok:translate # preview of the Swedish texts, see Languages
 
 Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route files; new pages are created in Storyblok.
 
-1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
+1. `getStaticProps` calls `src/page/getPageProps.ts`, which loads the story through `src/page/pageSettings.ts` and `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
 3. `src/page/Pages.tsx` renders the story through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` resets every change) and `<StoryblokComponent>`.
 4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
@@ -75,6 +75,8 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
 
 ### Menu
+
+A page without menu links of its own shows the homepage's, with full addresses (`/#work`), and the homepage's contact links in the drawer. After them comes the Blog link, once `/blog` and an article are published. `src/page/getPageProps.ts` loads what this needs for every page. The name leads to the top on the homepage and to the homepage elsewhere.
 
 `SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1024px, `WIDE_SCREEN` in `menu.ts`, since the Tagalog labels don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 
@@ -168,7 +170,7 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
 - A test can change a story while running: `PUT` or `DELETE` `http://localhost:4010/test/stories/<slug>`. Give it a slug of its own per project, since the tests run at the same time.
-- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key or a webhook secret.
+- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key, a webhook secret or a blog page (`MISSING_STORIES` on a second stand-in server). Both copies share their saved pages, so test the second one on a page that only it opens, such as `/no-key`.
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 

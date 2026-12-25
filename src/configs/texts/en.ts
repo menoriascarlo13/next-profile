@@ -44,6 +44,7 @@ const en = {
     server: '500 - Something Went Wrong'
   },
   menu: {
+    blog: 'Blog',
     close: 'Close',
     language: 'Language',
     /** By block name. */
