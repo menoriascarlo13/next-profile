@@ -111,6 +111,15 @@
     transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
+  /* The list of languages */
+  .language-list {
+    animation: l5-drop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .language-arrow {
+    transition: transform 0.18s;
+  }
+
   /* The phone drawer. While a finger drags it, only the finger moves it. */
   .menu-layer {
     transition: display 0.3s allow-discrete, overlay 0.3s allow-discrete;
@@ -335,6 +344,13 @@
   from {
     opacity: 0;
     transform: translateX(32px);
+  }
+}
+
+@keyframes l5-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 

@@ -197,10 +197,11 @@ test('publishing in Storyblok refreshes every language', async ({ request }) => 
 
 const LANGUAGE_NAMES = { en: 'Language', sv: 'Språk', tl: 'Wika' } as const;
 
-// In the bar on wide screens and in the drawer on phones
-const openSwitcher = async (page: Page, code: LanguageType = 'en') => {
+// A dropdown in the bar on wide screens, a row in the drawer on phones
+const openPicker = async (page: Page, code: LanguageType = 'en') => {
   const menuButton = page.getByRole('button', { exact: true, name: TEXTS[code].menu.open });
   if (await menuButton.isVisible()) await menuButton.click();
+  else await page.getByRole('button', { name: `${LANGUAGE_NAMES[code]}: ` }).click();
 
   return page.getByRole('navigation', { name: LANGUAGE_NAMES[code] }).getByRole('link');
 };
@@ -208,10 +209,10 @@ const openSwitcher = async (page: Page, code: LanguageType = 'en') => {
 const getAttributes = (links: Locator, name: string) =>
   links.evaluateAll((all, attribute) => all.map((link) => link.getAttribute(attribute)), name);
 
-test.describe('language switcher', () => {
+test.describe('language picker', () => {
   test('links to the page in every language and marks the current one', async ({ page }) => {
     await page.goto('/sv');
-    const links = await openSwitcher(page, 'sv');
+    const links = await openPicker(page, 'sv');
 
     await expect(links).toHaveCount(3);
     expect(await getAttributes(links, 'href')).toEqual(['/', '/sv', '/tl']);
@@ -222,7 +223,7 @@ test.describe('language switcher', () => {
 
   test('a click changes the language', async ({ page }) => {
     await page.goto('/');
-    await (await openSwitcher(page)).filter({ hasText: /SV|Svenska/ }).click();
+    await (await openPicker(page)).filter({ hasText: 'Svenska' }).click();
 
     await expect(page).toHaveURL('/sv');
     await expect(page.locator('html')).toHaveAttribute('lang', 'sv');
@@ -230,28 +231,99 @@ test.describe('language switcher', () => {
 
   test('works by keyboard', async ({ page }) => {
     await page.goto('/');
-    await (await openSwitcher(page)).last().focus();
+    await (await openPicker(page)).last().focus();
     await page.keyboard.press('Enter');
 
     await expect(page).toHaveURL('/tl');
   });
 
-  test('its links are at least 44px in both directions and have full names', async ({ isMobile, page }) => {
+  test('its links are at least 44px in both directions and have full names', async ({ page }) => {
     await page.goto('/');
-    const links = await openSwitcher(page);
+    const links = await openPicker(page);
     const sizes = await links.evaluateAll((all) =>
       all.map((link) => [link.getBoundingClientRect().width, link.getBoundingClientRect().height])
     );
 
     expect(sizes).toHaveLength(3);
     sizes.flat().forEach((size) => expect(size).toBeGreaterThanOrEqual(44));
-    await expect(links.nth(1)).toHaveAccessibleName(isMobile ? 'Svenska' : 'SV, Svenska');
+    await expect(links).toHaveText(['English', 'Svenska', 'Tagalog']);
+  });
+
+  test('the links are in the page before anything is opened', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+
+    // One in the bar and one in the drawer
+    expect(html.match(/<a [^>]*hrefLang="sv"[^>]*href="\/sv"|<a [^>]*href="\/sv"[^>]*hrefLang="sv"/g)).toHaveLength(2);
+  });
+
+  test('keeps the section in the address', async ({ page }) => {
+    await page.goto('/#work');
+    await (await openPicker(page)).filter({ hasText: 'Svenska' }).click();
+
+    await expect(page).toHaveURL('/sv#work');
+    await expect(page.locator('#work h2')).toBeInViewport();
+  });
+
+  test('a section of a page in English only is left out', async ({ page }) => {
+    await page.goto('/work/project#work');
+    await (await openPicker(page)).filter({ hasText: 'Svenska' }).click();
+
+    await expect(page).toHaveURL('/sv');
   });
 
   test('a page in English only leads to the translated homepages', async ({ page }) => {
     await page.goto('/work/project');
 
-    expect(await getAttributes(await openSwitcher(page), 'href')).toEqual(['/work/project', '/sv', '/tl']);
+    expect(await getAttributes(await openPicker(page), 'href')).toEqual(['/work/project', '/sv', '/tl']);
+  });
+});
+
+test.describe('language dropdown', () => {
+  test.skip(({ isMobile }) => isMobile, 'Phones have a row in the drawer');
+
+  test('closes with Escape, a click outside, the button and Tab', async ({ page }) => {
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Language: English' });
+    const list = page.getByRole('navigation', { name: 'Language' });
+    const open = async () => {
+      await button.click();
+      await expect(list).toBeVisible();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+    };
+    await expect(list).toBeHidden();
+
+    await open();
+    await page.keyboard.press('Tab');
+    await expect(list.getByRole('link').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await open();
+    await page.getByRole('heading', { level: 1, name: 'Hero title' }).click();
+    await expect(list).toBeHidden();
+
+    await open();
+    await button.click();
+    await expect(list).toBeHidden();
+
+    await open();
+    await list.getByRole('link').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(list).toBeHidden();
+  });
+
+  test('works in the small bar', async ({ page }) => {
+    await page.goto('/#work');
+    await expect(page.locator('.menu-bar[data-small]')).toBeVisible();
+    await (await openPicker(page)).last().click({ trial: true });
+
+    const { bottom, right } = await page
+      .getByRole('navigation', { name: 'Language' })
+      .evaluate((list) => list.getBoundingClientRect().toJSON());
+    expect(right).toBeLessThanOrEqual(1440);
+    expect(bottom).toBeLessThanOrEqual(900);
   });
 });
 

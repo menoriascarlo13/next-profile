@@ -52,7 +52,8 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - While someone types in the Storyblok editor, `src/tools/pickLanguage.ts` picks the Swedish text in the browser. After saving, the page comes from the server again.
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
 - A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.
-- The language switcher uses plain links on purpose: the page loads again, so its animations and chat start fresh.
+- `src/components/LanguagePicker/` has the dropdown in the bar and the row in the phone drawer. Both use plain links on purpose: the page loads again, so its animations and chat start fresh. The links are always in the HTML, for search engines. A click adds the section from the address (`/#work` becomes `/sv#work`).
+- To add a language: its code in `next.config.js` and `LANGUAGES`, a text file in `src/configs/texts/`, and its page text. Then check that the menu bar still fits at 1024px.
 - `npm run storyblok:translate` previews, `-- --apply` marks the fields and saves the Swedish texts from `src/translations/sv.json` as a draft. It never replaces a translation, and never publishes. The preview also lists texts missing in either language. Ask before `--apply`.
 - `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
 - In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.

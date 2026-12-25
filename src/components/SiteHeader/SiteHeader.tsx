@@ -1,6 +1,6 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 
-import LanguageSwitcher from '@/components/LanguageSwitcher/LanguageSwitcher';
+import LanguagePicker from '@/components/LanguagePicker/LanguagePicker';
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
@@ -90,7 +90,7 @@ const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType)
                 </ul>
               </nav>
             )}
-            <LanguageSwitcher isShort slug={slug} />
+            <LanguagePicker slug={slug} />
           </div>
         </div>
         <MenuDrawer

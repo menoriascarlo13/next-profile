@@ -33,3 +33,14 @@ test.use({ expectErrorPage: true });
     expect(violations.map(({ id }) => id)).toEqual([]);
   });
 });
+
+test('the open list of languages has no accessibility problems', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 1280 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Language: ' }).click();
+  await expect(page.getByRole('link', { name: 'Svenska' })).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
