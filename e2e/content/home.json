@@ -27,7 +27,8 @@
             "label": "Write to me",
             "url": {
               "cached_url": "mailto:hello@example.com"
-            }
+            },
+            "label__i18n__sv": "Write to me (sv)"
           },
           {
             "_uid": "l2",
@@ -35,7 +36,8 @@
             "label": "Hero profile",
             "url": {
               "cached_url": "https://example.com/profile"
-            }
+            },
+            "label__i18n__sv": "Hero profile (sv)"
           },
           {
             "_uid": "l3",
@@ -43,9 +45,13 @@
             "label": "Hero without URL",
             "url": {
               "cached_url": ""
-            }
+            },
+            "label__i18n__sv": "Hero without URL (sv)"
           }
-        ]
+        ],
+        "title__i18n__sv": "Hero title (sv)",
+        "intro__i18n__sv": "Hero intro (sv)",
+        "name__i18n__sv": "Hero name (sv)"
       },
       {
         "_uid": "services",
@@ -61,7 +67,9 @@
               "filename": "/400.svg",
               "alt": "Service drawing 1"
             },
-            "animation": "shopify-themes"
+            "animation": "shopify-themes",
+            "title__i18n__sv": "Service 1 (sv)",
+            "description__i18n__sv": "Service text 1 (sv)"
           },
           {
             "_uid": "sv2",
@@ -72,7 +80,9 @@
               "filename": "/400.svg",
               "alt": "Service drawing 2"
             },
-            "animation": "not-a-drawing"
+            "animation": "not-a-drawing",
+            "title__i18n__sv": "Service 2 (sv)",
+            "description__i18n__sv": "Service text 2 (sv)"
           },
           {
             "_uid": "sv3",
@@ -83,7 +93,9 @@
               "filename": "/400.svg",
               "alt": "Service drawing 3"
             },
-            "animation": ""
+            "animation": "",
+            "title__i18n__sv": "Service 3 (sv)",
+            "description__i18n__sv": "Service text 3 (sv)"
           },
           {
             "_uid": "sv4",
@@ -93,7 +105,9 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Service drawing 4"
-            }
+            },
+            "title__i18n__sv": "Service 4 (sv)",
+            "description__i18n__sv": "Service text 4 (sv)"
           }
         ]
       },
@@ -115,7 +129,9 @@
             "url": {
               "cached_url": ""
             },
-            "animation": "jira"
+            "animation": "jira",
+            "title__i18n__sv": "Project 1 (sv)",
+            "stack__i18n__sv": "Stack 1 (sv)"
           },
           {
             "_uid": "p2",
@@ -129,7 +145,9 @@
             "link_label": "",
             "url": {
               "cached_url": ""
-            }
+            },
+            "title__i18n__sv": "Project 2 (sv)",
+            "stack__i18n__sv": "Stack 2 (sv)"
           },
           {
             "_uid": "p3",
@@ -143,7 +161,9 @@
             "link_label": "",
             "url": {
               "cached_url": ""
-            }
+            },
+            "title__i18n__sv": "Project 3 (sv)",
+            "stack__i18n__sv": "Stack 3 (sv)"
           },
           {
             "_uid": "p4",
@@ -157,7 +177,9 @@
             "link_label": "",
             "url": {
               "cached_url": ""
-            }
+            },
+            "title__i18n__sv": "Project 4 (sv)",
+            "stack__i18n__sv": "Stack 4 (sv)"
           },
           {
             "_uid": "p5",
@@ -171,7 +193,9 @@
             "link_label": "",
             "url": {
               "cached_url": ""
-            }
+            },
+            "title__i18n__sv": "Project 5 (sv)",
+            "stack__i18n__sv": "Stack 5 (sv)"
           },
           {
             "_uid": "p6",
@@ -185,9 +209,12 @@
             "link_label": "See the code",
             "url": {
               "cached_url": "https://example.com/code"
-            }
+            },
+            "title__i18n__sv": "Project 6 (sv)",
+            "link_label__i18n__sv": "See the code (sv)"
           }
-        ]
+        ],
+        "title__i18n__sv": ""
       },
       {
         "_uid": "showcase",
@@ -223,7 +250,10 @@
             "component": "tool",
             "title": "Tool two"
           }
-        ]
+        ],
+        "title__i18n__sv": "Showcase title (sv)",
+        "description__i18n__sv": "Showcase description (sv)",
+        "tools_title__i18n__sv": "Tools title (sv)"
       },
       {
         "_uid": "path",
@@ -238,7 +268,9 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Step logo"
-            }
+            },
+            "title__i18n__sv": "Step 1 (sv)",
+            "note__i18n__sv": "Step note 1 (sv)"
           },
           {
             "_uid": "st2",
@@ -248,7 +280,9 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Step logo"
-            }
+            },
+            "title__i18n__sv": "Step 2 (sv)",
+            "note__i18n__sv": "Step note 2 (sv)"
           },
           {
             "_uid": "st3",
@@ -258,31 +292,40 @@
             "image": {
               "filename": "/400.svg",
               "alt": "Step logo"
-            }
+            },
+            "title__i18n__sv": "Step 3 (sv)",
+            "note__i18n__sv": "Step note 3 (sv)"
           }
-        ]
+        ],
+        "title__i18n__sv": "Path title (sv)"
       },
       {
         "_uid": "years",
         "component": "experience",
-        "title": "Years heading"
+        "title": "Years heading",
+        "title__i18n__sv": "Years heading (sv)"
       },
       {
         "_uid": "career",
         "component": "showcase",
         "title": "Career title",
-        "description": "Career description"
+        "description": "Career description",
+        "title__i18n__sv": "Career title (sv)",
+        "description__i18n__sv": "Career description (sv)"
       },
       {
         "_uid": "assistant",
         "component": "assistant",
         "title": "Assistant title",
-        "suggestions": "First question?\nSecond question?\n"
+        "suggestions": "First question?\nSecond question?\n",
+        "title__i18n__sv": "Assistant title (sv)",
+        "suggestions__i18n__sv": "First question? (sv)\nSecond question? (sv)\n"
       },
       {
         "_uid": "experience",
         "component": "experience",
-        "title": "Experience title"
+        "title": "Experience title",
+        "title__i18n__sv": "Experience title (sv)"
       },
       {
         "_uid": "certificates",
@@ -369,12 +412,16 @@
         "title": "Headline title",
         "subtitle": "Headline subtitle",
         "paragraph": "Headline paragraph",
-        "textPosition": "center"
+        "textPosition": "center",
+        "title__i18n__sv": "Headline title (sv)",
+        "subtitle__i18n__sv": "Headline subtitle (sv)",
+        "paragraph__i18n__sv": "Headline paragraph (sv)"
       },
       {
         "_uid": "contact-heading",
         "component": "experience",
-        "title": "Contact heading"
+        "title": "Contact heading",
+        "title__i18n__sv": "Contact heading (sv)"
       },
       {
         "_uid": "spacer",
@@ -394,7 +441,9 @@
             },
             "url": {
               "cached_url": "https://example.com/github"
-            }
+            },
+            "label__i18n__sv": "GitHub (sv)",
+            "component": "social"
           },
           {
             "_uid": "s2",
@@ -404,7 +453,9 @@
             },
             "url": {
               "cached_url": "https://example.com/linkedin"
-            }
+            },
+            "label__i18n__sv": "LinkedIn (sv)",
+            "component": "social"
           }
         ],
         "button": [
@@ -413,9 +464,13 @@
             "label": "Email me",
             "url": {
               "cached_url": "hello@example.com"
-            }
+            },
+            "component": "button",
+            "label__i18n__sv": "Email me (sv)"
           }
-        ]
+        ],
+        "title__i18n__sv": "Contact title (sv)",
+        "description__i18n__sv": "Contact description (sv)"
       }
     ]
   }

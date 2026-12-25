@@ -16,6 +16,7 @@ npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 npm run storyblok:setup # preview of the Storyblok changes, see below
 npm run storyblok:types # after a block changes in Storyblok, see below
+npm run storyblok:translate # preview of the Swedish texts, see Languages
 ```
 
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
@@ -39,6 +40,23 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page`, so new pages appear in it by themselves after about an hour.
 
+### Languages
+
+English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` setting in `next.config.js`. Visitors are never redirected by their browser's language. `src/configs/languages.ts` holds the languages, the addresses and `TRANSLATED_PAGES`: any other page exists in English only and gives a 404 under `/sv` and `/tl`.
+
+- **Page text:** Storyblok's free plan has room for one language besides English. Swedish is in Storyblok, in the field's translation. Tagalog is in `src/translations/tl.json`, by the exact English text, so it can't be edited in Storyblok. `src/custom-data/loadStory.ts` puts both together on the server. Load stories through it, never with the client directly.
+- Give long Swedish words a soft hyphen (`\u00ad`), so they break on phones instead of being cut off.
+- Text without a translation shows in English. When an English text changes, `/tl` shows the new English text, but `/sv` keeps the old Swedish one until someone updates it.
+- `src/translations/fields.json` lists the translated fields by block. Certificates and tool names stay in English. Add the text fields of a new block there.
+- **Text in the code:** `src/configs/texts/`, read with `useTexts()`. `en.ts` sets the type, so a text missing in another language fails the type check. Never write visitor text in a component.
+- While someone types in the Storyblok editor, `src/tools/pickLanguage.ts` picks the Swedish text in the browser. After saving, the page comes from the server again.
+- Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
+- A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.
+- The language switcher uses plain links on purpose: the page loads again, so its animations and chat start fresh.
+- `npm run storyblok:translate` previews, `-- --apply` marks the fields and saves the Swedish texts from `src/translations/sv.json` as a draft. It never replaces a translation, and never publishes. The preview also lists texts missing in either language. Ask before `--apply`.
+- `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
+- In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.
+
 ### Homepage sections
 
 `Page.tsx` groups the blocks into full-width sections, and `src/configs/sections.ts` sets each section's background, spacing and heading size.
@@ -46,17 +64,17 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 - An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
 - A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
-- `src/configs/menu.ts` lists the menu links by block name. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
+- `src/configs/menu.ts` lists the menu links by block name, and `src/configs/texts/` their labels. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
-- `src/configs/certificates.ts` holds the certificate filters and their keywords. The menu, the filter names and the control text are the only page text in the code.
+- `src/configs/certificates.ts` holds the certificate filters and their keywords. The filter names are the same in every language.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
 
 ### Menu
 
-`SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones (below 768px, `WIDE_SCREEN` in `menu.ts`). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
+`SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1024px, `WIDE_SCREEN` in `menu.ts`, since the Tagalog labels don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 
 - The `<header>` keeps its full height and only the bar inside it shrinks, so the page never moves. The heights are `--bar-height` and `--bar-height-small` in `custom-base.css`.
 - `position: sticky` stops working when a parent has `overflow: hidden` or `auto`. Use `overflow: clip` on page wrappers.
@@ -77,13 +95,14 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - The headline and photo in the `hero` play from CSS alone. `getTitleWords.ts` guesses which words are on the second line.
 - Delays, durations and distances go through `src/tools/getTiming.ts`. Everything plays once, within 2.5 seconds. Only the dots of the chat repeat.
 - `src/components/Drawings/` holds the ten animated drawings (360 x 240, the five site colours, Arial). `service.animation` and `project.animation` in Storyblok pick one by the names in `Drawings/index.ts`. Without a name, or with an unknown one, `Illustration` shows `image`. `image.alt` is the label in both cases.
-- To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand and run `npm run storyblok:types`; the type check then fails until the option has a drawing. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
+- To add a drawing: the component, its name in `Drawings/index.ts`, its still image in `public/illustrations/`, its label in `src/configs/texts/`, and the option in `ANIMATIONS` in `scripts/storyblok-setup/definitions.mjs`. The setup script doesn't add options to a field that exists, so add that one in Storyblok by hand and run `npm run storyblok:types`; the type check then fails until the option has a drawing. The finished drawing must look the same as its still image, which `e2e/animations.spec.ts` checks with `drawings.json` and `drawings-still.json`.
 - Certificates slide with the View Transitions API (`src/tools/startTransition.ts`). Only they have a `view-transition-name`; the root has none, so the rest of the page doesn't fade.
 
 ### AI chat
 
 `src/blocks/Assistant.tsx` posts a question to `src/pages/api/assistant.ts`, which asks Claude Haiku 5.5 (`src/assistant/`).
 
+- The page sends its language with the question. Claude gets the homepage in that language and answers in it.
 - Claude may use only the published homepage text and `src/configs/assistant-facts.ts`. Update the facts there.
 - `getStaticProps` passes only whether the key exists (`hasAssistant`). After adding or removing the key, redeploy.
 - The limits are in `src/configs/assistant.ts`. Visits are counted in memory per server instance, so the limit per visitor is approximate. The spending limit in the Claude Console is what caps the cost.
@@ -134,7 +153,7 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 
 ### Caching
 
-Pages have no `revalidate` interval, so in production they stay cached until on-demand revalidation. `src/pages/api/storyblok-revalidate.ts` only revalidates `/`; edits to other pages don't appear until it is extended or the site is redeployed.
+Pages have no `revalidate` interval, so in production they stay cached until on-demand revalidation. `src/pages/api/storyblok-revalidate.ts` only revalidates the homepage, in every language; edits to other pages don't appear until it is extended or the site is redeployed.
 
 ## Conventions
 

@@ -1,0 +1,16 @@
+{
+  "assistant": ["title", "suggestions"],
+  "button": ["label"],
+  "certificates": ["title"],
+  "contact": ["title", "description"],
+  "experience": ["title"],
+  "headline": ["title", "subtitle", "paragraph"],
+  "hero": ["name", "title", "intro"],
+  "project": ["title", "stack", "link_label"],
+  "projects": ["title"],
+  "service": ["title", "description"],
+  "services": ["title"],
+  "showcase": ["title", "description", "tools_title"],
+  "social": ["label"],
+  "step": ["title", "note"]
+}

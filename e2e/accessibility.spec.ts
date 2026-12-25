@@ -6,7 +6,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ expectErrorPage: true });
 
-['/', '/own-titles', '/steps', '/work/project', '/nope'].forEach((url) => {
+['/', '/sv', '/tl', '/own-titles', '/steps', '/work/project', '/nope'].forEach((url) => {
   test(`${url} has no new accessibility problems`, async ({ page }) => {
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
@@ -18,13 +18,18 @@ test.use({ expectErrorPage: true });
   });
 });
 
-test('the open phone drawer has no accessibility problems', async ({ page }) => {
-  await page.setViewportSize({ height: 800, width: 390 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.getByRole('button', { exact: true, name: 'Menu' }).click();
-  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+[
+  { menu: 'Menu', path: '/' },
+  { menu: 'Meny', path: '/sv' }
+].forEach(({ menu, path }) => {
+  test(`the open phone drawer on ${path} has no accessibility problems`, async ({ page }) => {
+    await page.setViewportSize({ height: 800, width: 390 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.getByRole('button', { exact: true, name: menu }).click();
+    await expect(page.getByRole('dialog', { name: menu })).toBeVisible();
 
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+  });
 });

@@ -15,6 +15,7 @@ import {
 } from '@/configs/certificates';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useStoredView from '@/hooks/useStoredView';
+import useTexts from '@/hooks/useTexts';
 import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import startTransition from '@/tools/startTransition';
@@ -50,6 +51,7 @@ const getTransitionName = (uid: string) => `certificate-${uid.replace(/[^\w-]/g,
 
 const Certificates = ({ blok, headingClassName }: BlockPropsType<CertificatesBlok>) => {
   const certificates = blok.certificate ?? [];
+  const { certificates: texts } = useTexts();
   const isDesktop = useMediaQuery('(min-width: 1280px)');
   const isTablet = useMediaQuery('(min-width: 768px)');
   const [view, setView, storeView] = useStoredView();
@@ -130,7 +132,7 @@ const Certificates = ({ blok, headingClassName }: BlockPropsType<CertificatesBlo
         view={view}
       />
       <p aria-live='polite' className='sr-only'>
-        {hasChanged && `${filter}: ${shown.length} of ${matches.length} certificates shown`}
+        {hasChanged && texts.shown(filter === ALL_FILTER ? texts.all : filter, shown.length, matches.length)}
       </p>
       <ul
         ref={listRef}
@@ -158,7 +160,7 @@ const Certificates = ({ blok, headingClassName }: BlockPropsType<CertificatesBlo
         <div className='mt-10 flex justify-center'>
           <Button
             className='w-full md:w-auto'
-            label={`Show more (${shown.length} of ${matches.length})`}
+            label={texts.showMore(shown.length, matches.length)}
             onClick={showMore}
             variant='secondary'
           />

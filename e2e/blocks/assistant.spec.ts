@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
+import { TEXTS } from '../../src/configs/texts';
 import { expect, test } from '../support/test';
 
 const SITE = 'http://localhost:3210';
@@ -56,6 +57,17 @@ test.describe('in the page', () => {
   });
 });
 
+test('the page sends its language with a question', async ({ page }) => {
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': randomUUID() });
+  await page.goto('/sv');
+  const request = page.waitForRequest(`**${API}`);
+  await page.getByRole('textbox', { name: TEXTS.sv.assistant.field }).fill('Hej');
+  await page.keyboard.press('Enter');
+
+  expect((await request).postDataJSON()).toEqual({ language: 'sv', question: 'Hej' });
+  await expect(page.getByText('Answer to: Hej', { exact: true })).toBeVisible();
+});
+
 test.describe('API route', () => {
   test('uses the published homepage text and the facts', async ({ request }) => {
     const response = await request.post(API, { data: { question: 'Sources' }, headers: getHeaders() });
@@ -69,6 +81,40 @@ test.describe('API route', () => {
     expect(answer).not.toContain('First question?');
     expect(answer).not.toContain('https://');
     expect(answer).not.toContain('/400.svg');
+  });
+
+  test('answers in the language of the page, from the page in that language', async ({ request }) => {
+    const ask = async (language?: string) => {
+      const data = { language, question: 'Sources' };
+      return (await (await request.post(API, { data, headers: getHeaders() })).json()).answer;
+    };
+
+    const swedish = await ask('sv');
+    expect(swedish).toContain('Hero title (sv)');
+    // Emptied in Storyblok, so in English
+    expect(swedish).toContain('Projects title');
+    expect(swedish).toContain('Answer in Swedish');
+    expect(await ask('tl')).toContain('Hero title (tl)');
+    const english = await ask();
+    expect(english).toContain('Answer in English');
+    expect(english).not.toContain('(sv)');
+  });
+
+  test('refuses in the language of the page', async ({ request }) => {
+    const data = { language: 'tl', question: 'Refuse' };
+    const response = await request.post(API, { data, headers: getHeaders() });
+
+    expect((await response.json()).answer).toBe(TEXTS.tl.assistant.noAnswer);
+  });
+
+  test('rejects languages the site does not have', async ({ request }) => {
+    const statuses = await Promise.all(
+      ['de', '', 5, null].map(async (language) =>
+        (await request.post(API, { data: { language, question: 'Hi' }, headers: getHeaders() })).status()
+      )
+    );
+
+    expect(statuses).toEqual([400, 400, 400, 400]);
   });
 
   test('gives a normal answer when Claude refuses, and an error when it is cut off', async ({ request }) => {

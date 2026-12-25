@@ -129,6 +129,9 @@ test.describe('on phones', () => {
       'Ask',
       'Certificates',
       'Contact',
+      'English',
+      'Svenska',
+      'Tagalog',
       'Email me',
       'GitHub',
       'LinkedIn'
@@ -154,7 +157,7 @@ test.describe('on phones', () => {
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'transform' });
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'opacity' });
     const links = timings.filter(({ name }) => name === 'link');
-    expect(links.map(({ duration }) => duration)).toEqual(Array(7).fill(350));
+    expect(links.map(({ duration }) => duration)).toEqual(Array(8).fill(350));
     expect(Number(links[1].delay) - Number(links[0].delay)).toBeCloseTo(40);
   });
 
@@ -355,7 +358,7 @@ test.describe('on phones', () => {
 
   test('a wider screen closes it', async ({ page }) => {
     await open(page);
-    await page.setViewportSize({ height: 390, width: 844 });
+    await page.setViewportSize({ height: 700, width: 1024 });
     await expectClosed(page);
     await expect(page.locator('.menu-bar').getByRole('link', { name: 'Contact' })).toBeVisible();
   });
@@ -388,10 +391,10 @@ test.describe('on the narrowest screen', () => {
   test('nothing sticks out', async ({ page }) => {
     await page.goto('/');
     await open(page);
-    const { scroll, visible } = await page
-      .locator('.menu-scroll')
-      .evaluate((area) => ({ scroll: area.scrollWidth, visible: area.clientWidth }));
-    expect(scroll).toBeLessThanOrEqual(visible);
+    // The links come in from the side, so only their finished place counts
+    await expect
+      .poll(() => page.locator('.menu-scroll').evaluate((area) => area.scrollWidth - area.clientWidth))
+      .toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 });

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { TEXTS } from '../src/configs/texts';
 import home from './content/home.json';
 import { expect, test } from './support/test';
 
@@ -61,4 +62,31 @@ test('a change to another story is ignored', async ({ page }) => {
 
   await type(getStory({ title: 'Another page' }, home.id + 1));
   await expect(site.getByRole('heading', { level: 1 }).first()).toHaveText(hero.title ?? '');
+});
+
+test('typing on the Swedish page keeps it in Swedish', async ({ page }) => {
+  const { site, type } = await openEditor(page, '/sv/home');
+  const title = site.getByRole('heading', { level: 1 }).first();
+  await expect(title).toHaveText('Hero title (sv)');
+
+  // The editor can send the English text with each translation in a field of its own
+  await type(getStory({ intro__i18n__sv: '', title__i18n__sv: 'Ny rubrik' }));
+  expect(await title.textContent()).toBe('Ny rubrik');
+  await expect(site.getByText(hero.intro ?? '', { exact: true })).toBeVisible();
+  // Also in blocks inside other blocks
+  await expect(site.getByText('Service text 1 (sv)', { exact: true })).toBeVisible();
+
+  // It can also send the text already in Swedish
+  await type(getStory({ title: 'Nyare rubrik', title__i18n__sv: undefined }));
+  expect(await title.textContent()).toBe('Nyare rubrik');
+});
+
+test('the CMS bars show no translation fields while editing', async ({ page }) => {
+  const { site, type } = await openEditor(page, '/');
+
+  await type(getStory({ title: 'New title', title__i18n__sv: 'Ny rubrik' }));
+  await expect(site.getByRole('heading', { level: 1 }).first()).toHaveText('New title');
+  await site.getByRole('button', { name: TEXTS.en.cms.show }).click();
+  await expect(site.locator('main')).toContainText(TEXTS.en.cms.block);
+  await expect(site.locator('main')).not.toContainText('__i18n__');
 });

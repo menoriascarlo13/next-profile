@@ -15,7 +15,9 @@ import {
   isHeadingBlok,
   SPACER_BLOCK
 } from '@/configs/sections';
+import type { TextsType } from '@/configs/texts';
 import usePlayOnView from '@/hooks/usePlayOnView';
+import useTexts from '@/hooks/useTexts';
 import { getContactLinks } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
 import { SectionBlokType } from '@/types/Blok';
@@ -24,6 +26,7 @@ import { PageBlok } from '@/types/storyblok/components';
 type PagePropsType = {
   blok: PageBlok;
   hasAssistant?: boolean;
+  slug: string;
 };
 
 // A heading block shares one section with the block after it, even with spacers in between
@@ -47,12 +50,12 @@ const groupBloks = (body: SectionBlokType[]): SectionBlokType[][] => {
 };
 
 // Each section with its menu link, if it has one. A page can repeat a block, but an anchor only once.
-const getSections = (body: SectionBlokType[]) => {
+const getSections = (body: SectionBlokType[], labels: TextsType['menu']['links']) => {
   const anchors = new Set<string>();
 
   return groupBloks(body).map((bloks) => {
     const mainBlok = bloks[bloks.length - 1];
-    const item = getMenuItem(mainBlok);
+    const item = getMenuItem(mainBlok, labels);
     const menuItem = item && !anchors.has(item.anchor) ? item : undefined;
     if (menuItem) anchors.add(menuItem.anchor);
 
@@ -65,11 +68,12 @@ const getSections = (body: SectionBlokType[]) => {
   });
 };
 
-const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
+const Page = ({ blok, hasAssistant = false, slug }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const texts = useTexts();
   const body = (blok?.body || []).filter(({ component }) => hasAssistant || component !== ASSISTANT_BLOCK);
-  const sections = getSections(body);
+  const sections = getSections(body, texts.menu.links);
   const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
   const contactLinks = body.flatMap((item) => (item.component === CONTACT_BLOCK ? getContactLinks(item) : []));
@@ -82,6 +86,7 @@ const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
         contactLinks={contactLinks}
         items={sections.flatMap(({ menuItem }) => menuItem ?? [])}
         mainRef={mainRef}
+        slug={slug}
       />
       <main ref={mainRef} {...getEditable(blok)}>
         {sections.map((section) => {

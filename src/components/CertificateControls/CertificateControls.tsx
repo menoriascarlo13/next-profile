@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { useId } from 'react';
 
 import { ALL_FILTER, VIEWS, ViewType } from '@/configs/certificates';
+import useTexts from '@/hooks/useTexts';
 
 type CertificateControlsPropsType = {
   filter: string;
@@ -30,8 +31,9 @@ const ViewIcon = ({ columns }: { columns: ViewType }) => {
 const getButtonColor = (isActive: boolean) => (isActive ? 'bg-ube text-white' : 'text-ube');
 
 const CertificateControls = ({ filter, filters, onFilter, onView, total, view }: CertificateControlsPropsType) => {
+  const { certificates: texts } = useTexts();
   const selectId = useId();
-  const getLabel = (name: string) => (name === ALL_FILTER ? `${ALL_FILTER} ${total}` : name);
+  const getLabel = (name: string) => (name === ALL_FILTER ? `${texts.all} ${total}` : name);
 
   return (
     <div className='mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:mb-8' data-enter=''>
@@ -39,7 +41,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         {/* Kept apart from the select, whose options would otherwise become part of the label */}
         {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
         <label className='mb-2 block font-semibold' htmlFor={selectId}>
-          Filter
+          {texts.filter}
         </label>
         <div className='relative'>
           <select
@@ -71,7 +73,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         </div>
       </div>
 
-      <div aria-label='Filter certificates' className='hidden flex-wrap gap-2 md:flex' role='group'>
+      <div aria-label={texts.filterGroup} className='hidden flex-wrap gap-2 md:flex' role='group'>
         {filters.map((name) => (
           <button
             key={name}
@@ -88,18 +90,18 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         ))}
       </div>
 
-      <div aria-label='Certificates per row' className='hidden rounded-button border-2 border-ube xl:flex' role='group'>
+      <div aria-label={texts.perRowGroup} className='hidden rounded-button border-2 border-ube xl:flex' role='group'>
         {VIEWS.map((columns) => (
           <button
             key={columns}
-            aria-label={`${columns} per row`}
+            aria-label={texts.perRow(columns)}
             aria-pressed={columns === view}
             className={clsx(
               'flex h-11 w-[52px] items-center justify-center first:rounded-l-[3px] last:rounded-r-[3px] focus-visible:z-10',
               getButtonColor(columns === view)
             )}
             onClick={() => onView(columns)}
-            title={`${columns} per row`}
+            title={texts.perRow(columns)}
             type='button'
           >
             <ViewIcon columns={columns} />

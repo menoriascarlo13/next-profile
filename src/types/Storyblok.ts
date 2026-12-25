@@ -1,12 +1,10 @@
+import type { LanguageType } from '@/configs/languages';
+
 import type { StoryType } from './Blok';
 
 export type StoryblokDataProps = {
+  language: LanguageType;
   query?: { [key: string]: string | string[] | undefined };
-};
-
-export type StoryblokParamsType = {
-  cv: number;
-  version: 'published' | 'draft' | undefined;
 };
 
 export type StoryblokDataReturnType = {

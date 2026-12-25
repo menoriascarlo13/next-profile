@@ -21,6 +21,23 @@ const getStory = async (slug) => {
   }
 };
 
+// As the real API does: only Swedish exists, and an emptied translation is an empty text
+const translate = (value, language) => {
+  if (Array.isArray(value)) return value.map((item) => translate(item, language));
+  if (typeof value !== 'object' || value === null) return value;
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => !key.includes('__i18n__'))
+      .map(([key, item]) => [key, translate(value[`${key}__i18n__${language}`] ?? item, language)])
+  );
+};
+
+const getTranslation = (story, language) =>
+  language === 'sv'
+    ? { ...translate(story, language), full_slug: `sv/${story.full_slug}`, lang: 'sv' }
+    : { ...translate(story), lang: 'default' };
+
 const getStories = async ({ contentType, page, perPage }) => {
   const files = (await readdir(CONTENT_DIR, { recursive: true })).filter((file) => file.endsWith('.json')).sort();
   const stories = (await Promise.all(files.map((file) => getStory(file.slice(0, -'.json'.length))))).filter(
@@ -44,14 +61,16 @@ const getResponse = async ({ pathname, searchParams }) => {
       page: Number(searchParams.get('page') || 1),
       perPage: Number(searchParams.get('per_page') || 25)
     });
-    return [200, { cv: 1, stories }, { total }];
+    return [200, { cv: 1, stories: stories.map((story) => getTranslation(story)) }, { total }];
   }
 
   const slug = decodeURIComponent(pathname.slice(STORIES_PATH.length));
   if (slug === 'outage') return [500, { error: 'Simulated outage' }];
 
   const story = await getStory(slug);
-  return story ? [200, { cv: 1, story }] : [404, { error: 'This record could not be found' }];
+  return story
+    ? [200, { cv: 1, story: getTranslation(story, searchParams.get('language')) }]
+    : [404, { error: 'This record could not be found' }];
 };
 
 createServer(async (req, res) => {

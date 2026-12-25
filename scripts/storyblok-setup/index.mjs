@@ -1,22 +1,26 @@
 /* Adds the Launch 2 blocks, fields, images and text, and the Launch 3 animations to Storyblok. Run `npm run storyblok:setup -- --help`. */
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import createApi from './api.mjs';
 import { HOME_SLUG, SPACE_ID } from './definitions.mjs';
+import {
+  BASE_URL,
+  getToken,
+  isOwnDraft,
+  print,
+  printList,
+  ROOT,
+  saveBackup,
+  saveOwnDraft,
+  UNPUBLISHED
+} from './draft.mjs';
 import planBlocks from './plan-blocks.mjs';
 import planContent from './plan-content.mjs';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const IMAGES_DIR = path.join(ROOT, 'public/illustrations');
-// The tests use their own folder and address
-const BACKUP_DIR = process.env.STORYBLOK_BACKUP_DIR || path.join(ROOT, 'storyblok-backups');
-const BASE_URL = process.env.STORYBLOK_MANAGEMENT_API_URL || 'https://api-us.storyblok.com/v1';
-const LAST_DRAFT = path.join(BACKUP_DIR, 'last-draft.txt');
 const TYPES = { '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 const HELP = `npm run storyblok:setup                            Show what would change
@@ -24,38 +28,6 @@ npm run storyblok:setup -- --apply                 Make the changes and save the
 npm run storyblok:setup -- --apply --remove-old    Also take the replaced Launch 1 blocks off the homepage
 
 Needs STORYBLOK_PERSONAL_ACCESS_TOKEN in .env.local. It never publishes.`;
-
-const print = (line = '') => process.stdout.write(`${line}\n`);
-const printList = (title, lines) => {
-  if (lines.length === 0) return;
-  print(`\n${title}`);
-  lines.forEach((line) => print(`  - ${line}`));
-};
-
-// Storyblok can return the keys of an object in another order than they were saved in
-const sortKeys = (value) => {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (typeof value !== 'object' || value === null) return value;
-
-  return Object.fromEntries(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, sortKeys(value[key])])
-  );
-};
-const getHash = (content) =>
-  createHash('sha256')
-    .update(JSON.stringify(sortKeys(content)))
-    .digest('hex');
-
-// True when the draft is the one this script saved, without any edits since then
-const isOwnDraft = async (content) => {
-  try {
-    return (await readFile(LAST_DRAFT, 'utf8')).trim() === getHash(content);
-  } catch {
-    return false;
-  }
-};
 
 // The Management API can give the address of the storage behind the image server
 const toAsset = ({ filename, id }) => ({
@@ -100,15 +72,7 @@ const run = async () => {
     return;
   }
 
-  try {
-    process.loadEnvFile(path.join(ROOT, '.env.local'));
-  } catch {
-    // The token can also be set in the environment
-  }
-  const token = process.env.STORYBLOK_PERSONAL_ACCESS_TOKEN;
-  if (!token) throw new Error('Add STORYBLOK_PERSONAL_ACCESS_TOKEN to .env.local first');
-
-  const api = createApi({ baseUrl: BASE_URL, spaceId: SPACE_ID, token });
+  const api = createApi({ baseUrl: BASE_URL, spaceId: SPACE_ID, token: getToken() });
   const story = await api.getStory(HOME_SLUG);
   const blocks = planBlocks(await api.getComponents());
   const removeOld = values['remove-old'];
@@ -141,21 +105,15 @@ const run = async () => {
 
   // Checked before anything is written, so it never stops halfway
   if (hasContentChanges && story.unpublished_changes && !(await isOwnDraft(story.content))) {
-    const message = 'The homepage has unpublished changes. Publish or discard them in Storyblok, then run this again.';
-    if (values.apply) throw new Error(message);
-    print(`\n${message}`);
+    if (values.apply) throw new Error(UNPUBLISHED);
+    print(`\n${UNPUBLISHED}`);
   }
   if (!values.apply) {
     print('\nThis was a preview, nothing was changed. Add "-- --apply" to make these changes.');
     return;
   }
 
-  if (hasContentChanges) {
-    await mkdir(BACKUP_DIR, { recursive: true });
-    const file = path.join(BACKUP_DIR, `home-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-    await writeFile(file, `${JSON.stringify(story, null, 2)}\n`);
-    print(`\nSaved the current homepage to ${path.relative(process.cwd(), file)}`);
-  }
+  if (hasContentChanges) await saveBackup(story);
 
   for (const component of blocks.create) await api.createComponent(component);
   for (const { component } of blocks.update) await api.updateComponent(component);
@@ -163,9 +121,7 @@ const run = async () => {
 
   if (hasContentChanges) {
     const { content } = planContent(story.content, { assets, removeOld });
-    await api.saveDraft(story.id, { content, name: story.name, slug: story.slug });
-    // Read back, since Storyblok can complete the content while saving it
-    await writeFile(LAST_DRAFT, `${getHash((await api.getStory(HOME_SLUG)).content)}\n`);
+    await saveOwnDraft(api, story, content);
   }
 
   print('\nDone. The homepage is saved as a draft and is not published.');
