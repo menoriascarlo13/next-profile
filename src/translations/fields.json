@@ -5,7 +5,7 @@
   "contact": ["title", "description"],
   "experience": ["title"],
   "headline": ["title", "subtitle", "paragraph"],
-  "hero": ["title", "intro"],
+  "hero": ["name", "title", "intro"],
   "project": ["title", "stack", "link_label"],
   "projects": ["title"],
   "service": ["title", "description"],

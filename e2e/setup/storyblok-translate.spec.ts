@@ -80,7 +80,7 @@ test.describe('storyblok:translate', () => {
     const getField = (block: string, field: string) =>
       storyblok.state.components.find(({ name }) => name === block)?.schema[field];
     expect(getField('hero', 'title')).toEqual({ pos: 0, translatable: true, type: 'text' });
-    expect(getField('hero', 'name').translatable).toBeUndefined();
+    expect(getField('button', 'name').translatable).toBeUndefined();
     expect(getField('card', 'title').translatable).toBeUndefined();
 
     // Everything else is exactly as it was, and a translation that was there is kept

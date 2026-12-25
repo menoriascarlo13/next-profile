@@ -53,7 +53,7 @@ Everything below is Claude's proposal, except where it says Carlo picked it.
 
 | Block                                                | Fields                                |
 | ---------------------------------------------------- | ------------------------------------- |
-| `hero`                                               | `title`, `intro`                      |
+| `hero`                                               | `name`, `title`, `intro`              |
 | `headline`                                           | `title`, `subtitle`, `paragraph`      |
 | `services`, `projects`, `certificates`, `experience` | `title`                               |
 | `service`                                            | `title`, `description`                |
@@ -64,7 +64,7 @@ Everything below is Claude's proposal, except where it says Carlo picked it.
 | `contact`                                            | `title`, `description`                |
 | `button`, `social`                                   | `label`                               |
 
-Not translated: `hero.name`, `tool.title` (product names) and every `card` field. Certificates keep their official
+Not translated: `tool.title` (product names) and every `card` field. Certificates keep their official
 names, and the filters search in them. Images, links and drawings are shared.
 
 ## Text in the code

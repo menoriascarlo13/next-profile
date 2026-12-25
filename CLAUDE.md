@@ -45,8 +45,9 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` setting in `next.config.js`. Visitors are never redirected by their browser's language. `src/configs/languages.ts` holds the languages, the addresses and `TRANSLATED_PAGES`: any other page exists in English only and gives a 404 under `/sv` and `/tl`.
 
 - **Page text:** Storyblok's free plan has room for one language besides English. Swedish is in Storyblok, in the field's translation. Tagalog is in `src/translations/tl.json`, by the exact English text, so it can't be edited in Storyblok. `src/custom-data/loadStory.ts` puts both together on the server. Load stories through it, never with the client directly.
+- Give long Swedish words a soft hyphen (`\u00ad`), so they break on phones instead of being cut off.
 - Text without a translation shows in English. When an English text changes, `/tl` shows the new English text, but `/sv` keeps the old Swedish one until someone updates it.
-- `src/translations/fields.json` lists the translated fields by block. Certificates, `hero.name` and tool names stay in English. Add the text fields of a new block there.
+- `src/translations/fields.json` lists the translated fields by block. Certificates and tool names stay in English. Add the text fields of a new block there.
 - **Text in the code:** `src/configs/texts/`, read with `useTexts()`. `en.ts` sets the type, so a text missing in another language fails the type check. Never write visitor text in a component.
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
 - A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.

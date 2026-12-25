@@ -23,8 +23,25 @@ test('translated text reaches nested blocks, and certificates keep their names',
   await page.goto('/tl');
 
   await expect(page.getByText('Service text 1 (tl)', { exact: true })).toBeVisible();
+  await expect(page.getByText('Hero name (tl)', { exact: true })).toBeVisible();
   await expect(page.locator('#certificates')).toContainText('Certificate 1');
   await expect(page.locator('#certificates')).not.toContainText('Certificate 1 (tl)');
+});
+
+test('a long word breaks at its soft hyphen on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 });
+  await page.goto('/long-word');
+  const right = await page
+    .getByRole('heading', { level: 1 })
+    .locator('.rise')
+    .last()
+    .evaluate((word) => {
+      const range = document.createRange();
+      range.selectNodeContents(word);
+      return range.getBoundingClientRect().right;
+    });
+
+  expect(right).toBeLessThanOrEqual(300);
 });
 
 test('missing and empty translations show the English text', async ({ page }) => {

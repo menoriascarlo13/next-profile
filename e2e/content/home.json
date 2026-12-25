@@ -50,7 +50,8 @@
           }
         ],
         "title__i18n__sv": "Hero title (sv)",
-        "intro__i18n__sv": "Hero intro (sv)"
+        "intro__i18n__sv": "Hero intro (sv)",
+        "name__i18n__sv": "Hero name (sv)"
       },
       {
         "_uid": "services",
