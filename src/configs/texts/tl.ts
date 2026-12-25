@@ -35,7 +35,7 @@ const tl: TextsType = {
     integrations: 'Isang tindahan na nakakonekta sa email, delivery, bayad at mga ulat',
     jira: 'Isang ticket na lumilipat sa board mula sa ginagawa patungo sa pagsubok',
     'quick-add': 'Isang product card na may mga sukat na mapipili at button na pandagdag sa cart',
-    'react-sites': 'Mga block ng nilalaman sa kaliwa na pumupuno sa web page sa kanan',
+    'react-sites': 'Code na nagiging web page sa laptop at telepono',
     redirects: 'Labing-isang lumang address na papunta lahat sa isang bagong tindahan',
     'shopify-themes': 'Isang pahina ng tindahan na may seksyong inililipat sa tamang lugar',
     website: 'Mga block ng Storyblok na itinapat sa mga seksyon ng website na ito'

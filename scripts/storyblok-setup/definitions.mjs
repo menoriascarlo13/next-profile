@@ -10,16 +10,24 @@ const blocks = (...names) => ({ component_whitelist: names, restrict_components:
 
 /** The animated drawings, by the still image each one replaces. The values are the names in src/components/Drawings. */
 export const ANIMATIONS = {
+  'project-booking-calendar.svg': { name: 'Booking date picker', value: 'date-picker' },
   'project-claude-shopify.svg': { name: 'Claude connected to Shopify', value: 'claude-shopify' },
-  'project-date-picker.svg': { name: 'Booking date picker', value: 'date-picker' },
-  'project-jira.svg': { name: 'Pull requests that update Jira', value: 'jira' },
+  'project-jira-automation.svg': { name: 'Pull requests that update Jira', value: 'jira' },
   'project-quick-add.svg': { name: 'Quick add', value: 'quick-add' },
   'project-redirects.svg': { name: 'Redirects for 11 markets', value: 'redirects' },
-  'project-website.svg': { name: 'This website', value: 'website' },
+  'project-this-website.svg': { name: 'This website', value: 'website' },
   'service-ai-automation.svg': { name: 'AI and automation', value: 'ai-automation' },
   'service-integrations.svg': { name: 'Integrations', value: 'integrations' },
   'service-react-sites.svg': { name: 'React sites', value: 'react-sites' },
   'service-shopify-themes.svg': { name: 'Shopify themes', value: 'shopify-themes' }
+};
+
+/** The first drawings, as the size and name in their address. The new ones are larger, but some have the same name. */
+export const OLD_DRAWING_SIZE = '360x240';
+export const NEW_DRAWING_NAMES = {
+  'project-date-picker.svg': 'project-booking-calendar.svg',
+  'project-jira.svg': 'project-jira-automation.svg',
+  'project-website.svg': 'project-this-website.svg'
 };
 
 const animation = () => ({
@@ -62,19 +70,24 @@ export const NEW_SECTIONS = ['services', 'projects', 'assistant'];
 
 /** Images in public/illustrations, with their alt text. */
 export const IMAGES = {
+  'project-booking-calendar.svg': 'A calendar with one day selected',
   'project-claude-shopify.svg': 'A chat message, set material to linen, filling in the material field of a product',
-  'project-date-picker.svg': 'A calendar with one day selected',
-  'project-jira.svg': 'A ticket moving across a board from in progress to testing',
+  'project-jira-automation.svg': 'A ticket moving across a board from in progress to testing',
   'project-quick-add.svg': 'A product card with sizes to pick and an add to cart button',
   'project-redirects.svg': 'Eleven old addresses all leading to one new store',
-  'project-website.svg': 'Storyblok blocks matched to the sections of this website',
+  'project-this-website.svg': 'Storyblok blocks matched to the sections of this website',
   'service-ai-automation.svg': 'A chat message turning into a finished checklist',
   'service-integrations.svg': 'A store connected to email, delivery, payments and reports',
-  'service-react-sites.svg': 'Content blocks on the left filling a web page on the right',
+  'service-react-sites.svg': 'Code becoming a web page on a laptop and a phone',
   'service-shopify-themes.svg': 'A store page with one section being moved into place',
   'step-react.png': 'React',
   'step-shopify.svg': 'Shopping bag',
   'step-wordpress.png': 'WordPress'
+};
+
+/** Alt texts that no longer fit, with the new ones. Any other text is kept. */
+export const ALT_REPLACEMENTS = {
+  'Content blocks on the left filling a web page on the right': IMAGES['service-react-sites.svg']
 };
 
 const LINKEDIN = 'https://www.linkedin.com/in/johncarlomenorias/';
@@ -128,11 +141,11 @@ export const SECTIONS = [
       items: [
         project('Redirects for 11 markets', 'Python, Shopify', 'project-redirects.svg'),
         project('Claude connected to Shopify', 'Claude Code, MCP', 'project-claude-shopify.svg'),
-        project('Pull requests that update Jira', 'GitHub Actions', 'project-jira.svg'),
+        project('Pull requests that update Jira', 'GitHub Actions', 'project-jira-automation.svg'),
         project('Quick add', 'Liquid, web components', 'project-quick-add.svg'),
-        project('Booking date picker', 'JavaScript', 'project-date-picker.svg'),
+        project('Booking date picker', 'JavaScript', 'project-booking-calendar.svg'),
         {
-          ...project('This website', '', 'project-website.svg'),
+          ...project('This website', '', 'project-this-website.svg'),
           link_label: 'See the code',
           url: $link('https://github.com/menoriascarlo13/next-profile')
         }

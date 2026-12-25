@@ -47,7 +47,8 @@ const startFakeStoryblok = async (body: object = {}) => {
     }
     if (method === 'POST' && path === '/assets/') {
       const id = state.assets.length + 500;
-      state.assets.push({ filename: `//s3.amazonaws.com/a-us.storyblok.com/f/1015545/x/${id}/${data.filename}`, id });
+      const filename = `//s3.amazonaws.com/a-us.storyblok.com/f/1015545/${data.size}/${id}/${data.filename}`;
+      state.assets.push({ filename, id });
       return { fields: { key: data.filename }, post_url: `${origin}/upload` };
     }
     if (method === 'POST' && url.pathname === '/upload') return {};

@@ -29,6 +29,10 @@
     transform-origin: center;
   }
 
+  .play .show {
+    animation: l3-show 0.2s linear var(--d, 0s) backwards;
+  }
+
   .play .move {
     animation: l3-move var(--t, 0.7s) cubic-bezier(0.5, 0, 0.15, 1) var(--d, 0s) backwards;
   }

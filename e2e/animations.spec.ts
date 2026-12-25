@@ -168,11 +168,20 @@ test.describe('drawings', () => {
       await page.waitForLoadState('networkidle');
       const boxes = page.locator(selector);
       await expect(boxes).toHaveCount(10);
+      // At a size in whole pixels, because the browser rounds the position of an image but not of a drawing
+      await page.addStyleTag({
+        content: '.shoot { height: 240px; left: 0; position: fixed !important; top: 0; width: 360px; z-index: 9999; }'
+      });
       const shots: Buffer[] = [];
+      /* eslint-disable no-await-in-loop -- one page, so one screenshot at a time */
       for (let index = 0; index < 10; index += 1) {
-        // eslint-disable-next-line no-await-in-loop -- one page, so one screenshot at a time
-        shots.push(await boxes.nth(index).screenshot());
+        await boxes.nth(index).evaluate((box) => {
+          document.querySelector('.shoot')?.classList.remove('shoot');
+          box.classList.add('shoot');
+        });
+        shots.push(await page.screenshot({ clip: { height: 240, width: 360, x: 0, y: 0 } }));
       }
+      /* eslint-enable no-await-in-loop */
       return shots;
     };
 
@@ -209,7 +218,7 @@ test.describe('drawings', () => {
       animated.map((shot, index) => [shot.toString('base64'), still[index].toString('base64')])
     );
 
-    differences.forEach((difference) => expect(difference).toBeLessThan(0.02));
+    differences.forEach((difference) => expect(difference).toBeLessThan(0.002));
   });
 });
 

@@ -1,4 +1,4 @@
-/* Adds the Launch 2 blocks, fields, images and text, and the Launch 3 animations to Storyblok. Run `npm run storyblok:setup -- --help`. */
+/* Adds the Launch 2 blocks, fields, images and text, the Launch 3 animations and the Launch 5 drawings to Storyblok. Run `npm run storyblok:setup -- --help`. */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -35,19 +35,22 @@ const toAsset = ({ filename, id }) => ({
   id
 });
 
-const findAsset = async (api, name) => {
-  const asset = (await api.findAssets(name)).find(
-    ({ deleted_at: deletedAt, filename }) => !deletedAt && filename.endsWith(`/${name}`)
-  );
-
-  return asset && toAsset(asset);
-};
-
 const getImageSize = (data, name) => {
   if (name.endsWith('.png')) return `${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`;
   const [, width, height] = data.toString('utf8').match(/<svg[^>]* width="(\d+)" height="(\d+)"/);
 
   return `${width}x${height}`;
+};
+
+// By size too, because some of the old drawings have the same name as the new one
+const findAsset = async (api, name) => {
+  const size = getImageSize(await readFile(path.join(IMAGES_DIR, name)), name);
+  const asset = (await api.findAssets(name)).find(
+    ({ deleted_at: deletedAt, filename }) =>
+      !deletedAt && filename.includes(`/${size}/`) && filename.endsWith(`/${name}`)
+  );
+
+  return asset && toAsset(asset);
 };
 
 const upload = async (api, name) => {

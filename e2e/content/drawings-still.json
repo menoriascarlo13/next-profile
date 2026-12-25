@@ -94,7 +94,7 @@
             "title": "Pull requests that update Jira",
             "animation": "",
             "image": {
-              "filename": "/illustrations/project-jira.svg",
+              "filename": "/illustrations/project-jira-automation.svg",
               "alt": ""
             }
           },
@@ -114,7 +114,7 @@
             "title": "Booking date picker",
             "animation": "",
             "image": {
-              "filename": "/illustrations/project-date-picker.svg",
+              "filename": "/illustrations/project-booking-calendar.svg",
               "alt": ""
             }
           },
@@ -124,7 +124,7 @@
             "title": "This website",
             "animation": "",
             "image": {
-              "filename": "/illustrations/project-website.svg",
+              "filename": "/illustrations/project-this-website.svg",
               "alt": ""
             }
           }
