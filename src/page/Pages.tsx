@@ -3,6 +3,7 @@ import { StoryblokComponent } from '@storyblok/react';
 
 import Seo from '@/components/Seo/Seo';
 import { BRAND_NAME, HOME_PAGE } from '@/configs/const';
+import useAccessibilityChecker from '@/hooks/useAccessibilityChecker';
 import useLiveStory from '@/hooks/useLiveStory';
 import useTexts from '@/hooks/useTexts';
 import Consoler from '@/services/consoler';
@@ -18,6 +19,7 @@ const Pages = (props: PagePropType) => {
     const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
     const { seo } = useTexts();
     const storyBlok = useLiveStory(story);
+    useAccessibilityChecker();
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
     const headTitle = getHeadTitleResolver({ homeTitle: seo.title, slug, story });
 

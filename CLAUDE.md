@@ -109,6 +109,17 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - The limits are in `src/configs/assistant.ts`. Visits are counted in memory per server instance, so the limit per visitor is approximate. The spending limit in the Claude Console is what caps the cost.
 - Never log questions: visitors can type private details.
 
+### Accessibility checker
+
+The A11y tab in the Storyblok editor checks the page with `@storyblok/accessibility-checker`, which `src/hooks/useAccessibilityChecker.ts` loads. Visitors never download it.
+
+- `src/tools/isInEditor.ts` tells whether the page is open in the editor. Use it only in effects.
+- Entrance animations are off there (`data-still` on `<main>`), because axe skips the contrast of text that is still hidden. Only the headline and photo play.
+- A finding is linked to its block through the attributes from `getEditable`. Storyblok sends the data for them only with drafts, so `src/tools/addEditable.ts` adds it in the editor.
+- A check sees what the preview shows. On the live site that is the published text plus what is being typed, not a saved draft.
+- The package's version is pinned, because it is still below 1.0.
+- `openVisualEditor` in `e2e/support/editor.ts` stands in for the editor in the tests.
+
 ### Storyblok setup script
 
 `npm run storyblok:setup` adds the Launch 2 blocks, fields, drawings and text, the Launch 3 `animation` field and its values, and the Launch 5 drawings, through the Management API. It only previews; `-- --apply` makes the changes, and `-- --apply --remove-old` also takes the replaced Launch 1 blocks off the page.

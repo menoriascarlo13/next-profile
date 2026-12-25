@@ -173,6 +173,11 @@
   [data-enter]:not(.enter) {
     animation: l3-before 3s;
   }
+
+  /* In the Storyblok editor. Must stay below the rule above, which weighs the same. */
+  [data-still] [data-enter] {
+    animation: none;
+  }
 }
 
 :root {
