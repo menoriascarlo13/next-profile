@@ -25,7 +25,9 @@ Everything below is Claude's proposal, except where it says Carlo picked it.
 
 ## Addresses
 
-- English stays at `/`, Swedish is `/sv` and Tagalog `/tl`. Every other page works the same way (`/sv/<page>`).
+- English stays at `/`, Swedish is `/sv` and Tagalog `/tl`. Only the homepage exists today, so
+  `languages.ts` also lists the translated pages, with only `home` in it. Any other page exists in English alone: its
+  `/sv` and `/tl` addresses give a 404, it has no `hreflang`, and its switcher links to the translated homepages.
 - Next.js's own `i18n` setting does this: `locales: ['en', 'sv', 'tl']`, `defaultLocale: 'en'`,
   `localeDetection: false`. It also sets `<html lang>`, so the fixed `lang='en'` in `_document.tsx` goes. No new package.
 - `src/configs/languages.ts` holds the languages: code, name (`English`, `Svenska`, `Tagalog`) and the `og:locale` value
@@ -103,9 +105,9 @@ Phones, in the drawer between the menu links and the contact buttons. The bar it
 
 ## Search engines
 
-- Every page has a canonical link to itself, `hreflang` links to all three versions and `x-default` to English, plus
+- Every page has a canonical link to itself. A translated page also has `hreflang` links to all three versions and `x-default` to English, plus
   `og:locale`. As now, only when `NEXT_PUBLIC_SITE_URL` is set.
-- The sitemap lists all three addresses of every page, each with its alternates.
+- The sitemap lists all three addresses of a translated page, each with its alternates, and one address of any other.
 
 ## AI chat
 
@@ -122,7 +124,11 @@ Phones, in the drawer between the menu links and the contact buttons. The bar it
   `scripts/storyblok-translate/translations.mjs`, which pairs each English text with its Swedish and Tagalog one. A
   translation that is already there is kept. English text without a pair, or a pair without its English text, is reported.
 - Claude drafts the translations of the page and of the code. Carlo arranges the fluent readers. They get one Markdown
-  page per language, made from the same files, with the English and the translation side by side.
+  page per language, made from the same files, with the English and the translation side by side. Their corrections go
+  into the files before the script runs, so the script never has to replace its own text.
+- After that, Storyblok holds the real text and later corrections are made there.
+- When the English text changes later, the old translation stays until someone updates it. The script's preview lists
+  every translated field whose English no longer matches `translations.mjs`. English edits never wait for a translation.
 - The two languages are added in Storyblok's settings (Settings → Internationalization), not by the script.
 
 ## Order
@@ -132,11 +138,13 @@ Phones, in the drawer between the menu links and the contact buttons. The bar it
    `full_slug` holds and what an untranslated field returns. If the second language is refused, stop and ask Carlo. If
    untranslated fields come back empty, use Storyblok's fallback setting, or fill them in `storyblokData`.
 2. Build and test the code against sample content.
-3. Draft the translations and run `storyblok:translate` with Carlo's OK. This can't affect the live English page.
-4. Fluent readers check both languages; corrections go in. Carlo publishes the page in Storyblok.
-5. Merge. Merging releases at once, so it waits for step 4. The bump is minor.
+3. Draft the translations. Fluent readers check both languages, and their corrections go into the files.
+4. Run `storyblok:translate` with Carlo's OK. It saves a draft, so the live page doesn't change. Look at the draft in all
+   three languages with `npm run dev`, on phone and desktop sizes, since real text can be longer than sample text. Carlo
+   then publishes the page in Storyblok.
+5. Merge. Merging releases at once, so it waits for steps 3 and 4. The bump is minor.
 
-Both languages are released together. Steps 1, 3 and 5 change things outside the repository, so each needs Carlo's OK.
+Both languages are released together. Steps 1, 4 and 5 change things outside the repository, so each needs Carlo's OK.
 
 ## Tests
 
