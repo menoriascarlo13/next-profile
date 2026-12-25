@@ -32,11 +32,11 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
-3. `src/page/Pages.tsx` renders the story through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` resets every change) and `<StoryblokComponent>`.
-4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
+3. `src/page/Pages.tsx` renders the story with `Page`, through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` can't pick the text of one language).
+4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body` with `<StoryblokBlock>` from `src/services/storyblokBlock.ts`. `Page` isn't in the map below, because the two would import each other.
 5. Blok names resolve to React components through the map in `src/configs/components-config.ts`.
 
-`src/services/storyblok.ts` sets up the one Storyblok client. Import it in every route that loads content, and don't call `storyblokInit` anywhere else.
+`src/services/storyblok.ts` holds the one Storyblok client, for the server only. Call `getStoryblokClient()` where content is loaded, and don't call `createApiClient` anywhere else. Keep its `cache: false`: with the client's own cache, a page rebuilt right after publishing could show the old content.
 
 `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page`, so new pages appear in it by themselves after about an hour.
 
@@ -134,7 +134,7 @@ Note the similar names: `src/page/` holds the shared page component and data loa
 
 ### Adding a block
 
-Create the component in `src/blocks/`, typed with `BlockPropsType<NameBlok>` and spreading `{...getEditable(blok)}` on its root element, then register it in `components-config.ts`. Create the block in Storyblok and run `npm run storyblok:types` first, or the type doesn't exist. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
+Create the component in `src/blocks/`, typed with `BlockPropsType<NameBlok>`, taking the block as `{ block: blok }` and spreading `{...getEditable(blok)}` on its root element, then register it in `components-config.ts`. Create the block in Storyblok and run `npm run storyblok:types` first, or the type doesn't exist. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
 
 Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist. Also add it with blank fields to `e2e/content/empty.json`, and with blank list items to `blank-items.json` if it has a list.
 
@@ -142,7 +142,7 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 
 `npm run test:e2e` builds the site and tests the production build on desktop and mobile sizes. To run part of it: `npm run test:e2e -- e2e/blocks/hero.spec.ts --project=mobile`.
 
-- **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
+- **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there (without `/v2`, which the client adds). Never set that variable in production.
 - The tests build with Arial instead of the site's fonts (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
 - The tests can't notice a field renamed in Storyblok, only `npm run storyblok:types` and the type check can. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
@@ -151,7 +151,7 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
-`src/blocks/` is for CMS sections and `src/components/` for reusable UI, though `hero`, `headline` and `page` are registered bloks that live in `src/components/`.
+`src/blocks/` is for CMS sections and `src/components/` for reusable UI, though `hero`, `headline` and `page` are bloks that live in `src/components/`.
 
 ### Caching
 
