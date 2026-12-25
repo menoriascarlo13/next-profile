@@ -1,12 +1,21 @@
 import type { Page } from '@playwright/test';
 
-import { openVisualEditor } from './support/editor';
+import { TEXTS } from '../src/configs/texts';
+import home from './content/home.json';
+import { openVisualEditor, sendStory } from './support/editor';
 import { expect, test } from './support/test';
 
 // Only the checker's own code has this text
 const CHECKER_CODE = 'accessibilityPing';
 
 test.use({ permissions: ['local-network-access'] });
+
+const [hero, ...others] = home.content.body;
+
+const getStory = (changes: object) => ({
+  ...home,
+  content: { ...home.content, body: [{ ...hero, ...changes }, ...others] }
+});
 
 const getCheckerFiles = (page: Page) => {
   const scripts: Promise<string>[] = [];
@@ -63,4 +72,71 @@ test.describe('when the checker cannot load', () => {
     await logged;
     await expect(site.getByRole('heading', { level: 1 }).first()).toBeVisible();
   });
+});
+
+test('nothing waits to enter in the Storyblok editor', async ({ page }) => {
+  const { site } = await openVisualEditor(page, '/');
+
+  await expect(site.locator('.hold, .wait, .enter, .play')).toHaveCount(0);
+  // Without scrolling. The time is short, because hidden items appear by themselves after 3 seconds.
+  await expect
+    .poll(
+      () =>
+        site
+          .locator('main')
+          .evaluate(
+            (main) =>
+              Array.from(main.querySelectorAll('[data-enter]')).filter((item) => getComputedStyle(item).opacity !== '1')
+                .length
+          ),
+      { timeout: 1000 }
+    )
+    .toBe(0);
+});
+
+test('a finding names its block, also below the screen', async ({ page }) => {
+  const { check } = await openVisualEditor(page, '/');
+  const { categories } = await check();
+  const getBlocks = (id?: string) =>
+    categories
+      .filter((category) => !id || category.id === id)
+      .flatMap(({ findings }) => [...findings.violations, ...findings.warnings, ...findings.passed])
+      .map(({ element }) => `${element.componentName} ${element.blockUid}`);
+
+  expect(getBlocks()).toContain('hero hero');
+  // axe skips the contrast of text that is still hidden
+  expect(getBlocks('color')).toContain('contact contact');
+});
+
+test('blocks inside blocks can be found too', async ({ page }) => {
+  const { site } = await openVisualEditor(page, '/');
+
+  await expect(site.locator('li[data-blok-uid="1-sv1"]')).toHaveCount(1);
+});
+
+test('the server HTML has no editor data', async ({ request }) => {
+  expect(await (await request.get('/')).text()).not.toContain('data-blok');
+});
+
+['/', '/sv/home'].forEach((path) => {
+  test(`typed text stays on ${path}, and keeps its block`, async ({ page }) => {
+    const { site } = await openVisualEditor(page, path);
+    const title = site.getByRole('heading', { level: 1 }).first();
+    await expect(site.locator('[data-blok-uid="1-hero"]')).toHaveCount(1);
+
+    await sendStory(site, getStory({ title: 'Typed title', title__i18n__sv: 'Typed title' }));
+    expect(await title.textContent()).toBe('Typed title');
+    await expect(site.locator('[data-blok-uid="1-hero"]')).toHaveCount(1);
+  });
+});
+
+test('data that Storyblok sends itself is kept, and shows in no CMS bar', async ({ page }) => {
+  const { site } = await openVisualEditor(page, '/');
+  const editable = '<!--#storyblok#{"name": "hero", "space": "1", "uid": "hero", "id": "99"}-->';
+
+  await sendStory(site, getStory({ _editable: editable }));
+  await expect(site.locator('[data-blok-uid="99-hero"]')).toHaveCount(1);
+  await site.getByRole('button', { name: TEXTS.en.cms.show }).click();
+  await expect(site.locator('main')).toContainText(TEXTS.en.cms.block);
+  await expect(site.locator('main')).not.toContainText('_editable');
 });
