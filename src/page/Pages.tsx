@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import { StoryblokComponent, useStoryblokState } from '@storyblok/react';
+import { StoryblokComponent } from '@storyblok/react';
 
 import Seo from '@/components/Seo/Seo';
 import { BRAND_NAME } from '@/configs/const';
+import useLiveStory from '@/hooks/useLiveStory';
 import Consoler from '@/services/consoler';
 import getHeadTitleResolver from '@/tools/getHeadTitleResolver';
 import { PagePropType } from '@/types/PagePropType';
@@ -11,7 +12,7 @@ const Pages = (props: PagePropType) => {
   try {
     const { hasAssistant, story, storyKey, year } = props;
 
-    const storyBlok = useStoryblokState(story);
+    const storyBlok = useLiveStory(story);
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
     const headTitle = getHeadTitleResolver({ pageProps: props });
 
