@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "next lint --dir src --dir e2e",
     "storyblok:setup": "node scripts/storyblok-setup/index.mjs",
+    "storyblok:translate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/storyblok-translate/index.mjs",
     "storyblok:types": "node scripts/storyblok-types/index.mjs",
     "test:e2e": "playwright test",
     "postinstall": "husky install",
