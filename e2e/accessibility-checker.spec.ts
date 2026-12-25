@@ -118,14 +118,17 @@ test('the server HTML has no editor data', async ({ request }) => {
   expect(await (await request.get('/')).text()).not.toContain('data-blok');
 });
 
-['/', '/sv/home'].forEach((path) => {
+[
+  { path: '/', text: 'Typed title' },
+  { path: '/sv/home', text: 'Ny rubrik' }
+].forEach(({ path, text }) => {
   test(`typed text stays on ${path}, and keeps its block`, async ({ page }) => {
     const { site } = await openVisualEditor(page, path);
     const title = site.getByRole('heading', { level: 1 }).first();
     await expect(site.locator('[data-blok-uid="1-hero"]')).toHaveCount(1);
 
-    await sendStory(site, getStory({ title: 'Typed title', title__i18n__sv: 'Typed title' }));
-    expect(await title.textContent()).toBe('Typed title');
+    await sendStory(site, getStory({ title: 'Typed title', title__i18n__sv: 'Ny rubrik' }));
+    expect(await title.textContent()).toBe(text);
     await expect(site.locator('[data-blok-uid="1-hero"]')).toHaveCount(1);
   });
 });
