@@ -154,6 +154,39 @@ test('typing works after moving to another page in the preview', async ({ page }
   await expect(site.locator('#storyblok-bridge-stylesheet')).toHaveCount(1);
 });
 
+test('a page left while the bridge loads never starts it', async ({ page }) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const requested = new Promise<void>((resolve) => {
+    page.route('**/_next/static/**/*.js', async (route) => {
+      const response = await route.fetch();
+      if ((await response.text()).includes(BRIDGE_CODE)) {
+        resolve();
+        await released;
+      }
+      await route.fulfill({ response });
+    });
+  });
+  const { site } = await openVisualEditor(page, '/', { hasBridge: false });
+  await requested;
+
+  // Without the editor's parameters, so the new page starts no bridge either
+  await site.evaluate(() => {
+    const { next } = window as unknown as { next: { router: { push: (url: string) => Promise<boolean> } } };
+
+    return next.router.push('/own-titles');
+  });
+  await expect(site.getByRole('heading', { level: 1 }).first()).toHaveText(ownTitles.content.body[0].title ?? '');
+  const loaded = page.waitForEvent('requestfinished', (request) => request.url().includes('/_next/static/'));
+  release();
+  await loaded;
+  await site.waitForTimeout(500);
+
+  await expect(site.locator('#storyblok-bridge-stylesheet')).toHaveCount(0);
+});
+
 test.describe('when the bridge cannot load', () => {
   // The failed file is an error in the console
   test.use({ expectErrorPage: true });
