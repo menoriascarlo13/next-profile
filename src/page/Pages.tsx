@@ -32,9 +32,11 @@ const Pages = (props: PagePropType) => {
 
     return (
       <>
-        <Seo story={storyBlok} title={headTitle} />
+        <Seo slug={slug} story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
-        {haveStoryblokComponents && <StoryblokComponent blok={storyBlok?.content} hasAssistant={hasAssistant} />}
+        {haveStoryblokComponents && (
+          <StoryblokComponent blok={storyBlok?.content} hasAssistant={hasAssistant} slug={slug} />
+        )}
         <footer className='section-frame pb-8 pt-12 text-base md:pb-10 md:pt-[72px]'>
           © {year} {BRAND_NAME}
         </footer>

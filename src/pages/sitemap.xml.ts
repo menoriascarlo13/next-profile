@@ -14,17 +14,25 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   if (!SITE_URL) return { notFound: true };
 
   const pages = await sitemapData();
-  const urls = pages.map(({ lastModified, path }) => {
-    const address = escapeXml(new URL(path, SITE_URL).href);
+  const getAddress = (path: string) => escapeXml(new URL(path, SITE_URL).href);
+  const urls = pages.map(({ alternates, lastModified, path }) => {
+    const links = alternates.map(
+      (item) => `<xhtml:link rel="alternate" hreflang="${item.language}" href="${getAddress(item.path)}"/>`
+    );
 
-    return `<url><loc>${address}</loc>${lastModified ? `<lastmod>${lastModified}</lastmod>` : ''}</url>`;
+    return [
+      `<url><loc>${getAddress(path)}</loc>`,
+      lastModified ? `<lastmod>${lastModified}</lastmod>` : '',
+      ...links,
+      '</url>'
+    ].join('');
   });
 
   // New pages appear after about an hour. Set after loading, so a failure is never cached.
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.end(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join(
       '\n'
     )}\n</urlset>\n`
   );

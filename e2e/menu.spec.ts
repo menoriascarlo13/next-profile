@@ -56,7 +56,8 @@ test('menu leaves out sections that are missing or empty', async ({ isMobile, pa
   await page.goto('/empty');
   await expect(getName(page)).toBeVisible();
   await expect(getMenu(page)).toHaveCount(0);
-  await expect(getMenuButton(page)).toHaveCount(0);
+  // The drawer then only holds the languages
+  await expect(getMenuButton(page)).toBeVisible({ visible: isMobile });
 });
 
 test('menu links are at least 44px high', async ({ isMobile, page }) => {
@@ -76,6 +77,7 @@ test('menu links are at least 44px high', async ({ isMobile, page }) => {
     test.use({ viewport: { height: 850, width } });
 
     const isPhone = width < 768;
+    const hasDrawer = width < 1024;
     const [high, small] = isPhone ? [74, 52] : [87, 56];
 
     test('the bar stays on screen and shrinks without moving the page', async ({ page }) => {
@@ -116,7 +118,7 @@ test('menu links are at least 44px high', async ({ isMobile, page }) => {
       // eslint-disable-next-line no-restricted-syntax -- one after the other
       for (const label of LABELS) {
         // eslint-disable-next-line no-await-in-loop
-        await openMenu(page, isPhone);
+        await openMenu(page, hasDrawer);
         // eslint-disable-next-line no-await-in-loop
         await getMenu(page).getByRole('link', { name: label }).click();
         const section = page.getByRole('region', { exact: true, name: label });
@@ -200,7 +202,7 @@ test('the menu marks the section on screen', async ({ isMobile, page }) => {
   await page.goto('/');
   const getCurrent = () =>
     page
-      .locator(isMobile ? '.menu-drawer nav a' : '.menu-bar nav a')
+      .locator(isMobile ? '.menu-drawer nav a[href^="#"]' : '.menu-bar nav a[href^="#"]')
       .evaluateAll((links) => links.filter((link) => link.ariaCurrent).map((link) => link.textContent));
   const show = (selector: string) =>
     page.locator(selector).evaluate((element) => {
@@ -219,7 +221,7 @@ test('the menu marks the section on screen', async ({ isMobile, page }) => {
   await scrollTo(page, 100_000);
   await expect.poll(getCurrent).toEqual(['Contact']);
 
-  const link = page.locator(isMobile ? '.menu-drawer nav a' : '.menu-bar nav a').last();
+  const link = page.locator(isMobile ? '.menu-drawer nav a[href^="#"]' : '.menu-bar nav a[href^="#"]').last();
   await expect(link).toHaveAttribute('aria-current', 'location');
   if (isMobile) {
     await expect(link).toHaveCSS('color', 'rgb(255, 181, 46)');

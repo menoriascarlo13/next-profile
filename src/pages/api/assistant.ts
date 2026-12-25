@@ -1,6 +1,5 @@
 import '@/services/storyblok';
 
-import { getStoryblokApi } from '@storyblok/react';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import askClaude from '@/assistant/askClaude';
@@ -8,6 +7,8 @@ import getStoryText from '@/assistant/getStoryText';
 import rateLimit from '@/assistant/rateLimit';
 import { MAX_QUESTION_LENGTH } from '@/configs/assistant';
 import { HOME_PAGE } from '@/configs/const';
+import { DEFAULT_LANGUAGE, isLanguage, LanguageType } from '@/configs/languages';
+import loadStory from '@/custom-data/loadStory';
 import Consoler from '@/services/consoler';
 
 type ResponseType = { answer: string } | { error: string };
@@ -34,11 +35,11 @@ const getVisitor = ({ headers, socket }: NextApiRequest): string =>
   socket.remoteAddress ||
   'unknown';
 
-const getPageText = async (): Promise<string> => {
+const getPageText = async (language: LanguageType): Promise<string> => {
   // Always the published page, in development too: drafts are not public
-  const { data } = await getStoryblokApi().get(`cdn/stories/${HOME_PAGE}`, { cv: Date.now(), version: 'published' });
+  const { content } = await loadStory({ language, slug: HOME_PAGE, version: 'published' });
 
-  return getStoryText(data.story.content?.body);
+  return getStoryText(content?.body);
 };
 
 const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) => {
@@ -56,6 +57,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) 
   const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
   if (!question || question.length > MAX_QUESTION_LENGTH) return res.status(400).json({ error: 'Invalid question' });
 
+  const { language = DEFAULT_LANGUAGE } = req.body;
+  if (!isLanguage(language)) return res.status(400).json({ error: 'Invalid language' });
+
   const waitSeconds = rateLimit(getVisitor(req));
   if (waitSeconds > 0) {
     res.setHeader('Retry-After', waitSeconds);
@@ -63,7 +67,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) 
   }
 
   try {
-    return res.status(200).json({ answer: await askClaude({ apiKey, pageText: await getPageText(), question }) });
+    const pageText = await getPageText(language);
+
+    return res.status(200).json({ answer: await askClaude({ apiKey, language, pageText, question }) });
   } catch (error) {
     const { message, name, status } = (error ?? {}) as { message?: string; name?: string; status?: number };
     // The question is left out, since visitors can type private details

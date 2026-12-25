@@ -50,11 +50,11 @@ const tl: TextsType = {
     language: 'Wika',
     links: {
       assistant: 'Magtanong',
-      certificates: 'Mga sertipiko',
+      certificates: 'Sertipiko',
       contact: 'Kontak',
-      projects: 'Mga gawa',
-      services: 'Mga serbisyo',
-      showcase: 'Mga kasanayan'
+      projects: 'Gawa',
+      services: 'Serbisyo',
+      showcase: 'Kasanayan'
     },
     main: 'Pangunahing menu',
     open: 'Menu'

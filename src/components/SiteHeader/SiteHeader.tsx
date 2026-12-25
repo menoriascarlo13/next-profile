@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 
+import LanguageSwitcher from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
@@ -14,9 +15,10 @@ type SiteHeaderPropsType = {
   items: MenuItemType[];
   /** Its children are the sections that the menu follows. */
   mainRef: RefObject<HTMLElement>;
+  slug: string;
 };
 
-const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
+const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType) => {
   const [isSmall, setIsSmall] = useState(false);
   const [status, setStatus] = useState<DrawerStatusType>('closed');
   const { menu } = useTexts();
@@ -47,7 +49,7 @@ const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
       <header className='menu-header font-semibold text-lilac'>
         <div
           ref={barRef}
-          className='menu-bar section-frame flex items-center justify-between gap-x-8 max-md:select-none'
+          className='menu-bar section-frame flex items-center justify-between gap-x-8 max-lg:select-none'
           data-small={isSmall ? '' : undefined}
         >
           <a
@@ -58,20 +60,20 @@ const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
           >
             {SITE_NAME}
           </a>
-          {items.length > 0 && (
-            <>
-              <button
-                ref={menuButtonRef}
-                aria-expanded={status === 'open' || status === 'dragging'}
-                aria-haspopup='dialog'
-                className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 md:hidden'
-                onClick={() => setStatus('opening')}
-                type='button'
-              >
-                {menu.open}
-              </button>
-              <nav aria-label={menu.main} className='hidden md:block'>
-                <ul className='flex gap-x-7'>
+          <button
+            ref={menuButtonRef}
+            aria-expanded={status === 'open' || status === 'dragging'}
+            aria-haspopup='dialog'
+            className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 lg:hidden'
+            onClick={() => setStatus('opening')}
+            type='button'
+          >
+            {menu.open}
+          </button>
+          <div className='hidden items-center gap-x-6 lg:flex'>
+            {items.length > 0 && (
+              <nav aria-label={menu.main}>
+                <ul className='flex gap-x-5 xl:gap-x-7'>
                   {items.map(({ anchor, label }) => (
                     <li key={anchor}>
                       <a
@@ -87,20 +89,20 @@ const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
                   ))}
                 </ul>
               </nav>
-            </>
-          )}
+            )}
+            <LanguageSwitcher isShort slug={slug} />
+          </div>
         </div>
-        {items.length > 0 && (
-          <MenuDrawer
-            barRef={barRef}
-            contactLinks={contactLinks}
-            currentAnchor={currentAnchor}
-            items={items}
-            menuButtonRef={menuButtonRef}
-            setStatus={setStatus}
-            status={status}
-          />
-        )}
+        <MenuDrawer
+          barRef={barRef}
+          contactLinks={contactLinks}
+          currentAnchor={currentAnchor}
+          items={items}
+          menuButtonRef={menuButtonRef}
+          setStatus={setStatus}
+          slug={slug}
+          status={status}
+        />
       </header>
     </>
   );

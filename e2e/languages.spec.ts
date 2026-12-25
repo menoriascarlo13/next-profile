@@ -1,3 +1,6 @@
+import type { Locator, Page } from '@playwright/test';
+
+import { getPath, LanguageType } from '../src/configs/languages';
 import { TEXTS } from '../src/configs/texts';
 import { expect, test } from './support/test';
 
@@ -69,7 +72,7 @@ const TRANSLATED = [
   {
     close: 'Isara',
     code: 'tl',
-    links: ['Mga serbisyo', 'Mga gawa', 'Mga kasanayan', 'Magtanong', 'Mga sertipiko', 'Kontak'],
+    links: ['Serbisyo', 'Gawa', 'Kasanayan', 'Magtanong', 'Sertipiko', 'Kontak'],
     menu: 'Menu',
     notFound: '404 - Hindi nahanap ang pahina'
   }
@@ -161,4 +164,123 @@ test('publishing in Storyblok refreshes every language', async ({ request }) => 
   const response = await request.get('/api/storyblok-revalidate');
 
   expect(await response.text()).toBe('Success!');
+});
+
+const LANGUAGE_NAMES = { en: 'Language', sv: 'Språk', tl: 'Wika' } as const;
+
+// In the bar on wide screens and in the drawer on phones
+const openSwitcher = async (page: Page, code: LanguageType = 'en') => {
+  const menuButton = page.getByRole('button', { exact: true, name: TEXTS[code].menu.open });
+  if (await menuButton.isVisible()) await menuButton.click();
+
+  return page.getByRole('navigation', { name: LANGUAGE_NAMES[code] }).getByRole('link');
+};
+
+const getAttributes = (links: Locator, name: string) =>
+  links.evaluateAll((all, attribute) => all.map((link) => link.getAttribute(attribute)), name);
+
+test.describe('language switcher', () => {
+  test('links to the page in every language and marks the current one', async ({ page }) => {
+    await page.goto('/sv');
+    const links = await openSwitcher(page, 'sv');
+
+    await expect(links).toHaveCount(3);
+    expect(await getAttributes(links, 'href')).toEqual(['/', '/sv', '/tl']);
+    expect(await getAttributes(links, 'hreflang')).toEqual(['en', 'sv', 'tl']);
+    expect(await getAttributes(links, 'lang')).toEqual(['en', 'sv', 'tl']);
+    expect(await getAttributes(links, 'aria-current')).toEqual([null, 'true', null]);
+  });
+
+  test('a click changes the language', async ({ page }) => {
+    await page.goto('/');
+    await (await openSwitcher(page)).filter({ hasText: /SV|Svenska/ }).click();
+
+    await expect(page).toHaveURL('/sv');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sv');
+  });
+
+  test('works by keyboard', async ({ page }) => {
+    await page.goto('/');
+    await (await openSwitcher(page)).last().focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL('/tl');
+  });
+
+  test('its links are at least 44px in both directions and have full names', async ({ isMobile, page }) => {
+    await page.goto('/');
+    const links = await openSwitcher(page);
+    const sizes = await links.evaluateAll((all) =>
+      all.map((link) => [link.getBoundingClientRect().width, link.getBoundingClientRect().height])
+    );
+
+    expect(sizes).toHaveLength(3);
+    sizes.flat().forEach((size) => expect(size).toBeGreaterThanOrEqual(44));
+    await expect(links.nth(1)).toHaveAccessibleName(isMobile ? 'Svenska' : 'SV, Svenska');
+  });
+
+  test('a page in English only leads to the translated homepages', async ({ page }) => {
+    await page.goto('/work/project');
+
+    expect(await getAttributes(await openSwitcher(page), 'href')).toEqual(['/work/project', '/sv', '/tl']);
+  });
+});
+
+(['en', 'sv', 'tl'] as const).forEach((code) => {
+  [320, 768, 1024, 1280].forEach((width) => {
+    test(`the bar in ${code} fits on one line at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ height: 800, width });
+      await page.goto(getPath('home', code));
+      const tops = await page.locator('.menu-bar :is(a, button):visible').evaluateAll((all) =>
+        all.map((link) => {
+          const { height, right, top } = link.getBoundingClientRect();
+          return { center: Math.round(top + height / 2), isInside: right <= window.innerWidth };
+        })
+      );
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(tops.length).toBeGreaterThan(1);
+      tops.forEach(({ center, isInside }) => {
+        expect(isInside).toBe(true);
+        expect(Math.abs(center - tops[0].center)).toBeLessThanOrEqual(1);
+      });
+      // Nothing runs into its neighbour either
+      const overlaps = await page.locator('.menu-bar').evaluate((bar) => bar.scrollWidth > bar.clientWidth);
+      expect(overlaps).toBe(false);
+    });
+  });
+});
+
+const ALTERNATES = [
+  ['en', 'https://example.test/'],
+  ['sv', 'https://example.test/sv'],
+  ['tl', 'https://example.test/tl'],
+  ['x-default', 'https://example.test/']
+];
+
+const getAlternates = (page: Page) =>
+  page
+    .locator('link[rel="alternate"][hreflang]')
+    .evaluateAll((links) => links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')]));
+
+[
+  { address: 'https://example.test/', locale: 'en_US', path: '/' },
+  { address: 'https://example.test/sv', locale: 'sv_SE', path: '/sv' },
+  { address: 'https://example.test/sv', locale: 'sv_SE', path: '/sv/home' },
+  { address: 'https://example.test/tl', locale: 'tl_PH', path: '/tl' }
+].forEach(({ address, locale, path }) => {
+  test(`${path} tells search engines about its language`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', address);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', address);
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', locale);
+    expect(await getAlternates(page)).toEqual(ALTERNATES);
+  });
+});
+
+test('a page in English only has no other languages for search engines', async ({ page }) => {
+  await page.goto('/work/project');
+
+  expect(await getAlternates(page)).toEqual([]);
 });

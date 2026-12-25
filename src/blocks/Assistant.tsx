@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { ASSISTANT_ENDPOINT, MAX_QUESTION_LENGTH } from '@/configs/assistant';
+import useLanguage from '@/hooks/useLanguage';
 import useTexts from '@/hooks/useTexts';
 import getEditable from '@/tools/getEditable';
 import getTiming from '@/tools/getTiming';
@@ -13,6 +14,7 @@ type ExchangeType = {
 };
 
 const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) => {
+  const language = useLanguage();
   const { assistant: texts } = useTexts();
   const [question, setQuestion] = useState('');
   const [exchange, setExchange] = useState<ExchangeType | null>(null);
@@ -43,7 +45,7 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
 
     try {
       const response = await fetch(ASSISTANT_ENDPOINT, {
-        body: JSON.stringify({ question: nextQuestion }),
+        body: JSON.stringify({ language, question: nextQuestion }),
         headers: { 'Content-Type': 'application/json' },
         method: 'POST'
       });

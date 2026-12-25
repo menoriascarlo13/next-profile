@@ -26,6 +26,7 @@ import { PageBlok } from '@/types/storyblok/components';
 type PagePropsType = {
   blok: PageBlok;
   hasAssistant?: boolean;
+  slug: string;
 };
 
 // A heading block shares one section with the block after it, even with spacers in between
@@ -67,7 +68,7 @@ const getSections = (body: SectionBlokType[], labels: TextsType['menu']['links']
   });
 };
 
-const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
+const Page = ({ blok, hasAssistant = false, slug }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const texts = useTexts();
@@ -85,6 +86,7 @@ const Page = ({ blok, hasAssistant = false }: PagePropsType) => {
         contactLinks={contactLinks}
         items={sections.flatMap(({ menuItem }) => menuItem ?? [])}
         mainRef={mainRef}
+        slug={slug}
       />
       <main ref={mainRef} {...getEditable(blok)}>
         {sections.map((section) => {

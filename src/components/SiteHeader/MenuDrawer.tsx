@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { MouseEvent, RefObject, useEffect, useRef, useState } from 'react';
 
+import LanguageSwitcher from '@/components/LanguageSwitcher/LanguageSwitcher';
 import LinkButton from '@/components/LinkButton/LinkButton';
 import { MenuItemType, WIDE_SCREEN } from '@/configs/menu';
 import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
@@ -18,6 +19,7 @@ type MenuDrawerPropsType = {
   items: MenuItemType[];
   menuButtonRef: RefObject<HTMLButtonElement>;
   setStatus: (status: DrawerStatusType) => void;
+  slug: string;
   status: DrawerStatusType;
 };
 
@@ -34,6 +36,7 @@ const MenuDrawer = ({
   items,
   menuButtonRef,
   setStatus,
+  slug,
   status
 }: MenuDrawerPropsType) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -138,26 +141,31 @@ const MenuDrawer = ({
           >
             {menu.close}
           </button>
-          <nav aria-label={menu.main} className='mb-7 mt-5'>
-            <ul>
-              {items.map(({ anchor, label }, index) => (
-                <li key={anchor} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>
-                  <a
-                    aria-current={anchor === currentAnchor ? 'location' : undefined}
-                    className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
-                    href={`#${anchor}`}
-                    onClick={(event) => followLink(anchor, event)}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {items.length > 0 && (
+            <nav aria-label={menu.main} className='mt-5'>
+              <ul>
+                {items.map(({ anchor, label }, index) => (
+                  <li key={anchor} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>
+                    <a
+                      aria-current={anchor === currentAnchor ? 'location' : undefined}
+                      className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
+                      href={`#${anchor}`}
+                      onClick={(event) => followLink(anchor, event)}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <div className={clsx('mb-7 mt-4', !hasDragged && 'menu-item')} style={getItemTiming(items.length)}>
+            <LanguageSwitcher slug={slug} />
+          </div>
           {contactLinks.length > 0 && (
             <div
               className={clsx('mt-auto flex flex-col gap-2.5', !hasDragged && 'menu-item')}
-              style={getItemTiming(items.length)}
+              style={getItemTiming(items.length + 1)}
             >
               {contactLinks.map(({ _uid, href, label, variant }) => (
                 <LinkButton key={_uid} href={href} label={label} variant={variant} />

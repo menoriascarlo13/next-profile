@@ -20,8 +20,26 @@ test.describe('sitemap.xml', () => {
   test('lists the home page at the root address with its publish date', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
 
-    expect(xml).toContain('<url><loc>https://example.test/</loc><lastmod>2026-03-12T05:49:38.908Z</lastmod></url>');
+    expect(xml).toContain('<url><loc>https://example.test/</loc><lastmod>2026-03-12T05:49:38.908Z</lastmod>');
     expect(xml).not.toContain('https://example.test/home<');
+  });
+
+  test('lists each language of a translated page with all its versions', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const versions = [
+      '<xhtml:link rel="alternate" hreflang="en" href="https://example.test/"/>',
+      '<xhtml:link rel="alternate" hreflang="sv" href="https://example.test/sv"/>',
+      '<xhtml:link rel="alternate" hreflang="tl" href="https://example.test/tl"/>',
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://example.test/"/>'
+    ].join('');
+
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    ['', 'sv', 'tl'].forEach((path) => {
+      expect(xml).toContain(
+        `<url><loc>https://example.test/${path}</loc><lastmod>2026-03-12T05:49:38.908Z</lastmod>${versions}</url>`
+      );
+    });
+    expect(xml).not.toContain('/sv/work/project');
   });
 
   test('lists nested pages, without a date when there is none', async ({ request }) => {

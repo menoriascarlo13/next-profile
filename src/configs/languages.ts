@@ -24,3 +24,13 @@ export const getPath = (slug: string, language: LanguageType = DEFAULT_LANGUAGE)
 
   return `/${parts.filter(Boolean).join('/')}`;
 };
+
+/** The versions of a page for search engines. Empty when it exists in English only. */
+export const getAlternates = (slug: string): { language: string; path: string }[] =>
+  isTranslated(slug)
+    ? [
+        ...LANGUAGES.map(({ code }) => ({ language: code, path: getPath(slug, code) })),
+        // For everyone else
+        { language: 'x-default', path: getPath(slug) }
+      ]
+    : [];
