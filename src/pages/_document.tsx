@@ -1,7 +1,8 @@
 import { Head, Html, Main, NextScript } from 'next/document';
 
 const Document = () => (
-  <Html lang='en'>
+  // Next.js sets the language from the address
+  <Html>
     <Head />
     <Main />
     <NextScript />

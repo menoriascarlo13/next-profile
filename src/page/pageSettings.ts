@@ -1,8 +1,8 @@
 import storyblokData from '@/custom-data/storyblokData';
 import { StoryblokDataProps } from '@/types/Storyblok';
 
-const pageSettings = async ({ query }: StoryblokDataProps) => {
-  const { key, story } = await storyblokData({ query });
+const pageSettings = async ({ language, query }: StoryblokDataProps) => {
+  const { key, story } = await storyblokData({ language, query });
 
   return {
     key,

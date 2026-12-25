@@ -68,7 +68,7 @@ const useLanguage: () => LanguageType; // from useRouter().locale, DEFAULT_LANGU
 // storyblokData and pageSettings take { language, query }
 ```
 
-- [ ] **Step 1:** Run `npm run build` and write the "First Load JS" of `/[[...slug]]` in this plan.
+- [x] **Step 1:** Baseline "First Load JS" of `/[[...slug]]`: 116 kB.
 - [ ] **Step 2:** Make the fake server support `language`: for each `<field>__i18n__<code>` key use a non-empty value as the field, drop all such keys, and prefix `full_slug` with `<code>/`. An emptied translation is an empty text. Any language but `sv` returns the English story, as Storyblok does.
 - [ ] **Step 3:** In `home.json`, add `sv` texts written as `<English> (sv)` for every translated field in the spec's table, and put `<English> (tl)` in `e2e/content/translations/tl.json`, which the tests build with instead of the real file. Exceptions: `services.title` has none, and `projects.title__i18n__sv` is `''`.
 - [ ] **Step 4:** Write the failing tests in `languages.spec.ts`:

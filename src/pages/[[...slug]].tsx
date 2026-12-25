@@ -2,9 +2,12 @@ import '@/services/storyblok';
 
 import type { GetStaticProps } from 'next';
 
+import { HOME_PAGE } from '@/configs/const';
+import { DEFAULT_LANGUAGE, isLanguage, isTranslated } from '@/configs/languages';
 import Pages from '@/page/Pages';
 import pageSettings from '@/page/pageSettings';
 import isObject from '@/tools/isObject';
+import parseSlug from '@/tools/parseSlug';
 import { PagePropType } from '@/types/PagePropType';
 
 export const getStaticPaths = async () => ({
@@ -12,10 +15,9 @@ export const getStaticPaths = async () => ({
   paths: []
 });
 
-export const getStaticProps: GetStaticProps<PagePropType> = async ({ params }) => {
-  const { key, story } = await pageSettings({
-    query: params
-  });
+export const getStaticProps: GetStaticProps<PagePropType> = async ({ locale, params }) => {
+  const language = isLanguage(locale) ? locale : DEFAULT_LANGUAGE;
+  const { key, story } = await pageSettings({ language, query: params });
 
   if (Number(key) === 404) {
     // Re-check after a minute so a page published later at this URL can appear
@@ -29,6 +31,11 @@ export const getStaticProps: GetStaticProps<PagePropType> = async ({ params }) =
   // Throwing keeps the last good page cached instead of replacing it with an empty one.
   if (!story || !isObject(story.content)) {
     throw new Error(`Unable to load Storyblok story (status: ${key})`);
+  }
+
+  // Checked after the story, so an outage stays an error
+  if (language !== DEFAULT_LANGUAGE && !isTranslated(parseSlug(params?.slug, { defaultSlug: HOME_PAGE }))) {
+    return { notFound: true, revalidate: 60 };
   }
 
   return {
