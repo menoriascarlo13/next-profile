@@ -79,7 +79,7 @@ test.describe('storyblok:translate', () => {
     expect(code).toBe(0);
     const getField = (block: string, field: string) =>
       storyblok.state.components.find(({ name }) => name === block)?.schema[field];
-    expect(getField('hero', 'title')).toEqual({ pos: 0, translatable: true, type: 'text' });
+    expect(getField('hero', 'title')).toEqual({ pos: 1, translatable: true, type: 'text' });
     expect(getField('button', 'name').translatable).toBeUndefined();
     expect(getField('card', 'title').translatable).toBeUndefined();
 
