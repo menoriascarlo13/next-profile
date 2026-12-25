@@ -1,13 +1,18 @@
+import type { TextsType } from '@/configs/texts';
 import { BlokImageType, BlokLinkType, SectionBlokType, SectionByNameType, SectionNameType } from '@/types/Blok';
+
+type LabelsType = TextsType['menu']['links'];
 
 type MenuBlockType<Blok extends SectionBlokType> = {
   anchor: string;
   /** Whether the block has something to show, so the menu never links to an empty section. */
   hasContent: (blok: Blok) => boolean;
-  label: string;
 };
 
-export type MenuItemType = Pick<MenuBlockType<SectionBlokType>, 'anchor' | 'label'>;
+export type MenuItemType = {
+  anchor: string;
+  label: string;
+};
 
 export const SITE_NAME = 'Carlo Menorias';
 
@@ -23,45 +28,43 @@ const hasQuestions = ({ suggestions, title }: SectionByNameType<'assistant'>) =>
 
 const hasUrl = ({ url }: { url?: BlokLinkType }) => Boolean(url?.cached_url || url?.email);
 
-// Keyed by block name. The menu follows the order of the blocks on the page.
-const MENU: { [Name in SectionNameType]?: MenuBlockType<SectionByNameType<Name>> } = {
+// Keyed by block name. The menu follows the order of the blocks on the page. The names are in src/configs/texts.
+const MENU: { [Name in keyof LabelsType & SectionNameType]: MenuBlockType<SectionByNameType<Name>> } = {
   assistant: {
     anchor: 'ask',
-    hasContent: hasQuestions,
-    label: 'Ask'
+    hasContent: hasQuestions
   },
   certificates: {
     anchor: 'certificates',
-    hasContent: ({ certificate }) => Boolean(certificate?.length),
-    label: 'Certificates'
+    hasContent: ({ certificate }) => Boolean(certificate?.length)
   },
   contact: {
     anchor: 'contact',
     hasContent: ({ button, description, socials, title }) =>
-      Boolean(title || description || button?.some(hasUrl) || socials?.some(hasUrl)),
-    label: 'Contact'
+      Boolean(title || description || button?.some(hasUrl) || socials?.some(hasUrl))
   },
   projects: {
     anchor: 'work',
-    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage)),
-    label: 'Work'
+    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage))
   },
   services: {
     anchor: 'services',
-    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage)),
-    label: 'Services'
+    hasContent: ({ items }) => Boolean(items?.some(hasTitleOrImage))
   },
   // Only the showcase with icons lists skills
   showcase: {
     anchor: 'skills',
-    hasContent: ({ icons }) => Boolean(icons?.some(({ filename }) => filename)),
-    label: 'Skills'
+    hasContent: ({ icons }) => Boolean(icons?.some(({ filename }) => filename))
   }
 };
 
-export const getMenuItem = (blok: SectionBlokType): MenuItemType | undefined => {
-  // Found by the block's own name, so it always takes this block
-  const item = MENU[blok.component] as MenuBlockType<SectionBlokType> | undefined;
+const hasLabel = (name: string, labels: LabelsType): name is keyof LabelsType => name in labels;
 
-  return item?.hasContent(blok) ? { anchor: item.anchor, label: item.label } : undefined;
+export const getMenuItem = (blok: SectionBlokType, labels: LabelsType): MenuItemType | undefined => {
+  const { component } = blok;
+  if (!hasLabel(component, labels)) return undefined;
+  // Found by the block's own name, so it always takes this block
+  const { anchor, hasContent } = MENU[component] as MenuBlockType<SectionBlokType>;
+
+  return hasContent(blok) ? { anchor, label: labels[component] } : undefined;
 };

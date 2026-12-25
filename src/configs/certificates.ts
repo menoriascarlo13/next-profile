@@ -4,6 +4,7 @@ export type CertificateFilterType = {
   label: string;
 };
 
+/** Only a value. What visitors see is in src/configs/texts. */
 export const ALL_FILTER = 'All';
 
 export const CERTIFICATE_FILTERS: CertificateFilterType[] = [

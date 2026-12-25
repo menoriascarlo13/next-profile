@@ -6,6 +6,7 @@ import { MenuItemType, WIDE_SCREEN } from '@/configs/menu';
 import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
 import useDrawerDrag, { DrawerStatusType } from '@/hooks/useDrawerDrag';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useTexts from '@/hooks/useTexts';
 import { ContactLinkType } from '@/tools/getContactLinks';
 import getTiming from '@/tools/getTiming';
 import markLinkedSection from '@/tools/markLinkedSection';
@@ -43,6 +44,7 @@ const MenuDrawer = ({
   const nextFocusRef = useRef<HTMLElement | null>(null);
   // After a drag the links are already in view, so they don't enter once more
   const [hasDragged, setHasDragged] = useState(false);
+  const { menu } = useTexts();
   const isWide = useMediaQuery(WIDE_SCREEN);
 
   // Before the effect below, which needs the drawer without the position of the drag
@@ -105,7 +107,7 @@ const MenuDrawer = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label='Menu'
+      aria-label={menu.open}
       className='menu-layer text-lilac'
       data-state={status}
       onCancel={(event) => {
@@ -134,9 +136,9 @@ const MenuDrawer = ({
             onClick={close}
             type='button'
           >
-            Close
+            {menu.close}
           </button>
-          <nav aria-label='Main' className='mb-7 mt-5'>
+          <nav aria-label={menu.main} className='mb-7 mt-5'>
             <ul>
               {items.map(({ anchor, label }, index) => (
                 <li key={anchor} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>

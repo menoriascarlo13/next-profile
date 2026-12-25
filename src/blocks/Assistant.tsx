@@ -1,13 +1,11 @@
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { ASSISTANT_ENDPOINT, MAX_QUESTION_LENGTH } from '@/configs/assistant';
+import useTexts from '@/hooks/useTexts';
 import getEditable from '@/tools/getEditable';
 import getTiming from '@/tools/getTiming';
 import { BlockPropsType } from '@/types/Blok';
 import { AssistantBlok } from '@/types/storyblok/components';
-
-const ERROR = 'Sorry, that did not work. Please try again, or use the contact section below.';
-const ERROR_TOO_MANY = 'You have asked a lot of questions. Please try again in 10 minutes.';
 
 type ExchangeType = {
   answer: string;
@@ -15,6 +13,7 @@ type ExchangeType = {
 };
 
 const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) => {
+  const { assistant: texts } = useTexts();
   const [question, setQuestion] = useState('');
   const [exchange, setExchange] = useState<ExchangeType | null>(null);
   const [error, setError] = useState('');
@@ -54,10 +53,10 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
         setExchange({ answer, question: nextQuestion });
         setQuestion('');
       } else {
-        setError(response.status === 429 ? ERROR_TOO_MANY : ERROR);
+        setError(response.status === 429 ? texts.errorTooMany : texts.error);
       }
     } catch {
-      setError(ERROR);
+      setError(texts.error);
     }
     setIsWaiting(false);
   };
@@ -104,7 +103,7 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
           )}
           {isWaiting && (
             <p className='mb-4'>
-              Looking for an answer
+              {texts.waiting}
               <span className='sr-only'>…</span>
               <span aria-hidden='true' className='ml-2 inline-flex gap-[7px]'>
                 {[0, 0.15, 0.3].map((delay) => (
@@ -117,12 +116,12 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
         <form className='flex flex-col gap-3 md:flex-row' onSubmit={onSubmit}>
           <input
             aria-describedby={error ? errorId : undefined}
-            aria-label='Your question'
+            aria-label={texts.field}
             autoComplete='off'
             className='min-h-[54px] w-full min-w-0 rounded-button bg-white px-4 text-ube placeholder:text-ube/80 md:flex-1'
             maxLength={MAX_QUESTION_LENGTH}
             onChange={({ target }) => setQuestion(target.value)}
-            placeholder='Type a question'
+            placeholder={texts.placeholder}
             readOnly={isWaiting}
             type='text'
             value={question}
@@ -132,13 +131,13 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
             className='min-h-[54px] rounded-button bg-mango px-7 font-bold text-ube-dark hover:underline aria-disabled:cursor-default aria-disabled:no-underline'
             type='submit'
           >
-            Ask
+            {texts.ask}
           </button>
         </form>
         <p className='mt-3 font-semibold text-mango empty:hidden' id={errorId} role='alert'>
           {error}
         </p>
-        <p className='mt-3.5 text-base'>AI by Claude. It can be wrong, so keep private details out.</p>
+        <p className='mt-3.5 text-base'>{texts.note}</p>
       </div>
     </section>
   );

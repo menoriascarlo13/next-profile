@@ -2,19 +2,24 @@
 import { StoryblokComponent } from '@storyblok/react';
 
 import Seo from '@/components/Seo/Seo';
-import { BRAND_NAME } from '@/configs/const';
+import { BRAND_NAME, HOME_PAGE } from '@/configs/const';
 import useLiveStory from '@/hooks/useLiveStory';
+import useTexts from '@/hooks/useTexts';
 import Consoler from '@/services/consoler';
 import getHeadTitleResolver from '@/tools/getHeadTitleResolver';
+import parseSlug from '@/tools/parseSlug';
 import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { hasAssistant, story, storyKey, year } = props;
+    const { hasAssistant, params, story, storyKey, year } = props;
 
+    // Not from the story, whose address starts with the language in Swedish
+    const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
+    const { seo } = useTexts();
     const storyBlok = useLiveStory(story);
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
-    const headTitle = getHeadTitleResolver({ pageProps: props });
+    const headTitle = getHeadTitleResolver({ homeTitle: seo.title, slug, story });
 
     if (!haveStoryblokComponents) {
       Consoler({

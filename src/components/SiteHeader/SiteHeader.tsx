@@ -3,6 +3,7 @@ import { RefObject, useEffect, useRef, useState } from 'react';
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
+import useTexts from '@/hooks/useTexts';
 import { ContactLinkType } from '@/tools/getContactLinks';
 import markLinkedSection from '@/tools/markLinkedSection';
 
@@ -18,6 +19,7 @@ type SiteHeaderPropsType = {
 const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
   const [isSmall, setIsSmall] = useState(false);
   const [status, setStatus] = useState<DrawerStatusType>('closed');
+  const { menu } = useTexts();
   const markerRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -66,9 +68,9 @@ const SiteHeader = ({ contactLinks, items, mainRef }: SiteHeaderPropsType) => {
                 onClick={() => setStatus('opening')}
                 type='button'
               >
-                Menu
+                {menu.open}
               </button>
-              <nav aria-label='Main' className='hidden md:block'>
+              <nav aria-label={menu.main} className='hidden md:block'>
                 <ul className='flex gap-x-7'>
                   {items.map(({ anchor, label }) => (
                     <li key={anchor}>

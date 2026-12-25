@@ -1,6 +1,9 @@
 import { Fragment } from 'react';
 
 import { BRAND_NAME } from '@/configs/const';
+import { DEFAULT_LANGUAGE } from '@/configs/languages';
+import useLanguage from '@/hooks/useLanguage';
+import useTexts from '@/hooks/useTexts';
 import getButtons from '@/tools/getButtons';
 import getEditable from '@/tools/getEditable';
 import getTiming from '@/tools/getTiming';
@@ -16,6 +19,10 @@ const keepSlash = (title: string) => title.replace(/\s+\//g, '\u00a0/');
 
 const Hero = ({ blok }: BlockPropsType<HeroBlok>) => {
   const { intro, name, profile_image: profileImage, title } = blok;
+  const language = useLanguage();
+  const { photo } = useTexts();
+  // Storyblok holds the text of the photo in English only
+  const photoAlt = language === DEFAULT_LANGUAGE ? profileImage?.alt || BRAND_NAME : photo;
   const links = getButtons(blok.links);
   // A title such as "I'm Carlo, a frontend engineer" already says the name
   const showName = name && !title?.toLowerCase().includes(name.trim().toLowerCase());
@@ -31,7 +38,7 @@ const Hero = ({ blok }: BlockPropsType<HeroBlok>) => {
         <div className='relative h-[212px] w-[180px] shrink-0 overflow-hidden rounded-[20px] md:h-[340px] md:w-[280px] md:rounded-[28px]'>
           {/* The photo is square and fills the height of its frame, so it is drawn as wide as the frame is high */}
           <Image
-            alt={profileImage.alt || BRAND_NAME}
+            alt={photoAlt}
             className='object-cover object-[50%_30%]'
             priority
             sizes='(min-width: 768px) 340px, 212px'

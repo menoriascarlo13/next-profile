@@ -1,12 +1,15 @@
-import { BRAND_NAME, HOME_PAGE, SITE_TITLE } from '@/configs/const';
+import { BRAND_NAME, HOME_PAGE } from '@/configs/const';
 import Consoler from '@/services/consoler';
 import { PagePropType } from '@/types/PagePropType';
 
-const getHeadTitleResolver = ({ pageProps }: { pageProps: Pick<PagePropType, 'story'> }): string => {
-  try {
-    const { story } = pageProps;
+type HeadTitleType = Pick<PagePropType, 'story'> & {
+  homeTitle: string;
+  slug: string;
+};
 
-    return story.full_slug === HOME_PAGE ? SITE_TITLE : `${story.name} | ${BRAND_NAME}`;
+const getHeadTitleResolver = ({ homeTitle, slug, story }: HeadTitleType): string => {
+  try {
+    return slug === HOME_PAGE ? homeTitle : `${story.name} | ${BRAND_NAME}`;
   } catch (error) {
     Consoler({
       message: `Unable to process handling head title resolver throwing default head title instead => ${BRAND_NAME}: ${JSON.stringify(

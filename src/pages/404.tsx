@@ -1,5 +1,5 @@
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage';
 
-const Custom404 = () => <ErrorMessage title='404 - Page Not Found' />;
+const Custom404 = () => <ErrorMessage error='notFound' />;
 
 export default Custom404;
