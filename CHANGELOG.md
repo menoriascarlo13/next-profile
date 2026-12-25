@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.7.0](https://github.com/menoriascarlo13/next-profile/compare/v1.6.0...v1.7.0) (2026-12-25)
+
+### Features
+
+* add detailed drawings and a language picker ([#27](https://github.com/menoriascarlo13/next-profile/issues/27)) ([1917f9b](https://github.com/menoriascarlo13/next-profile/commit/1917f9b9b8acfa560d2151b7901b9cbc7ea1c6a8))
+
 ## [1.6.0](https://github.com/menoriascarlo13/next-profile/compare/v1.5.1...v1.6.0) (2026-12-25)
 
 ### Features
