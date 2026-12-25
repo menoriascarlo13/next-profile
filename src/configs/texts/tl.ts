@@ -11,6 +11,14 @@ const tl: TextsType = {
     placeholder: 'Mag-type ng tanong',
     waiting: 'Naghahanap ng sagot'
   },
+  blog: {
+    inEnglish: 'Nasa Ingles ang mga artikulo.',
+    kinds: {
+      project: 'Kuwento ng proyekto',
+      technical: 'Teknikal na artikulo'
+    },
+    none: 'Wala pang mga artikulo.'
+  },
   certificates: {
     all: 'Lahat',
     filter: 'Salain',

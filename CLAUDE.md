@@ -63,12 +63,13 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 
 `Page.tsx` groups the blocks into full-width sections, and `src/configs/sections.ts` sets each section's background, spacing and heading size.
 
-- An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`).
+- An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`, `article_list`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
 - A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
 - `src/configs/menu.ts` lists the menu links by block name, and `src/configs/texts/` their labels. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
+- `article_list` shows the newest articles, as many as its `limit`, or all without one. Without articles it is hidden on the homepage and says so on other pages.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The filter names are the same in every language.

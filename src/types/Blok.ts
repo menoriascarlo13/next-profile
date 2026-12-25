@@ -1,5 +1,7 @@
 import type { ISbStoryData } from '@storyblok/react';
 
+import type { ArticleCardType } from '@/tools/getArticleCard';
+
 import type { ArticleBlok, PageBlok } from './storyblok/components';
 import type { StoryblokAsset } from './storyblok/storyblok';
 
@@ -13,10 +15,14 @@ export type SectionByNameType<Name extends SectionNameType> = Extract<SectionBlo
 
 /** What `Page` passes to each section. */
 export type BlockPropsType<Blok extends SectionBlokType> = {
+  /** The newest articles, for a list of them. */
+  articles?: ArticleCardType[];
   blok: Blok;
   /** Whether a heading block stands in front of it. */
   hasHeading?: boolean;
   headingClassName?: string;
+  /** Of the page, without its language. */
+  slug?: string;
 };
 
 /** The parts of an image field that the site uses. */

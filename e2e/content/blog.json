@@ -13,6 +13,10 @@
         "component": "headline",
         "title": "Blog title",
         "paragraph": "Blog intro"
+      },
+      {
+        "_uid": "blog-articles",
+        "component": "article_list"
       }
     ]
   }

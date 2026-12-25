@@ -1,7 +1,7 @@
 import isObject from '@/tools/isObject';
 
-// Blocks whose text says nothing about Carlo's work: the chat's own example questions
-const SKIPPED_BLOCKS = ['assistant'];
+// Blocks whose text says nothing about Carlo's work: the title of the list of articles, and the chat's own questions
+const SKIPPED_BLOCKS = ['article_list', 'assistant'];
 
 const SETTINGS = ['animation', 'component', 'textPosition'];
 

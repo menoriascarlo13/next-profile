@@ -11,6 +11,14 @@ const sv: TextsType = {
     placeholder: 'Skriv en fråga',
     waiting: 'Letar efter ett svar'
   },
+  blog: {
+    inEnglish: 'Artiklarna är på engelska.',
+    kinds: {
+      project: 'Projektberättelse',
+      technical: 'Teknisk artikel'
+    },
+    none: 'Inga artiklar än.'
+  },
   certificates: {
     all: 'Alla',
     filter: 'Filtrera',

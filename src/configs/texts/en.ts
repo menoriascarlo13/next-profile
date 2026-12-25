@@ -9,6 +9,15 @@ const en = {
     placeholder: 'Type a question',
     waiting: 'Looking for an answer'
   },
+  blog: {
+    /** Shown above the list, as the articles exist in English only. */
+    inEnglish: '',
+    kinds: {
+      project: 'Project story',
+      technical: 'Technical post'
+    },
+    none: 'No articles yet.'
+  },
   certificates: {
     all: 'All',
     filter: 'Filter',

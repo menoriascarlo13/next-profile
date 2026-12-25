@@ -166,7 +166,7 @@ TRANSLATED.forEach(({ close, code, links, menu, notFound }) => {
       const own = new Set(getStrings(texts));
       const english = getStrings(TEXTS.en).filter((text) => !own.has(text));
 
-      expect(shown.filter((text) => text && english.includes(text.trim()))).toEqual([]);
+      expect(shown.filter((text) => text?.trim() && english.includes(text.trim()))).toEqual([]);
       await expect(page.locator('#services').getByText(`${texts.cms.block}: `)).toBeVisible();
     });
 

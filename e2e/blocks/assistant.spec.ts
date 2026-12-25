@@ -48,7 +48,8 @@ test.describe('in the page', () => {
     await getField(page).fill('Fail');
     await page.getByRole('button', { exact: true, name: 'Ask' }).click();
 
-    await expect(page.locator('#ask').getByRole('alert')).toContainText('Please try again');
+    // The server tries Claude twice first, which takes a while when many tests run at once
+    await expect(page.locator('#ask').getByRole('alert')).toContainText('Please try again', { timeout: 15_000 });
     await expect(getField(page)).toHaveValue('Fail');
   });
 
@@ -79,6 +80,7 @@ test.describe('API route', () => {
     expect(answer).toContain('Redirects for 11 markets');
     // Not the example questions, addresses or settings
     expect(answer).not.toContain('First question?');
+    expect(answer).not.toContain('Latest articles');
     expect(answer).not.toContain('https://');
     expect(answer).not.toContain('/400.svg');
   });

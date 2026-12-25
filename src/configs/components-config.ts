@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import ArticleList from '@/blocks/ArticleList';
 import Assistant from '@/blocks/Assistant';
 import Certificates from '@/blocks/Certificates';
 import Contact from '@/blocks/Contact';
@@ -19,6 +20,7 @@ type ComponentsType = {
 } & { page: typeof Page };
 
 const components = {
+  article_list: ArticleList,
   assistant: Assistant,
   certificates: Certificates,
   contact: Contact,

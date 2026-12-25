@@ -8,6 +8,7 @@ import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { CONTACT_BLOCK, getSection, HERO_BLOCK, SPACER_BLOCK } from '@/configs/sections';
 import usePlayOnView from '@/hooks/usePlayOnView';
 import useTexts from '@/hooks/useTexts';
+import type { ArticleCardType } from '@/tools/getArticleCard';
 import { getContactLinks } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
 import getSections, { getBody } from '@/tools/getSections';
@@ -15,6 +16,7 @@ import type { HomeType } from '@/types/PagePropType';
 import { PageBlok } from '@/types/storyblok/components';
 
 type PagePropsType = {
+  articles?: ArticleCardType[];
   blok: PageBlok;
   hasAssistant?: boolean;
   hasBlog?: boolean;
@@ -22,7 +24,7 @@ type PagePropsType = {
   slug: string;
 };
 
-const Page = ({ blok, hasAssistant = false, hasBlog = false, home = null, slug }: PagePropsType) => {
+const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = null, slug }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const texts = useTexts();
@@ -61,9 +63,11 @@ const Page = ({ blok, hasAssistant = false, hasBlog = false, home = null, slug }
                   {bloks.map((nestedBlok) => (
                     <StoryblokComponent
                       key={nestedBlok._uid}
+                      articles={articles}
                       blok={nestedBlok as SbBlokData}
                       hasHeading={hasHeading}
                       headingClassName={headingClassName}
+                      slug={slug}
                     />
                   ))}
                 </div>

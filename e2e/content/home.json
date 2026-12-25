@@ -217,6 +217,13 @@
         "title__i18n__sv": ""
       },
       {
+        "_uid": "articles",
+        "component": "article_list",
+        "title": "Latest articles",
+        "limit": "2",
+        "title__i18n__sv": "Latest articles (sv)"
+      },
+      {
         "_uid": "showcase",
         "component": "showcase",
         "title": "Showcase title",
