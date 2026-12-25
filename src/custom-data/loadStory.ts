@@ -1,6 +1,5 @@
-import { getStoryblokApi } from '@storyblok/react';
-
 import type { LanguageType } from '@/configs/languages';
+import getStoryblokClient from '@/services/storyblok';
 import { fillEmpty, translate } from '@/tools/translateStory';
 import tagalogTexts from '@/translations/tl.json';
 import type { StoryType } from '@/types/Blok';
@@ -21,7 +20,8 @@ const getTagalogTexts = (): Record<string, string> =>
  */
 const loadStory = async ({ language, slug, version }: LoadStoryType): Promise<StoryType> => {
   const load = async (params?: { language: string }): Promise<StoryType> =>
-    (await getStoryblokApi().get(`cdn/stories/${slug}`, { cv: Date.now(), version, ...params })).data.story;
+    (await getStoryblokClient().stories.get(slug, { query: { cv: Date.now(), version, ...params } })).data
+      .story as StoryType;
 
   if (language === 'sv') {
     // Storyblok falls back to English by itself, except for a translation that was emptied

@@ -32,8 +32,7 @@ const getRegisteredBlocks = () => {
   };
   visit(source);
 
-  // The page block holds all the others, so every test covers it
-  return blocks.filter((block) => block !== 'page');
+  return blocks;
 };
 
 test('every registered block has sample content and a spec', () => {

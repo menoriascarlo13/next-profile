@@ -17,7 +17,7 @@ import LinkButton from '../LinkButton/LinkButton';
 // Keeps a slash on the same line as the word before it
 const keepSlash = (title: string) => title.replace(/\s+\//g, '\u00a0/');
 
-const Hero = ({ blok }: BlockPropsType<HeroBlok>) => {
+const Hero = ({ block: blok }: BlockPropsType<HeroBlok>) => {
   const { intro, name, profile_image: profileImage, title } = blok;
   const language = useLanguage();
   const { photo } = useTexts();

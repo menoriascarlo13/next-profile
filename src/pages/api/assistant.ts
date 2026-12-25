@@ -1,5 +1,3 @@
-import '@/services/storyblok';
-
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 import askClaude from '@/assistant/askClaude';

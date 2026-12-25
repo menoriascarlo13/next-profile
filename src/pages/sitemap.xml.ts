@@ -1,5 +1,3 @@
-import '@/services/storyblok';
-
 import type { GetServerSideProps } from 'next';
 
 import { SITE_URL } from '@/configs/const';

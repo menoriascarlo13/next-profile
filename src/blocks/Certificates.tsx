@@ -49,7 +49,7 @@ const getMatches = (certificates: CardBlok[], filter: string) => {
 
 const getTransitionName = (uid: string) => `certificate-${uid.replace(/[^\w-]/g, '')}`;
 
-const Certificates = ({ blok, headingClassName }: BlockPropsType<CertificatesBlok>) => {
+const Certificates = ({ block: blok, headingClassName }: BlockPropsType<CertificatesBlok>) => {
   const certificates = blok.certificate ?? [];
   const { certificates: texts } = useTexts();
   const isDesktop = useMediaQuery('(min-width: 1280px)');

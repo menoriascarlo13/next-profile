@@ -1,4 +1,4 @@
-import { SbBlokData, storyblokEditable } from '@storyblok/react';
+import { storyblokEditable } from '@storyblok/react';
 
 type EditableBlokType = {
   _editable?: string;
@@ -6,10 +6,7 @@ type EditableBlokType = {
   component: string;
 };
 
-/**
- * The attributes that make a block clickable in the Storyblok editor. Use this instead of `storyblokEditable`, whose
- * type accepts only blocks with any field, and so none of the generated ones.
- */
-const getEditable = (blok: EditableBlokType) => storyblokEditable(blok as SbBlokData);
+/** The attributes that make a block clickable in the Storyblok editor, also for blocks inside other blocks. */
+const getEditable = (blok: EditableBlokType) => storyblokEditable(blok);
 
 export default getEditable;

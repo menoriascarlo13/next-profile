@@ -6,6 +6,8 @@ const path = require('node:path');
 const CONTENT_DIR = path.join(__dirname, '../content');
 const STORIES_PATH = '/v2/cdn/stories/';
 const PORT = 4010;
+// The real API gives at most 100 stories at a time. Fewer here, so the sitemap needs more than one page of them.
+const MAX_PER_PAGE = 5;
 
 const getStory = async (slug) => {
   const file = path.join(CONTENT_DIR, `${slug}.json`);
@@ -59,7 +61,7 @@ const getResponse = async ({ pathname, searchParams }) => {
     const { stories, total } = await getStories({
       contentType: searchParams.get('content_type'),
       page: Number(searchParams.get('page') || 1),
-      perPage: Number(searchParams.get('per_page') || 25)
+      perPage: Math.min(Number(searchParams.get('per_page') || 25), MAX_PER_PAGE)
     });
     return [200, { cv: 1, stories: stories.map((story) => getTranslation(story)) }, { total }];
   }

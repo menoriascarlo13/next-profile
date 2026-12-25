@@ -1,5 +1,3 @@
-import '@/services/storyblok';
-
 import type { GetStaticProps } from 'next';
 
 import { HOME_PAGE } from '@/configs/const';

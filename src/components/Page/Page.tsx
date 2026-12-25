@@ -1,4 +1,4 @@
-import { SbBlokData, StoryblokComponent } from '@storyblok/react';
+import type { StoryblokBlockData } from '@storyblok/react';
 import clsx from 'clsx';
 import { Fragment, useRef, useState } from 'react';
 
@@ -18,13 +18,14 @@ import {
 import type { TextsType } from '@/configs/texts';
 import usePlayOnView from '@/hooks/usePlayOnView';
 import useTexts from '@/hooks/useTexts';
+import StoryblokBlock from '@/services/storyblokBlock';
 import { getContactLinks } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
 import { SectionBlokType } from '@/types/Blok';
 import { PageBlok } from '@/types/storyblok/components';
 
 type PagePropsType = {
-  blok: PageBlok;
+  block: PageBlok;
   hasAssistant?: boolean;
   slug: string;
 };
@@ -68,7 +69,7 @@ const getSections = (body: SectionBlokType[], labels: TextsType['menu']['links']
   });
 };
 
-const Page = ({ blok, hasAssistant = false, slug }: PagePropsType) => {
+const Page = ({ block: blok, hasAssistant = false, slug }: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const texts = useTexts();
@@ -103,9 +104,9 @@ const Page = ({ blok, hasAssistant = false, slug }: PagePropsType) => {
                     .map((nestedBlok) => <CmsBar key={nestedBlok._uid} blok={nestedBlok} className={barClassName} />)}
                 <div className={clsx('section-frame empty:hidden', className)}>
                   {bloks.map((nestedBlok) => (
-                    <StoryblokComponent
+                    <StoryblokBlock
                       key={nestedBlok._uid}
-                      blok={nestedBlok as SbBlokData}
+                      block={nestedBlok as StoryblokBlockData}
                       hasHeading={hasHeading}
                       headingClassName={headingClassName}
                     />

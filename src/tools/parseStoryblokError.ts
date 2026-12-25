@@ -1,19 +1,12 @@
+import { ClientError } from '@storyblok/api-client';
+
 import { StoryblokErrorType } from '@/types/Storyblok';
 
-/**
- * storyblok-js-client rejects with an object or with that object as a JSON string, depending on its version.
- * Always return the object, so `status` stays readable (a 404 must not be treated as an outage).
- */
+/** The message and status of a failed request, so a 404 isn't treated as an outage. Other errors have no status. */
 const parseStoryblokError = (err: unknown): StoryblokErrorType => {
-  if (typeof err !== 'string') {
-    return err as StoryblokErrorType;
-  }
+  if (err instanceof ClientError) return { message: err.message, status: err.response.status };
 
-  try {
-    return JSON.parse(err) ?? { message: err };
-  } catch {
-    return { message: err };
-  }
+  return { message: err instanceof Error ? err.message : String(err) };
 };
 
 export default parseStoryblokError;

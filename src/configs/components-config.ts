@@ -10,13 +10,12 @@ import Showcase from '@/blocks/Showcase';
 import Spacer from '@/blocks/Spacer';
 import Headline from '@/components/Headline/Headline';
 import Hero from '@/components/Hero/Hero';
-import Page from '@/components/Page/Page';
 import type { BlockPropsType, SectionByNameType, SectionNameType } from '@/types/Blok';
 
 // Each name has to be a block in Storyblok, with a component that takes that block
 type ComponentsType = {
   [Name in SectionNameType]?: ComponentType<BlockPropsType<SectionByNameType<Name>>>;
-} & { page: typeof Page };
+};
 
 const components = {
   assistant: Assistant,
@@ -25,7 +24,6 @@ const components = {
   experience: Experience,
   headline: Headline,
   hero: Hero,
-  page: Page,
   projects: Projects,
   services: Services,
   showcase: Showcase,
