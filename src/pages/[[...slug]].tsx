@@ -47,7 +47,9 @@ export const getStaticProps: GetStaticProps<PagePropType> = async ({ locale, par
       storyKey: key,
       // Set here, not while rendering, so cached HTML and the browser always agree
       year: new Date().getFullYear()
-    }
+    },
+    // A backup, since Storyblok doesn't try again when refreshing a page after publishing fails
+    revalidate: 3600
   };
 };
 

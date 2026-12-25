@@ -190,9 +190,12 @@ TRANSLATED.forEach(({ close, code, links, menu, notFound }) => {
 });
 
 test('publishing in Storyblok refreshes every language', async ({ request }) => {
-  const response = await request.get('/api/storyblok-revalidate');
+  const response = await request.post('/api/storyblok-revalidate?secret=e2e-secret', {
+    data: { action: 'published', full_slug: 'home' }
+  });
 
-  expect(await response.text()).toBe('Success!');
+  expect(response.status()).toBe(200);
+  expect((await response.json()).refreshed).toEqual(expect.arrayContaining(['/', '/sv', '/tl']));
 });
 
 const LANGUAGE_NAMES = { en: 'Language', sv: 'Språk', tl: 'Wika' } as const;

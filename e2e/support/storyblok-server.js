@@ -5,9 +5,15 @@ const path = require('node:path');
 
 const CONTENT_DIR = path.join(__dirname, '../content');
 const STORIES_PATH = '/v2/cdn/stories/';
+const TEST_PATH = '/test/stories/';
 const PORT = 4010;
 
+// Stories a test saved or deleted while running, by slug. A deleted one is null.
+const changedStories = new Map();
+
 const getStory = async (slug) => {
+  if (changedStories.has(slug)) return changedStories.get(slug);
+
   const file = path.join(CONTENT_DIR, `${slug}.json`);
 
   if (!file.startsWith(CONTENT_DIR + path.sep)) return null;
@@ -47,8 +53,26 @@ const getStories = async ({ contentType, page, perPage }) => {
   return { stories: stories.slice((page - 1) * perPage, page * perPage), total: stories.length };
 };
 
-const getResponse = async ({ pathname, searchParams }) => {
+const readJson = async (req) => {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+
+  return JSON.parse(Buffer.concat(chunks).toString());
+};
+
+const changeStory = async (req, slug) => {
+  if (req.method !== 'PUT' && req.method !== 'DELETE') return [405, { error: 'Method not allowed' }];
+  changedStories.set(slug, req.method === 'PUT' ? await readJson(req) : null);
+
+  return [200, { ok: true }];
+};
+
+const getResponse = async (req) => {
+  const { pathname, searchParams } = new URL(req.url, 'http://localhost');
   if (pathname === '/health') return [200, { ok: true }];
+  if (pathname.startsWith(TEST_PATH)) {
+    return changeStory(req, decodeURIComponent(pathname.slice(TEST_PATH.length)));
+  }
   const isList = pathname === STORIES_PATH.slice(0, -1);
   if (!isList && !pathname.startsWith(STORIES_PATH)) return [404, { error: 'Not found' }];
 
@@ -79,7 +103,7 @@ createServer(async (req, res) => {
   let headers;
 
   try {
-    [status, body, headers] = await getResponse(new URL(req.url, 'http://localhost'));
+    [status, body, headers] = await getResponse(req);
   } catch (error) {
     console.error(`Unable to serve ${req.url}:`, error);
     [status, body] = [500, { error: 'Invalid test content' }];
