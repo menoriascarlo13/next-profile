@@ -66,6 +66,7 @@ test.describe('storyblok:translate', () => {
     expect(output).toContain('hero.title: "Skills" -> "Kompetens"');
     expect(output).toMatch(/No Swedish for[^]*Text without a translation/);
     expect(output).toMatch(/No Tagalog for[^]*Text without a translation/);
+    expect(output).toMatch(/Kept in Storyblok[^]*certificates.title: "Mina certifikat", not "15 certifikat"/);
     expect(output).toMatch(/Swedish not used[^]*What I do/);
     expect(output).toContain('nothing was changed');
     expect(storyblok.state.writes).toEqual([]);

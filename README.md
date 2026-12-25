@@ -31,6 +31,15 @@ The `pages/api` directory is mapped to `/api/*`. Files in this directory are tre
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Languages
+
+The homepage is in English (`/`), Swedish (`/sv`) and Tagalog (`/tl`).
+
+- **Page text:** write the English in Storyblok, and the Swedish in the translation of the same field. Tagalog is in `src/translations/tl.json`, since Storyblok's free plan has room for one extra language only.
+- **Menu, buttons and messages:** `src/configs/texts/`.
+
+`npm run storyblok:translate` shows which texts are missing or may be outdated. It changes nothing unless you add `-- --apply`. `npm run storyblok:translate -- --review` writes a page per language for a fluent reader to check.
+
 ## Testing
 
 Install the test browser once, then run the end-to-end tests. They use saved content, so no Storyblok token is needed. Stop the development server first.

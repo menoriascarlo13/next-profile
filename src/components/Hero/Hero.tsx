@@ -55,8 +55,9 @@ const Hero = ({ blok }: BlockPropsType<HeroBlok>) => {
           </p>
         )}
         {title && (
-          <h1 className='mb-0 text-balance text-[clamp(52px,8.4vw,108px)] leading-[0.95] tracking-[-0.01em] md:mb-0 md:text-[clamp(52px,8.4vw,108px)]'>
-            {/* Each word rises from behind its own edge, so the lines can break anywhere */}
+          <h1 className='mb-0 text-balance [overflow-wrap:anywhere] text-[clamp(52px,8.4vw,108px)] leading-[0.95] tracking-[-0.01em] md:mb-0 md:text-[clamp(52px,8.4vw,108px)]'>
+            {/* Each word rises from behind its own edge, so the lines can break anywhere. A word wider than the screen,
+                as in Swedish, breaks too */}
             {getTitleWords(keepSlash(title)).map(({ line, text }, index) => (
               // eslint-disable-next-line react/no-array-index-key -- a title can repeat a word
               <Fragment key={index}>

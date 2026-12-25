@@ -16,11 +16,12 @@ export const planFields = (components, fields) =>
   });
 
 /**
- * Adds the Swedish texts that are still empty. `missing` and `unused` also show English text that changed: its
- * translation is then listed under the old text only.
+ * Adds the Swedish texts that are still empty. `kept` lists the texts in Storyblok that differ from sv.json, because
+ * they were corrected there or because the English changed. `missing` and `unused` show changed English text too.
  */
 export const planTranslations = (content, fields, { sv, tl }) => {
   const changes = [];
+  const kept = [];
   const texts = new Set();
 
   const visit = (value) => {
@@ -34,7 +35,13 @@ export const planTranslations = (content, fields, { sv, tl }) => {
       texts.add(text);
 
       const key = `${field}__i18n__sv`;
-      if (blok[key]?.trim() || !sv[text]) return;
+      if (!sv[text]) return;
+      if (blok[key]?.trim()) {
+        if (blok[key] !== sv[text]) {
+          kept.push(`${blok.component}.${field}: ${JSON.stringify(blok[key])}, not ${JSON.stringify(sv[text])}`);
+        }
+        return;
+      }
       blok[key] = sv[text];
       changes.push(`${blok.component}.${field}: ${JSON.stringify(text)} -> ${JSON.stringify(sv[text])}`);
     });
@@ -49,6 +56,7 @@ export const planTranslations = (content, fields, { sv, tl }) => {
   return {
     changes,
     content: next,
+    kept,
     missing: { sv: getMissing(sv), tl: getMissing(tl) },
     unused: { sv: getUnused(sv), tl: getUnused(tl) }
   };

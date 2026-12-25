@@ -63,13 +63,17 @@ const run = async () => {
   const api = createApi({ baseUrl: BASE_URL, spaceId: SPACE_ID, token: getToken() });
   const story = await api.getStory(HOME_SLUG);
   const blocks = planFields(await api.getComponents(), fields);
-  const { changes, content, missing, unused } = planTranslations(story.content, fields, { sv: swedish, tl: tagalog });
+  const { changes, content, kept, missing, unused } = planTranslations(story.content, fields, {
+    sv: swedish,
+    tl: tagalog
+  });
 
   printList(
     'Fields to mark as translatable',
     blocks.map((block) => `${block.component.name}: ${block.changes.join(', ')}`)
   );
   printList('Homepage', changes);
+  printList('Kept in Storyblok, but different from sv.json. Check that they still fit the English', kept);
   printList('No Swedish for', missing.sv);
   printList('No Tagalog for', missing.tl);
   printList('Swedish not used', unused.sv);

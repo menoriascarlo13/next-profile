@@ -28,10 +28,8 @@ test('translated text reaches nested blocks, and certificates keep their names',
   await expect(page.locator('#certificates')).not.toContainText('Certificate 1 (tl)');
 });
 
-test('a long word breaks at its soft hyphen on a narrow phone', async ({ page }) => {
-  await page.setViewportSize({ height: 640, width: 320 });
-  await page.goto('/long-word');
-  const right = await page
+const getTitleEdge = (page: Page) =>
+  page
     .getByRole('heading', { level: 1 })
     .locator('.rise')
     .last()
@@ -41,7 +39,21 @@ test('a long word breaks at its soft hyphen on a narrow phone', async ({ page })
       return range.getBoundingClientRect().right;
     });
 
-  expect(right).toBeLessThanOrEqual(300);
+['long-word', 'unbroken-word'].forEach((slug) => {
+  test(`/${slug} keeps a long word in the headline on a narrow phone`, async ({ page }) => {
+    await page.setViewportSize({ height: 640, width: 320 });
+    await page.goto(`/${slug}`);
+
+    expect(await getTitleEdge(page)).toBeLessThanOrEqual(300);
+  });
+});
+
+test('a long word without a soft hyphen stays off the photo on a tablet', async ({ page }) => {
+  await page.setViewportSize({ height: 1024, width: 768 });
+  await page.goto('/unbroken-word');
+  const photo = await page.locator('main img').first().locator('..').boundingBox();
+
+  expect(await getTitleEdge(page)).toBeLessThanOrEqual(photo?.x ?? 0);
 });
 
 test('missing and empty translations show the English text', async ({ page }) => {
