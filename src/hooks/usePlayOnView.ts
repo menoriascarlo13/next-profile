@@ -1,5 +1,7 @@
 import { RefObject } from 'react';
 
+import isInEditor from '@/tools/isInEditor';
+
 import useBrowserLayoutEffect from './useBrowserLayoutEffect';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
@@ -39,11 +41,21 @@ const isSceneVisible = ({ intersectionRatio, intersectionRect, isIntersecting }:
  * - `data-enter` on a heading (`"title"`) or an item that enters
  * - `data-anim` on a scene, whose parts have classes such as `draw` and `pop`
  * - `data-replay` on the card around a scene, which plays again when a mouse moves onto it
+ *
+ * Not in the Storyblok editor, where the accessibility checker would skip the contrast of items that still wait.
  */
 const usePlayOnView = (ref: RefObject<HTMLElement>) => {
   useBrowserLayoutEffect(() => {
     const root = ref.current;
-    if (!root || !('IntersectionObserver' in window)) return undefined;
+    if (!root) return undefined;
+
+    if (isInEditor()) {
+      // Everything shows its finished look at once
+      root.dataset.still = '';
+      return undefined;
+    }
+
+    if (!('IntersectionObserver' in window)) return undefined;
 
     const motion = window.matchMedia(MOTION);
     const timers = new Set<number>();
