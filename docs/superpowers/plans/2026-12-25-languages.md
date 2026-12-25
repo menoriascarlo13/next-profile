@@ -4,7 +4,7 @@
 
 **Goal:** The homepage in English (`/`), Swedish (`/sv`) and Tagalog (`/tl`), from one Storyblok page.
 
-**Architecture:** Next.js's own `i18n` setting handles addresses and `<html lang>`. `getStaticProps` asks Storyblok for the locale's version of the story. Text that lives in the code moves to one typed file per language, read through `useTexts()`. A script marks fields as translatable and fills in the reviewed translations.
+**Architecture:** Next.js's own `i18n` setting handles addresses and `<html lang>`. `getStaticProps` loads the story in the locale: Swedish from Storyblok, Tagalog as the English story translated from a file. Text that lives in the code moves to one typed file per language, read through `useTexts()`. A script marks fields as translatable and fills in the reviewed translations.
 
 **Tech Stack:** Next.js 15.5 Pages Router, React 18, TypeScript 5.1, Tailwind 3, `@storyblok/react` 2, Playwright. No new packages.
 
@@ -31,28 +31,20 @@
 
 ## Files
 
-| File                                                                     | Responsibility                                     |
-| ------------------------------------------------------------------------ | -------------------------------------------------- |
-| `src/configs/languages.ts` (new)                                         | Languages, translated pages, address helper        |
-| `src/configs/texts/{en,sv,tl,index}.ts` (new)                            | Text in the code, per language                     |
-| `src/hooks/useLanguage.ts`, `src/hooks/useTexts.ts` (new)                | Current language and its text                      |
-| `src/components/LanguageSwitcher/LanguageSwitcher.tsx` (new)             | The links to the other languages                   |
-| `scripts/storyblok-translate/{index,plan,translations,review}.mjs` (new) | Fields and translations in Storyblok, review pages |
-| `e2e/languages.spec.ts`, `e2e/setup/storyblok-translate.spec.ts` (new)   | Tests                                              |
+| File                                                                   | Responsibility                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `src/configs/languages.ts` (new)                                       | Languages, translated pages, address helper        |
+| `src/configs/texts/{en,sv,tl,index}.ts` (new)                          | Text in the code, per language                     |
+| `src/hooks/useLanguage.ts`, `src/hooks/useTexts.ts` (new)              | Current language and its text                      |
+| `src/components/LanguageSwitcher/LanguageSwitcher.tsx` (new)           | The links to the other languages                   |
+| `scripts/storyblok-translate/{index,plan,review}.mjs`, `sv.json` (new) | Fields and translations in Storyblok, review pages |
+| `e2e/languages.spec.ts`, `e2e/setup/storyblok-translate.spec.ts` (new) | Tests                                              |
 
 ---
 
-### Task 1: Check the Storyblok space (gate)
+### Task 1: Check the Storyblok space (done)
 
-**Files:** Modify: the spec, with a "What the check showed" section.
-
-**Produces:** the answers that Task 2's fake server and Task 7's script copy: the key a translation is stored under (expected `<field>__i18n__<code>`), the schema flag (expected `translatable: true`), `full_slug` for a Swedish request (expected `sv/home`), and what an untranslated and an emptied field return.
-
-- [ ] **Step 1 [OK first]:** Carlo adds Swedish (`sv`) and Tagalog (`tl`) in Storyblok, Settings → Internationalization. If the second is refused, stop and ask Carlo.
-- [ ] **Step 2 [OK first]:** Through the Management API, create a temporary block `language-check` with one translatable and one normal text field, and an unpublished page `language-check` that uses it.
-- [ ] **Step 3:** Translate the field to Swedish only. Read the page with `version=draft` and `language=sv`, `language=tl` and none; then empty the Swedish text and read it again. Never print the tokens.
-- [ ] **Step 4:** Delete the temporary page and block, both named in the approval for Step 2. Confirm that `home` is unchanged.
-- [ ] **Step 5:** Write the answers in the spec. If an answer differs from the expected value above, update Tasks 2 and 7 first. Commit: `docs: record how storyblok returns translations`.
+The answers are at the end of the spec.
 
 ### Task 2: Addresses and content per language
 
@@ -77,8 +69,8 @@ const useLanguage: () => LanguageType; // from useRouter().locale, DEFAULT_LANGU
 ```
 
 - [ ] **Step 1:** Run `npm run build` and write the "First Load JS" of `/[[...slug]]` in this plan.
-- [ ] **Step 2:** Make the fake server support `language`: for each `<field>__i18n__<code>` key use a non-empty value as the field, drop all such keys, and prefix `full_slug` with `<code>/`. An unknown language returns 400.
-- [ ] **Step 3:** In `home.json`, add `sv` and `tl` texts written as `<English> (sv)` and `<English> (tl)` for every translated field in the spec's table. Exceptions: `services.title` has none, and `projects.title__i18n__sv` is `''`.
+- [ ] **Step 2:** Make the fake server support `language`: for each `<field>__i18n__<code>` key use a non-empty value as the field, drop all such keys, and prefix `full_slug` with `<code>/`. An emptied translation is an empty text. Any language but `sv` returns the English story, as Storyblok does.
+- [ ] **Step 3:** In `home.json`, add `sv` texts written as `<English> (sv)` for every translated field in the spec's table, and put `<English> (tl)` in `e2e/content/translations/tl.json`, which the tests build with instead of the real file. Exceptions: `services.title` has none, and `projects.title__i18n__sv` is `''`.
 - [ ] **Step 4:** Write the failing tests in `languages.spec.ts`:
 
 ```ts
@@ -102,7 +94,7 @@ const useLanguage: () => LanguageType; // from useRouter().locale, DEFAULT_LANGU
 ```
 
 - [ ] **Step 5:** Run `npm run test:e2e -- e2e/languages.spec.ts`. Expected: FAIL, `/sv` is a 404.
-- [ ] **Step 6:** Implement. `next.config.js` gets the `i18n` values above and `_document.tsx` loses `lang`. `storyblokData` adds `language` to the request only when it isn't English. `getStaticProps` loads the story first and returns `notFound` with `revalidate: 60` for a page that exists but isn't translated, so an outage stays a 500. `CmsBar` and `getStoryText` skip keys containing `__i18n__`. The revalidate route refreshes `getPath(HOME_PAGE, code)` for all languages with `Promise.all`; its missing secret is out of scope.
+- [ ] **Step 6:** Implement. `next.config.js` gets the `i18n` values above and `_document.tsx` loses `lang`. `src/custom-data/loadStory.ts` exports `loadStory({ language, slug, version })`, for `storyblokData` and the chat. It loads Swedish and English in parallel and fills empty texts by `_uid`; for Tagalog it translates the English story by exact text. The pure parts are in `src/tools/translateStory.ts`, the fields in `src/translations/fields.json` and the texts in `src/translations/tl.json`. `getStaticProps` loads the story first and returns `notFound` with `revalidate: 60` for a page that exists but isn't translated, so an outage stays a 500. `CmsBar` and `getStoryText` skip keys containing `__i18n__`. The revalidate route refreshes `getPath(HOME_PAGE, code)` for all languages with `Promise.all`; its missing secret is out of scope.
 - [ ] **Step 7:** Run the full `npm run test:e2e`, `npm run lint` and `npx tsc --noEmit`. Expected: PASS, existing tests unchanged.
 - [ ] **Step 8:** Commit: `feat: serve the homepage in Swedish and Tagalog`.
 
@@ -225,16 +217,14 @@ The existing home sitemap test keeps `loc` and `lastmod` and allows the alternat
 
 **Files:**
 
-- Create: `scripts/storyblok-translate/index.mjs`, `plan.mjs`, `translations.mjs`, `review.mjs`, `e2e/setup/storyblok-translate.spec.ts`
+- Create: `scripts/storyblok-translate/index.mjs`, `plan.mjs`, `sv.json`, `review.mjs`, `e2e/setup/storyblok-translate.spec.ts`
 - Create: `scripts/storyblok-setup/draft.mjs`, with the backup and own-draft check moved out of the setup script unchanged
 - Modify: `scripts/storyblok-setup/index.mjs`, `e2e/setup/fake-storyblok.ts` (add the missing blocks when asked), `package.json`
 
 **Interfaces — Produces:**
 
 ```js
-// translations.mjs
-export const FIELDS = { hero: ['title', 'intro'], /* the spec's table */ };
-export const TRANSLATIONS = { 'What I do': { sv: '…', tl: '…' } }; // by exact English text
+// sv.json and src/translations/tl.json: { "What I do": "…" }, by exact English text; fields from fields.json
 // plan.mjs, pure
 export const planFields = (components) => ({ notes, update }); // sets translatable on FIELDS, nothing else
 export const planTranslations = (content) => ({ changes, content, missing, unused });
@@ -256,15 +246,15 @@ export const isOwnDraft, saveBackup, saveOwnDraft;
 ```
 
 - [ ] **Step 2:** Run `npm run test:e2e -- e2e/setup --project=desktop`. Expected: FAIL, script missing.
-- [ ] **Step 3:** Implement, with the storage key and flag from Task 1. Add `"storyblok:translate"` to `package.json`. `--review` writes `storyblok-backups/review-sv.md` and `review-tl.md`: a table of the English and the translation, from `TRANSLATIONS` and the text files, with functions shown for sample values.
+- [ ] **Step 3:** Implement, with the storage key and flag from Task 1. Add `"storyblok:translate"` to `package.json`. `--review` writes `storyblok-backups/review-sv.md` and `review-tl.md`: a table of the English and the translation, from the two JSON files and the text files, with functions shown for sample values.
 - [ ] **Step 4:** Run the same command. Expected: PASS, including the untouched setup script tests.
 - [ ] **Step 5:** Commit: `build: add a script for translations in storyblok`.
 
 ### Task 8: Translations and their review
 
-**Files:** Modify: `scripts/storyblok-translate/translations.mjs`, `src/configs/texts/sv.ts`, `tl.ts`.
+**Files:** Modify: `scripts/storyblok-translate/sv.json`, `src/translations/tl.json`, `src/configs/texts/sv.ts`, `tl.ts`.
 
-- [ ] **Step 1:** Read the published homepage (read only) and add every English text in `FIELDS` to `TRANSLATIONS`. Write for employers: natural and direct, not word for word. Keep `service.description` within its 40 characters. Leave product names as they are.
+- [ ] **Step 1:** Read the published homepage (read only) and add every English text of a translated field to both JSON files. Write for employers: natural and direct, not word for word. Keep `service.description` within its 40 characters. Leave product names as they are.
 - [ ] **Step 2:** Run the preview. Expected: no missing and no unused texts.
 - [ ] **Step 3:** Run `--review` and give Carlo both files. **Wait** for the fluent readers.
 - [ ] **Step 4:** Put their corrections in the files, run the full tests, and commit: `feat: add reviewed Swedish and Tagalog texts`.
@@ -282,5 +272,5 @@ export const isOwnDraft, saveBackup, saveOwnDraft;
 
 - [ ] **Step 1 [OK first]:** Run `npm run storyblok:translate -- --apply`. Then run `npm run storyblok:types` and the type check, and commit any difference.
 - [ ] **Step 2:** Look at the draft with `npm run dev` in three languages at 390, 768 and 1440px. Fix what doesn't fit.
-- [ ] **Step 3:** Carlo publishes the homepage in Storyblok. Check that the live English page looks the same.
+- [ ] **Step 3:** Carlo publishes the homepage in Storyblok. Check that its published Swedish version is no longer a 404. Check that the live English page looks the same.
 - [ ] **Step 4 [OK first]:** Merge, which releases at once. Then check `/`, `/sv`, `/tl`, `/sitemap.xml` and one chat question in each language on the live site.

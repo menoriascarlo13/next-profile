@@ -15,8 +15,10 @@ addresses (`/sv/tjanster`), the secret that `storyblok-revalidate.ts` still lack
 
 ## Approaches
 
-1. **One shared page (picked by Carlo).** Every text field in Storyblok gets a Swedish and a Tagalog version. Only fits
-   the free plan if English doesn't count as one of its 2 locales, and leaves no room for a fourth language.
+1. **One shared page (picked by Carlo).** Every text field gets a Swedish and a Tagalog version. The free plan turned out
+   to hold only English and one more language, so Carlo picked this: Swedish is stored in Storyblok, and Tagalog in the
+   code. Tagalog can't be edited in Storyblok, and English text that changes shows in English on `/tl` until it is
+   translated again.
 2. A page per language. No limit, but every change is made three times and the pages drift apart. This is the fallback,
    and Carlo decides on it, if Storyblok refuses the second language.
 3. Translations in the code. Free, but they can't be edited in Storyblok.
@@ -35,8 +37,13 @@ Everything below is Claude's proposal, except where it says Carlo picked it.
 
 ## Content from Storyblok
 
-- `getStaticProps` gets the locale and passes it to `storyblokData`, which adds `language=sv` or `language=tl` to the
-  request, and nothing for English. A field without a translation shows the English text.
+- `getStaticProps` gets the locale and passes it to `storyblokData`, which loads the story in that language. A text
+  without a translation shows in English.
+- **Swedish:** `language=sv`, together with the English story. A translation that was emptied comes back as an empty text,
+  so those are filled from the English block with the same `_uid`.
+- **Tagalog:** the English story, with each translated field looked up by its exact English text in
+  `src/translations/tl.json`. This happens on the server, so the file is never sent to the browser.
+- `src/translations/fields.json` holds the translated fields, for the site and the script.
 - Storyblok may put the language in front of `full_slug` (`sv/home`). `Seo`, the page title and the sitemap must
   recognise the homepage and build addresses from the requested path, not from `full_slug`.
 - `CmsBar` and `getStoryText` skip translation keys (`title__i18n__sv`), in case a draft contains them.
@@ -121,22 +128,20 @@ Phones, in the drawer between the menu links and the contact buttons. The bar it
 - `npm run storyblok:translate`, built on the setup script's `api.mjs` and working the same way: a preview by default,
   `--apply` to save a draft, a backup first, it stops when someone else's changes are unpublished, and it never publishes.
 - It marks the fields above as translatable, and fills empty translations from
-  `scripts/storyblok-translate/translations.mjs`, which pairs each English text with its Swedish and Tagalog one. A
+  that file, which pairs each English text with its Swedish one. A
   translation that is already there is kept. English text without a pair, or a pair without its English text, is reported.
 - Claude drafts the translations of the page and of the code. Carlo arranges the fluent readers. They get one Markdown
   page per language, made from the same files, with the English and the translation side by side. Their corrections go
   into the files before the script runs, so the script never has to replace its own text.
 - After that, Storyblok holds the real text and later corrections are made there.
 - When the English text changes later, the old translation stays until someone updates it. The script's preview lists
-  every translated field whose English no longer matches `translations.mjs`. English edits never wait for a translation.
-- The two languages are added in Storyblok's settings (Settings → Internationalization), not by the script.
+  every translated field whose English no longer matches the files. English edits never wait for a translation.
+- Only Swedish goes into Storyblok, from `scripts/storyblok-translate/sv.json`. For Tagalog the script only reports what
+  is missing from `tl.json` or no longer used.
 
 ## Order
 
-1. **Check the space, before anything else is built.** Add Swedish and Tagalog in the settings, and test on a temporary
-   unpublished page, deleted afterwards: whether both are accepted on the free plan, how translations are stored, what
-   `full_slug` holds and what an untranslated field returns. If the second language is refused, stop and ask Carlo. If
-   untranslated fields come back empty, use Storyblok's fallback setting, or fill them in `storyblokData`.
+1. Check the space (done, see below).
 2. Build and test the code against sample content.
 3. Draft the translations. Fluent readers check both languages, and their corrections go into the files.
 4. Run `storyblok:translate` with Carlo's OK. It saves a draft, so the live page doesn't change. Look at the draft in all
@@ -144,7 +149,7 @@ Phones, in the drawer between the menu links and the contact buttons. The bar it
    then publishes the page in Storyblok.
 5. Merge. Merging releases at once, so it waits for steps 3 and 4. The bump is minor.
 
-Both languages are released together. Steps 1, 4 and 5 change things outside the repository, so each needs Carlo's OK.
+Both languages are released together. Steps 4 and 5 change things outside the repository, so each needs Carlo's OK.
 
 ## Tests
 
@@ -157,3 +162,15 @@ Both languages are released together. Steps 1, 4 and 5 change things outside the
 - "First Load JS" is compared before and after. All three text files ship to the browser; the growth should stay under
   5 kB. Otherwise only the current language is passed as a prop.
 - `CLAUDE.md` and the README describe languages, the text files and the new script.
+
+## What the check showed
+
+Tested on 2026-12-25 with a temporary page and block, both deleted.
+
+- The free plan accepts Swedish and refuses a second language.
+- A field is marked with `translatable: true`, and a translation is stored next to it as `<field>__i18n__sv`.
+- With `language=sv`, `lang` is `sv` and `full_slug` is `sv/<slug>`. The response has no `__i18n__` keys.
+- A field without a translation returns the English text. One with an empty translation returns an empty text.
+- An unknown language such as `tl` returns the English story, without an error.
+- `home` was published before Swedish existed, and its published Swedish version is a 404. It has to be published again
+  before `/sv` can work, which step 4 does. Check it before merging.
