@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.6.0](https://github.com/menoriascarlo13/next-profile/compare/v1.5.1...v1.6.0) (2026-12-25)
+
+### Features
+
+* add Swedish and Tagalog ([#25](https://github.com/menoriascarlo13/next-profile/issues/25)) ([2b9b3db](https://github.com/menoriascarlo13/next-profile/commit/2b9b3db00bb21fbca10245a5475c548fc1d1baf8))
+
 ## [1.5.1](https://github.com/menoriascarlo13/next-profile/compare/v1.5.0...v1.5.1) (2026-12-25)
 
 ### Bug Fixes
