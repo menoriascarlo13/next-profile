@@ -1,16 +1,18 @@
-import { getStoryblokApi } from '@storyblok/react';
-
 import { DEFAULT_LANGUAGE, getAlternates, getPath, isTranslated, LANGUAGES } from '@/configs/languages';
 import { StoryType } from '@/types/Blok';
 
+import askStoryblok from './askStoryblok';
+
 const loadStories = (contentType: 'article' | 'page'): Promise<StoryType[]> =>
-  getStoryblokApi().getAll('cdn/stories', {
-    content_type: contentType,
-    cv: Date.now(),
-    excluding_fields: 'body',
-    per_page: 100,
-    version: 'published'
-  });
+  askStoryblok((api) =>
+    api.getAll('cdn/stories', {
+      content_type: contentType,
+      cv: Date.now(),
+      excluding_fields: 'body',
+      per_page: 100,
+      version: 'published'
+    })
+  );
 
 /** Every published page and article in each of its languages, as a path on this site. Throws when Storyblok can't be reached. */
 const sitemapData = async () => {

@@ -56,7 +56,7 @@ const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, 
     <>
       <SiteHeader contactLinks={[]} hasBlog={hasBlog} home={home} items={[]} mainRef={mainRef} slug={slug} />
       <main ref={mainRef} {...getEditable(blok)}>
-        <article>
+        <article className='break-words'>
           <header className='section-frame bg-ube pb-12 pt-2 text-lilac md:pb-16 md:pt-8'>
             <div className={COLUMN}>
               {hasBlog && (
@@ -83,7 +83,7 @@ const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, 
                   {facts.map(({ label, text }) => (
                     <div key={label} className='min-w-0'>
                       <dt className='text-base text-mango'>{label}</dt>
-                      <dd className='break-words'>{text}</dd>
+                      <dd>{text}</dd>
                     </div>
                   ))}
                 </dl>
@@ -91,10 +91,10 @@ const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, 
               {href && (
                 <p className='mt-5'>
                   <CmsLink
-                    className='inline-flex min-h-[44px] items-center underline hover:decoration-[3px]'
+                    className='inline-flex min-h-[44px] max-w-full items-center underline hover:decoration-[3px]'
                     href={href}
                   >
-                    {linkLabel}
+                    <span className='min-w-0'>{linkLabel}</span>
                   </CmsLink>
                 </p>
               )}

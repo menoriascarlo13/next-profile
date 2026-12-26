@@ -233,3 +233,34 @@ test.describe('in the Storyblok editor', () => {
     expect(await countColours(code)).toBe(1);
   });
 });
+
+test('long words stay inside the screen on a small phone', async ({ page, request }, { project }) => {
+  const slug = `blog/long-words-${project.name}`;
+  const word = `https://example.com/${'long'.repeat(30)}`;
+  const story = {
+    ...projectStory,
+    content: {
+      ...projectStory.content,
+      body: projectStory.content.body.map((blok) => ('caption' in blok ? { ...blok, caption: word } : blok)),
+      client: word,
+      link_label: word,
+      summary: word,
+      title: word
+    },
+    full_slug: slug
+  };
+  await request.put(`http://localhost:4010/test/stories/${slug}`, { data: story });
+  await page.setViewportSize({ height: 800, width: 320 });
+  await page.goto(`/${slug}`);
+
+  await expect(page.locator('figcaption').first()).toHaveText(word);
+  const tooWide = await page
+    .locator('main :is(h1, p, a, dd, figcaption)')
+    .evaluateAll((items) =>
+      items
+        .filter((item) => item.scrollWidth > item.clientWidth + 1 && item.clientWidth > 0)
+        .map((item) => item.tagName)
+    );
+  expect(tooWide).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

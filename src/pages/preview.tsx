@@ -1,6 +1,7 @@
 import '@/services/storyblok';
 
 import type { GetServerSideProps } from 'next';
+import type { ParsedUrlQuery } from 'querystring';
 
 import { DEFAULT_LANGUAGE } from '@/configs/languages';
 import getPageProps from '@/page/getPageProps';
@@ -8,18 +9,13 @@ import Pages from '@/page/Pages';
 import isSecret from '@/tools/isSecret';
 import type { PagePropType } from '@/types/PagePropType';
 
-// The slug becomes part of an address at Storyblok, so nothing in it may lead to another one
-const getSlug = (value: string | string[] | undefined): string[] | null => {
-  const parts = typeof value === 'string' ? value.split('/').filter(Boolean) : [];
-  const isSafe = !Array.isArray(value) && parts.every((part) => !/^\.+$|[?#%\\]/.test(part));
-
-  return isSafe ? parts : null;
-};
+const getSlug = ({ slug }: ParsedUrlQuery): string[] | null =>
+  Array.isArray(slug) ? null : (slug ?? '').split('/').filter(Boolean);
 
 /** Any page as it is saved in Storyblok, also when it isn't published. For Storyblok's editor, with a secret. */
 export const getServerSideProps: GetServerSideProps<PagePropType> = async ({ locale, query, res }) => {
   const previewToken = process.env.STORYBLOK_PREVIEW_TOKEN;
-  const slug = getSlug(query.slug);
+  const slug = getSlug(query);
 
   res.setHeader('Cache-Control', 'private, no-store');
   // The secret is in the address

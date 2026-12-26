@@ -64,6 +64,8 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 `/blog` is a `page` with an `article_list`, and `/blog/<slug>` an `article`, the second content type. Both exist in English only.
 
 - `src/page/getPageProps.ts` loads everything besides the story: the articles, the homepage's menu and contact block, dates as text, and coloured code. It returns null for a 404 and throws on any other failure.
+- Ask Storyblok through `src/custom-data/askStoryblok.ts`, which tries again after "too many requests" (429). The limit is per second and strictest for long lists, so only a page with an `article_list` loads every article.
+- `getPageProps` refuses addresses that `isSafeSlug` doesn't allow, before anything is sent to Storyblok.
 - `src/tools/getArticleCard.ts` turns an article into a card and sorts them, newest first. Without a `date` the first publication date counts, and without a `title` the story's name.
 - `src/components/Article/` has the page and its blocks. `src/configs/article-blocks.ts` maps the blocks inside an article, `components-config.ts` the ones on a page.
 - `/blog` and the articles end with the homepage's contact block (`ContactSection`), unless the page has its own.
@@ -201,6 +203,7 @@ A block for inside an article goes in `src/components/Article/` and `article-blo
 
 - **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
 - The tests build with Arial instead of the site's fonts (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
+- `e2e/loading.spec.ts` runs the loading code itself against a server of its own, for failures the shared one can't imitate.
 - The tests can't notice a field renamed in Storyblok, only `npm run storyblok:types` and the type check can. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.

@@ -1,13 +1,14 @@
 import type { ParsedUrlQuery } from 'querystring';
 
-import { HOME_PAGE } from '@/configs/const';
+import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
 import { DEFAULT_LANGUAGE, isTranslated, LanguageType } from '@/configs/languages';
 import highlightCode from '@/custom-data/highlightCode';
-import { hasBlogPage, loadArticles } from '@/custom-data/loadArticles';
+import { hasArticles, hasBlogPage, loadArticles } from '@/custom-data/loadArticles';
 import loadHome from '@/custom-data/loadHome';
 import { getArticleDate } from '@/tools/getArticleCard';
 import getLimit from '@/tools/getLimit';
 import isObject from '@/tools/isObject';
+import isSafeSlug from '@/tools/isSafeSlug';
 import parseSlug from '@/tools/parseSlug';
 import type { StoryType } from '@/types/Blok';
 import type { PagePropType } from '@/types/PagePropType';
@@ -37,6 +38,9 @@ const getArticleCount = ({ content }: StoryType): number =>
 
 /** Everything a page needs, from the server. Null for a page that doesn't exist. Throws on any other failure. */
 const getPageProps = async ({ language, params, previewToken }: GetPagePropsType): Promise<PagePropType | null> => {
+  const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
+  if (!isSafeSlug(slug)) return null;
+
   const source = getSource(previewToken);
   const { key, story } = await pageSettings({ language, query: params, source });
 
@@ -48,25 +52,26 @@ const getPageProps = async ({ language, params, previewToken }: GetPagePropsType
     throw new Error(`Unable to load Storyblok story (status: ${key})`);
   }
 
-  const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
   // Checked after the story, so an outage stays an error
   if (language !== DEFAULT_LANGUAGE && !isTranslated(slug)) return null;
 
   // Only whether there is a key. The key itself must never reach the browser.
   const hasAssistant = Boolean(process.env.ANTHROPIC_API_KEY);
   const { content } = story;
-  const [articles, hasPage, highlights, home] = await Promise.all([
-    loadArticles({ language, source }),
-    hasBlogPage(source),
+  const count = getArticleCount(story);
+  const [articles, hasArticle, hasPage, highlights, home] = await Promise.all([
+    count > 0 ? loadArticles({ language, source }) : [],
+    count > 0 ? false : hasArticles(source),
+    slug === BLOG_PAGE || hasBlogPage(source),
     content.component === 'article' ? highlightCode(content.body) : {},
     slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, source })
   ]);
 
   return {
     articleDate: content.component === 'article' ? getArticleDate({ ...story, content }, language) : null,
-    articles: articles.slice(0, getArticleCount(story)),
+    articles: articles.slice(0, count),
     hasAssistant,
-    hasBlog: hasPage && articles.length > 0,
+    hasBlog: hasPage && (articles.length > 0 || hasArticle),
     highlights,
     home,
     isPreview: Boolean(previewToken),

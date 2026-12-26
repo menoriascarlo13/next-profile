@@ -33,7 +33,7 @@ const ArticleList = ({ articles = [], blok, hasHeading, headingClassName, slug }
       {items.length > 0 && (
         <ul className='grid gap-x-7 gap-y-9 md:grid-cols-2 md:gap-y-12 xl:grid-cols-3'>
           {items.map(({ cover, date, dateTime, kind, path, summary, title: articleTitle }) => (
-            <li key={path} className='group relative min-w-0' data-enter=''>
+            <li key={path} className='group relative min-w-0 break-words' data-enter=''>
               {cover && (
                 <Illustration
                   className='mb-4'

@@ -3,6 +3,9 @@ import { BlokLinkType } from '@/types/Blok';
 
 const SAFE_URL = /^(https?:|mailto:|tel:|\/|#)/i;
 
+// Such as `www.example.com/page`, as people type it. Without a scheme it would be a page on this site.
+const DOMAIN = /^([a-z0-9-]+\.)+[a-z]{2,}([/?#]\S*)?$/i;
+
 // No scheme, no second slash in front, and no backslash, which browsers read as a slash. Rich text adds one slash.
 const STORY_SLUG = /^\/?[^/\\:?#\s][^\\:?#\s]*$/;
 
@@ -29,6 +32,8 @@ const getLinkUrl = (link?: BlokLinkType): string | undefined => {
 
     return EMAIL.test(email) ? `mailto:${email}` : undefined;
   }
+
+  if (DOMAIN.test(url)) return `https://${url}`;
 
   return SAFE_URL.test(url) ? url : undefined;
 };

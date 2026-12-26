@@ -18,6 +18,9 @@ const LINKS: [LinkType, string | undefined][] = [
   [{ email: 'mailto:a@example.com', linktype: 'email' }, 'mailto:a@example.com'],
   [{ email: '', linktype: 'email' }, undefined],
   [{ cached_url: 'https://example.com', linktype: 'url' }, 'https://example.com'],
+  // Without a scheme, as people type it
+  [{ cached_url: 'www.example.com', linktype: 'url' }, 'https://www.example.com'],
+  [{ cached_url: 'example.com/page?a=1', linktype: 'url' }, 'https://example.com/page?a=1'],
   // Only links to stories get a slash in front
   [{ cached_url: 'blog/my-post', linktype: 'url' }, undefined],
   [{ cached_url: 'javascript:alert(1)', linktype: 'url' }, undefined],
