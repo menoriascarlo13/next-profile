@@ -7,6 +7,7 @@
   "experience": ["title"],
   "headline": ["title", "subtitle", "paragraph"],
   "hero": ["name", "title", "intro"],
+  "menu_item": ["label"],
   "project": ["title", "stack", "link_label"],
   "projects": ["title"],
   "service": ["title", "description"],

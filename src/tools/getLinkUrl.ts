@@ -1,4 +1,4 @@
-import { getPath } from '@/configs/languages';
+import { DEFAULT_LANGUAGE, getPath, isTranslated, LanguageType } from '@/configs/languages';
 import { BlokLinkType } from '@/types/Blok';
 
 const SAFE_URL = /^(https?:|mailto:|tel:|\/|#)/i;
@@ -11,18 +11,27 @@ const STORY_SLUG = /^\/?[^/\\:?#\s][^\\:?#\s]*$/;
 
 export const EMAIL = /^[^\s@/:]+@[^\s@/]+$/;
 
+/** The slug of the story that a link leads to, or undefined when it leads elsewhere or is unsafe. */
+export const getLinkedSlug = (link?: BlokLinkType): string | undefined => {
+  const url = String(link?.cached_url || link?.url || '').trim();
+
+  // A folder's start page ends with a slash
+  return link?.linktype === 'story' && STORY_SLUG.test(url) ? url.replace(/^\/|\/+$/g, '') : undefined;
+};
+
 /**
  * The address of a Storyblok link, or undefined when it is empty or unsafe (e.g. `javascript:`). Links to a story have
- * its slug, such as `blog/my-post`, and get a slash in front.
+ * its slug, such as `blog/my-post`, and get a slash in front. They lead to the page in
+ * the given language when it exists.
  */
-const getLinkUrl = (link?: BlokLinkType): string | undefined => {
+const getLinkUrl = (link?: BlokLinkType, language: LanguageType = DEFAULT_LANGUAGE): string | undefined => {
   const url = String(link?.cached_url || link?.url || '').trim();
 
   if (link?.linktype === 'story') {
-    if (!STORY_SLUG.test(url)) return undefined;
+    const slug = getLinkedSlug(link);
+    if (slug === undefined) return undefined;
 
-    // A folder's start page ends with a slash
-    return getPath(url.replace(/^\/|\/+$/g, '')) + (link.anchor ? `#${link.anchor}` : '');
+    return getPath(slug, isTranslated(slug) ? language : DEFAULT_LANGUAGE) + (link.anchor ? `#${link.anchor}` : '');
   }
 
   if (link?.linktype === 'email') {

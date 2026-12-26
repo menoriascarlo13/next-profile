@@ -4,6 +4,7 @@
   "full_slug": "settings",
   "content": {
     "_uid": "settings",
-    "component": "settings"
+    "component": "site_settings",
+    "menu": []
   }
 }

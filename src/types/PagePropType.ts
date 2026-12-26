@@ -13,6 +13,25 @@ export type HomeType = {
   sections: PageSectionType[];
 };
 
+/** A link in the menu of the site settings, before it is checked against the homepage. */
+export type MenuLinkType = {
+  /** Null without a safe address. */
+  href: string | null;
+  /** Only when the link leads to another language. */
+  hrefLang: string | null;
+  label: string;
+  /** The block name of a homepage section. It comes before the address. */
+  section: string | null;
+};
+
+/** What the site uses of the settings in Storyblok. */
+export type SettingsType = {
+  /** Of the story. */
+  id: number;
+  /** Empty for the automatic menu. */
+  menu: MenuLinkType[];
+};
+
 export type PagePropType = {
   /** The date of an article. Null on a page. */
   articleDate: ArticleDateType | null;
@@ -29,6 +48,8 @@ export type PagePropType = {
   /** Whether it shows what is saved in Storyblok instead of what is published. */
   isPreview: boolean;
   params?: ParsedUrlQuery;
+  /** Null without a settings story. */
+  settings: SettingsType | null;
   story: StoryType;
   storyKey?: number;
   year: number;
