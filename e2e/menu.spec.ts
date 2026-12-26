@@ -8,6 +8,12 @@ const LABELS = [...SECTIONS, 'Blog'];
 const getMenu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const getMenuButton = (page: Page) => page.getByRole('button', { exact: true, name: 'Menu' });
 const getBar = (page: Page) => page.locator('.menu-bar');
+// The small bar has a layer of its own, which fades in
+const getSmallBarColor = (page: Page) =>
+  getBar(page).evaluate((bar) => {
+    const { backgroundColor, opacity } = getComputedStyle(bar, '::before');
+    return [backgroundColor, opacity];
+  });
 const getName = (page: Page) => page.getByRole('link', { name: 'Carlo Menorias' });
 
 // The links are in a drawer on phones
@@ -91,12 +97,12 @@ test('menu links are at least 44px high', async ({ isMobile, page }) => {
   [nameHeight, ...heights].forEach((height) => expect(height).toBeGreaterThanOrEqual(44));
 });
 
-[390, 820, 1280, 1920].forEach((width) => {
+[390, 820, 1024, 1280, 1920].forEach((width) => {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { height: 850, width } });
 
     const isPhone = width < 768;
-    const hasDrawer = width < 1024;
+    const hasDrawer = width < 1200;
     const [high, small] = isPhone ? [74, 52] : [87, 56];
 
     test('the bar stays on screen and shrinks without moving the page', async ({ page }) => {
@@ -114,7 +120,7 @@ test('menu links are at least 44px high', async ({ isMobile, page }) => {
 
       await scrollTo(page, 30);
       await expect(getBar(page)).toHaveCSS('height', `${small}px`);
-      await expect(getBar(page)).toHaveCSS('background-color', 'rgb(43, 15, 92)');
+      await expect.poll(() => getSmallBarColor(page)).toEqual(['rgb(43, 15, 92)', '1']);
       await expect(getName(page)).toHaveCSS('font-size', '18px');
       expect(await getTop(page, 'main')).toBe(mainTop - 30);
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(pageHeight);

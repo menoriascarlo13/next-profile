@@ -55,7 +55,7 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
 - A story's `full_slug` starts with the language in Swedish (`sv/home`). Use the `slug` from the address instead.
 - `src/components/LanguagePicker/` has the dropdown in the bar and the row in the phone drawer. Both use plain links on purpose: the page loads again, so its animations and chat start fresh. The links are always in the HTML, for search engines. A click adds the section from the address (`/#work` becomes `/sv#work`).
-- To add a language: its code in `next.config.js` and `LANGUAGES`, a text file in `src/configs/texts/`, and its page text. Then check that the menu bar still fits at 1024px.
+- To add a language: its code in `next.config.js` and `LANGUAGES`, a text file in `src/configs/texts/`, and its page text. Then check that the menu bar still fits at 1200px.
 - `npm run storyblok:translate` previews, `-- --apply` marks the fields and saves the Swedish texts from `src/translations/sv.json` as a draft. It never replaces a translation, and never publishes. The preview also lists texts missing in either language. Ask before `--apply`.
 - `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
 - In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.
@@ -92,21 +92,46 @@ The live site shows only published stories. `src/pages/preview.tsx` shows any pa
 
 - An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`, `article_list`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
-- A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
+- A `showcase` with icons is a logo grid on `paper`, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango (`xp`, dark in dark mode).
 - `src/configs/menu.ts` lists the menu links by block name, and `src/configs/texts/` their labels. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
 - `article_list` shows the newest articles, as many as its `limit`, or all without one. Without articles it is hidden on the homepage and says so on other pages.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
-- A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
+- A new block gets the `ground` background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The filter names are the same in every language.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
+
+### Light and dark mode
+
+Visitors choose Light, Device or Dark. Device follows their phone or computer and is the default. The choice is `data-theme` on `<html>` and `theme` in `localStorage`.
+
+- **Colours:** a colour that differs between the modes has a name for its use. The values are CSS variables in `src/styles/custom-base.css`, and `tailwind.config.js` makes them classes, such as `bg-ground` and `text-ink`. New components must use these names, and never `dark:` or a fixed colour:
+
+| Name                      | Use                                                            |
+| ------------------------- | -------------------------------------------------------------- |
+| `ground`                  | The page, the top bar, projects, chat section and contact      |
+| `deep`                    | CMS strip, chat box, drawer, open lists, small bar and code    |
+| `tint`, `paper`           | Light sections: services and certificates, skills and articles |
+| `ink`, `on-ink`           | Text, borders and filled buttons on those, and text on `ink`   |
+| `label`                   | Tool labels, code inside text, borders of article images       |
+| `field`, `field-line`     | Background and border of inputs                                |
+| `tile`                    | Behind each skill logo                                         |
+| `xp`, `xp-ink`, `xp-disc` | Experience: background, text and line, circles                 |
+
+- `lilac`, `mango`, `ube` and `ube-dark` are the same in both modes. Use them only for what doesn't change: mango buttons, the visitor's chat message, the CMS bars, and lilac text and borders on `ground` and `deep`.
+- The dark values are in `custom-base.css` twice, for Dark and for Device on a dark device. Change both. `--ground` is also in `src/configs/theme.ts`, for the browser's own bar on phones. `e2e/theme.spec.ts` checks that they agree.
+- The `dim` class makes drawings and certificates a little darker in dark mode. Never recolour or invert pictures.
+- The script in `_document.tsx` sets the choice before anything is drawn. Don't read the choice on the server or in a cookie, since the pages are static.
+- `useTheme` gives the choice, but only after React has started. Anything visible must follow `data-theme` in CSS instead, like `ThemeToggle`, or it flashes.
+- The colours change at once. An element with a `background-color` or `color` transition would lag behind, so fade the `opacity` of a layer instead, like `.menu-bar::before`.
+- Printing always uses the light colours.
 
 ### Menu
 
 A page without menu links of its own shows the homepage's, with full addresses (`/#work`), and the homepage's contact links in the drawer. After them comes the Blog link, once `/blog` and an article are published. `src/page/getPageProps.ts` loads what this needs for every page. The name leads to the top on the homepage and to the homepage elsewhere.
 
-`SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1024px, `WIDE_SCREEN` in `menu.ts`, since the Tagalog labels don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
+`SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1200px, `WIDE_SCREEN` in `menu.ts` and `wide` in `tailwind.config.js`, since the labels and the toggle don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 
 - The `<header>` keeps its full height and only the bar inside it shrinks, so the page never moves. The heights are `--bar-height` and `--bar-height-small` in `custom-base.css`.
 - `position: sticky` stops working when a parent has `overflow: hidden` or `auto`. Use `overflow: clip` on page wrappers.
@@ -227,7 +252,7 @@ In production pages stay cached until Storyblok's webhook calls `src/pages/api/s
 
 - **Images:** use `@/components/Image/Image`, not `next/image`. It defaults to `fill`, so the parent needs `relative` positioning and a size. Its custom loader means remote domains need no `next.config.js` entry.
 - **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
-- **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows or gradients, and no movement other than under Animations. Sections on a light background set `--focus-color`, so the focus outline stays visible.
+- **Look:** the colours (see Light and dark mode), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows or gradients, and no movement other than under Animations. Sections with `ink` or `xp-ink` text set `--focus-color`, so the focus outline stays visible.
 - **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses and gives links to a story (`blog/my-post`) their address on this site. Show links to this site with `PageLink`, not `next/link`, which on `/sv` adds the language to pages that exist in English only.
 - **Logging:** use `Consoler({ type, message, err })` from `@/services/consoler`.
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.

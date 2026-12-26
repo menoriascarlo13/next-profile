@@ -19,16 +19,18 @@ test.use({ expectErrorPage: true });
   '/blog/empty-article',
   '/nope'
 ].forEach((url) => {
-  test(`${url} has no new accessibility problems`, async ({ page }) => {
-    // Text that is still fading in has too little contrast
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(url);
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  (['light', 'dark'] as const).forEach((colorScheme) => {
+    test(`${url} has no new accessibility problems in ${colorScheme}`, async ({ page }) => {
+      // Text that is still fading in has too little contrast
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto(url);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
 
-    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-    const problems = violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => ({ html, id })));
+      const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+      const problems = violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => ({ html, id })));
 
-    expect(problems).toEqual([]);
+      expect(problems).toEqual([]);
+    });
   });
 });
 

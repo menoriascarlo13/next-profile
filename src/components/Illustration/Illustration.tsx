@@ -25,7 +25,10 @@ const Illustration = ({ animation, className, image, sizes }: IllustrationPropsT
   if (!Drawing && !image?.filename) return null;
 
   return (
-    <div className={clsx('relative aspect-[3/2] overflow-hidden rounded-button', className)} data-anim={Drawing && ''}>
+    <div
+      className={clsx('dim relative aspect-[3/2] overflow-hidden rounded-button', className)}
+      data-anim={Drawing && ''}
+    >
       {Drawing ? (
         <Drawing label={label || undefined} />
       ) : (

@@ -11,7 +11,7 @@ const getAlt = ({ image, shortTitle, title }: Omit<CardPropsType, 'sizes'>) => {
 const Card = ({ image, shortTitle, sizes, title, url }: CardPropsType) => {
   const content = (
     <>
-      <span className='relative mb-3 block aspect-[560/416] overflow-hidden rounded bg-white'>
+      <span className='relative mb-3 block aspect-[560/416] dim overflow-hidden rounded bg-white'>
         {/* Only a short title leaves something to add: the full name of the certificate */}
         <Image
           alt={getAlt({ image, shortTitle, title })}

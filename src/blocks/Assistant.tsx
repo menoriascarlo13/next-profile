@@ -75,7 +75,7 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
           {blok.title}
         </h2>
       )}
-      <div className='rounded-button bg-ube-dark p-5 md:p-9' data-enter=''>
+      <div className='rounded-button bg-deep p-5 md:p-9' data-enter=''>
         {!exchange && suggestions.length > 0 && (
           <ul className='mb-7 flex flex-wrap gap-2.5'>
             {suggestions.map((suggestion) => (
@@ -120,7 +120,7 @@ const Assistant = ({ blok, headingClassName }: BlockPropsType<AssistantBlok>) =>
             aria-describedby={error ? errorId : undefined}
             aria-label={texts.field}
             autoComplete='off'
-            className='min-h-[54px] w-full min-w-0 rounded-button bg-white px-4 text-ube placeholder:text-ube/80 md:flex-1'
+            className='min-h-[54px] w-full min-w-0 rounded-button bg-field px-4 text-ink shadow-[inset_0_0_0_2px_var(--field-line)] placeholder:text-ink placeholder:opacity-80 md:flex-1'
             maxLength={MAX_QUESTION_LENGTH}
             onChange={({ target }) => setQuestion(target.value)}
             placeholder={texts.placeholder}

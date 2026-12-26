@@ -100,7 +100,11 @@
 
   /* The menu bar shrinks */
   .menu-bar {
-    transition: height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s linear;
+    transition: height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .menu-bar::before {
+    transition: opacity 0.25s linear;
   }
 
   .menu-name {
@@ -118,6 +122,61 @@
 
   .language-arrow {
     transition: transform 0.18s;
+  }
+
+  /* The toggle for light and dark. Only it moves, the colours of the page change at once. */
+  .theme-thumb {
+    transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+
+  .theme-thumb-shape::after {
+    transition: clip-path 0.38s ease-out;
+  }
+
+  /* Once the lilac layer has covered it */
+  [data-theme="dark"] .theme-thumb-shape {
+    transition: background-color 0s 0.38s;
+  }
+
+  .theme-toggle button {
+    transition: color 0.2s;
+  }
+
+  .theme-rays {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .theme-moon {
+    transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .theme-half {
+    transition: transform 0.3s ease-out 0.15s;
+  }
+
+  .theme-star {
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  [data-theme="dark"] .theme-star {
+    transition-delay: 0.22s;
+  }
+
+  [data-theme="dark"] .theme-star + .theme-star {
+    transition-delay: 0.34s;
+  }
+
+  /* A name for each choice, so a quick second click starts it again */
+  [data-theme="light"] [data-moving] .theme-thumb-shape {
+    animation: l6-stretch-light 0.38s ease-out;
+  }
+
+  [data-theme="device"] [data-moving] .theme-thumb-shape {
+    animation: l6-stretch-device 0.38s ease-out;
+  }
+
+  [data-theme="dark"] [data-moving] .theme-thumb-shape {
+    animation: l6-stretch-dark 0.38s ease-out;
   }
 
   /* The phone drawer. While a finger drags it, only the finger moves it. */
@@ -187,6 +246,24 @@
 /* Clicks go to the page while the certificates slide */
 ::view-transition {
   pointer-events: none;
+}
+
+@keyframes l6-stretch-light {
+  40% {
+    transform: scale(1.18, 0.82);
+  }
+}
+
+@keyframes l6-stretch-device {
+  40% {
+    transform: scale(1.18, 0.82);
+  }
+}
+
+@keyframes l6-stretch-dark {
+  40% {
+    transform: scale(1.18, 0.82);
+  }
 }
 
 @keyframes l3-before {
