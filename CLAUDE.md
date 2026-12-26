@@ -137,7 +137,7 @@ The menu comes from the site settings in Storyblok (see Site settings). `src/too
 - **With links in the settings**, those are the whole menu on every page, in their order. A link is hidden without a label or a safe address, when the homepage doesn't have its section, and when it leads to the blog before an article is published.
 - **Without**, the menu is automatic: a link for each section that has a label in `src/configs/texts/`, then the Blog link once `/blog` and an article are published. A page without such sections shows the homepage's, with full addresses (`/#work`).
 - The drawer shows the page's contact links, or else the homepage's. The name leads to the top on the homepage and to the homepage elsewhere.
-- When the labels are too long for the bar, the button and the drawer are used at every width. `isTooWide` estimates that from the labels, so the server knows it too. After a change to the bar or its font, check `MAX_BAR_LENGTH` at 1200px.
+- When the labels are too long for the bar, the button and the drawer are used at every width. `isTooWide` estimates that from the labels, so the server knows it too. After a change to the bar or its font, check `BAR_SPACE` and the letter widths in `menu.ts` at 1200px.
 
 `SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1200px, `WIDE_SCREEN` in `menu.ts` and `wide` in `tailwind.config.js`, since the labels and the toggle don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 

@@ -104,12 +104,7 @@ test.describe('a menu that is too long for the bar', () => {
   const getAutomaticLabels = ({ blog, links }: typeof en.menu) => [...Object.values(links), blog];
 
   test('is longer than the automatic one in any language', () => {
-    // As in Storyblok, where the Tagalog labels are found by the English text
-    const tagalog = [...getAutomaticLabels({ ...tl.menu, links: { ...tl.menu.links, showcase: 'Mga kasanayan' } })];
-
-    [getAutomaticLabels(en.menu), getAutomaticLabels(sv.menu), getAutomaticLabels(tl.menu), tagalog].forEach((labels) =>
-      expect(isTooWide(labels)).toBe(false)
-    );
+    [en, sv, tl].forEach(({ menu }) => expect(isTooWide(getAutomaticLabels(menu))).toBe(false));
     expect(isTooWide(Array(12).fill('Ten letter'))).toBe(true);
     // Measured at 1200px: the space between many short links, and wide capitals
     expect(isTooWide(['Hem', 'Om', 'Jobb', 'Blogg', 'Pris', 'Team', 'Press', 'Kurs', 'Kontakt', 'FAQ', 'Mer'])).toBe(

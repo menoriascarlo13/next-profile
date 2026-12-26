@@ -37,17 +37,26 @@ export const TOP_ANCHOR = 'top';
 /** From here the links are in the bar and there is no drawer. The same as `wide` in Tailwind. */
 export const WIDE_SCREEN = '(min-width: 1200px)';
 
-// In small letters, at 1200px. Measured with the real font, in which 75 of them are about 640px.
-const MAX_BAR_LENGTH = 75;
-// The space between two links is as wide as this many
-const LINK_SPACE = 2.5;
+// In pixels, at 1200px
+const BAR_SPACE = 640;
+const LINK_GAP = 20;
 
-const getLength = (label: string): number =>
-  label.length + label.split('').filter((letter) => letter !== letter.toLowerCase()).length / 2;
+// About as wide as in the font of the menu, which the server can't measure
+const getLetterWidth = (letter: string): number => {
+  if (' ijlI.,'.includes(letter)) return 5;
+  if ('frt-'.includes(letter)) return 7;
+  if ('mwMW'.includes(letter)) return 17;
+
+  return letter === letter.toLowerCase() ? 11 : 13;
+};
 
 /** Whether the bar has no room for these links. Estimated from the labels, so the server knows it too. */
-export const isTooWide = (labels: string[]): boolean =>
-  labels.reduce((length, label) => length + getLength(label) + LINK_SPACE, 0) > MAX_BAR_LENGTH;
+export const isTooWide = (labels: string[]): boolean => {
+  const letters = labels.join('').split('');
+  const gaps = Math.max(0, labels.length - 1) * LINK_GAP;
+
+  return letters.reduce((width, letter) => width + getLetterWidth(letter), gaps) > BAR_SPACE;
+};
 
 const hasTitleOrImage = ({ image, title }: { image?: BlokImageType; title?: string }) =>
   Boolean(title || image?.filename);
