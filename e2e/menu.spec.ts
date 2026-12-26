@@ -61,6 +61,15 @@ test('menu leaves out sections that are missing or empty', async ({ isMobile, pa
   await expect(page.locator('#certificates')).toContainText('Certificate 1');
 });
 
+test('sections outside the automatic menu can be linked to', async ({ page }) => {
+  await page.goto('/#experience');
+
+  await expect(page.locator('#experience')).toContainText('Path title');
+  await expect(page.locator('#experience')).toBeInViewport();
+  await expect(page.locator('#articles')).toContainText('Latest articles');
+  await expect(page.locator('#experience, #articles')).toHaveCount(2);
+});
+
 test("a page without sections for the menu shows the homepage's", async ({ isMobile, page }) => {
   await page.goto('/empty');
   await openMenu(page, isMobile);

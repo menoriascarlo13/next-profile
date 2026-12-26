@@ -80,7 +80,7 @@ test('a page is loaded again when Storyblok gets too many requests', async () =>
   const props = await loadPage('blog/project-story');
   expect(props?.story?.content.component).toBe('article');
   expect(props?.hasBlog).toBe(true);
-  expect(props?.home?.items.length).toBeGreaterThan(0);
+  expect(props?.home?.sections.length).toBeGreaterThan(0);
 });
 
 test('the sitemap is loaded again when Storyblok gets too many requests', async () => {

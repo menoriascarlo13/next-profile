@@ -1,6 +1,6 @@
 import type { ParsedUrlQuery } from 'querystring';
 
-import type { MenuItemType } from '@/configs/menu';
+import type { PageSectionType } from '@/configs/menu';
 import type { HighlightType } from '@/custom-data/highlightCode';
 import type { ArticleCardType, ArticleDateType } from '@/tools/getArticleCard';
 
@@ -10,7 +10,7 @@ import type { ContactBlok } from './storyblok/components';
 /** What other pages show of the homepage. */
 export type HomeType = {
   contact: ContactBlok | null;
-  items: MenuItemType[];
+  sections: PageSectionType[];
 };
 
 export type PagePropType = {

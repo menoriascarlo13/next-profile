@@ -4,7 +4,7 @@ import LanguagePicker from '@/components/LanguagePicker/LanguagePicker';
 import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
 import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
 import { DEFAULT_LANGUAGE, getPath } from '@/configs/languages';
-import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
+import { MenuItemType, PageSectionType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
 import useLanguage from '@/hooks/useLanguage';
@@ -21,14 +21,14 @@ type SiteHeaderPropsType = {
   contactLinks: ContactLinkType[];
   hasBlog: boolean;
   home: HomeType | null;
-  /** The page's own sections. Without any, the header shows the homepage's. */
-  items: MenuItemType[];
   /** Its children are the sections that the menu follows. */
   mainRef: RefObject<HTMLElement>;
+  /** The page's own. Without any in the menu, the header shows the homepage's. */
+  sections: PageSectionType[];
   slug: string;
 };
 
-const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteHeaderPropsType) => {
+const SiteHeader = ({ contactLinks, hasBlog, home, mainRef, sections, slug }: SiteHeaderPropsType) => {
   const [isSmall, setIsSmall] = useState(false);
   const [status, setStatus] = useState<DrawerStatusType>('closed');
   const language = useLanguage();
@@ -42,7 +42,13 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
     hrefLang: language === DEFAULT_LANGUAGE ? undefined : DEFAULT_LANGUAGE,
     label: menu.blog
   };
-  const links: MenuItemType[] = [...(items.length > 0 ? items : home?.items ?? []), ...(hasBlog ? [blogItem] : [])];
+  const items: MenuItemType[] = sections.flatMap(({ anchor, label }) =>
+    label ? { anchor, href: `#${anchor}`, label } : []
+  );
+  const homeItems = (home?.sections ?? []).flatMap(({ anchor, label }) =>
+    label ? { href: `${getPath(HOME_PAGE, language)}#${anchor}`, label } : []
+  );
+  const links: MenuItemType[] = [...(items.length > 0 ? items : homeItems), ...(hasBlog ? [blogItem] : [])];
   const homeContactLinks = home?.contact ? getContactLinks(home.contact) : [];
   const crossingAnchor = useCurrentSection(
     mainRef,

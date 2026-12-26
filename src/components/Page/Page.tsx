@@ -49,19 +49,19 @@ const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = nu
         contactLinks={contactLinks}
         hasBlog={hasBlog}
         home={home}
-        items={sections.flatMap(({ menuItem }) => menuItem ?? [])}
         mainRef={mainRef}
+        sections={sections.flatMap(({ linked }) => linked ?? [])}
         slug={slug}
       />
       <main ref={mainRef} {...getEditable(blok)}>
         {sections.map((section) => {
-          const { bloks, hasHeading, mainBlok, menuItem } = section;
+          const { bloks, hasHeading, linked, mainBlok } = section;
           const { barClassName, className, headingClassName } = getSection(mainBlok);
 
           return (
             <Fragment key={bloks[0]._uid}>
               {/* The anchor is around the bars too, so a menu link shows them. Focus moves here after a link. */}
-              <section aria-label={menuItem?.label} id={menuItem?.anchor} tabIndex={menuItem && -1}>
+              <section aria-label={linked?.label ?? undefined} id={linked?.anchor} tabIndex={linked && -1}>
                 {hasBars &&
                   bloks
                     .filter(({ component }) => component !== SPACER_BLOCK)

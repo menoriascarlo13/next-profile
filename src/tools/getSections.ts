@@ -1,4 +1,4 @@
-import { getMenuItem } from '@/configs/menu';
+import { getPageSection } from '@/configs/menu';
 import { ASSISTANT_BLOCK, hasOwnTitle, isHeadingBlok, SPACER_BLOCK } from '@/configs/sections';
 import type { TextsType } from '@/configs/texts';
 import type { SectionBlokType } from '@/types/Blok';
@@ -28,21 +28,21 @@ const groupBloks = (body: SectionBlokType[]): SectionBlokType[][] => {
   );
 };
 
-/** Each section with its menu link, if it has one. A page can repeat a block, but an anchor only once. */
+/** Each section with its anchor, if it has one. A page can repeat a block, but an anchor only once. */
 const getSections = (body: SectionBlokType[], labels: TextsType['menu']['links']) => {
   const anchors = new Set<string>();
 
   return groupBloks(body).map((bloks) => {
     const mainBlok = bloks[bloks.length - 1];
-    const item = getMenuItem(mainBlok, labels);
-    const menuItem = item && !anchors.has(item.anchor) ? item : undefined;
-    if (menuItem) anchors.add(menuItem.anchor);
+    const pageSection = getPageSection(mainBlok, labels);
+    const linked = pageSection && !anchors.has(pageSection.anchor) ? pageSection : undefined;
+    if (linked) anchors.add(linked.anchor);
 
     return {
       bloks,
       hasHeading: bloks.some((blok) => isHeadingBlok(blok) && 'title' in blok && blok.title),
-      mainBlok,
-      menuItem
+      linked,
+      mainBlok
     };
   });
 };
