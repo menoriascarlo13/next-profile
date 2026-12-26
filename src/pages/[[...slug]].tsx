@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE, isLanguage, isTranslated } from '@/configs/languages'
 import Pages from '@/page/Pages';
 import pageSettings from '@/page/pageSettings';
 import isObject from '@/tools/isObject';
+import isSafeSlug from '@/tools/isSafeSlug';
 import parseSlug from '@/tools/parseSlug';
 import { PagePropType } from '@/types/PagePropType';
 
@@ -17,6 +18,9 @@ export const getStaticPaths = async () => ({
 
 export const getStaticProps: GetStaticProps<PagePropType> = async ({ locale, params }) => {
   const language = isLanguage(locale) ? locale : DEFAULT_LANGUAGE;
+  const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
+  if (!isSafeSlug(slug)) return { notFound: true, revalidate: 60 };
+
   const { key, story } = await pageSettings({ language, query: params });
 
   if (Number(key) === 404) {
@@ -34,7 +38,7 @@ export const getStaticProps: GetStaticProps<PagePropType> = async ({ locale, par
   }
 
   // Checked after the story, so an outage stays an error
-  if (language !== DEFAULT_LANGUAGE && !isTranslated(parseSlug(params?.slug, { defaultSlug: HOME_PAGE }))) {
+  if (language !== DEFAULT_LANGUAGE && !isTranslated(slug)) {
     return { notFound: true, revalidate: 60 };
   }
 

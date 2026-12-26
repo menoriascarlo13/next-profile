@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { TEXTS } from '../src/configs/texts';
 import home from './content/home.json';
-import { openVisualEditor, sendStory } from './support/editor';
+import { blockFilesWith, getFilesWith, openVisualEditor, sendStory } from './support/editor';
 import { expect, test } from './support/test';
 
 // Only the checker's own code has this text
@@ -17,14 +17,7 @@ const getStory = (changes: object) => ({
   content: { ...home.content, body: [{ ...hero, ...changes }, ...others] }
 });
 
-const getCheckerFiles = (page: Page) => {
-  const scripts: Promise<string>[] = [];
-  page.on('response', (response) => {
-    if (response.request().resourceType() === 'script') scripts.push(response.text());
-  });
-
-  return async () => (await Promise.all(scripts)).filter((code) => code.includes(CHECKER_CODE));
-};
+const getCheckerFiles = (page: Page) => getFilesWith(page, CHECKER_CODE);
 
 test('the Storyblok editor can check the page', async ({ page }) => {
   const files = getCheckerFiles(page);
@@ -57,12 +50,7 @@ test.describe('when the checker cannot load', () => {
   test.use({ expectErrorPage: true });
 
   test('the page still works and the error is logged', async ({ page }) => {
-    await page.route('**/_next/static/**/*.js', async (route) => {
-      const response = await route.fetch();
-      const isChecker = (await response.text()).includes(CHECKER_CODE);
-
-      return isChecker ? route.abort() : route.fulfill({ response });
-    });
+    await blockFilesWith(page, CHECKER_CODE);
     const logged = page.waitForEvent('console', {
       predicate: (message) => message.type() === 'error' && message.text().includes('accessibility checker'),
       timeout: 15_000

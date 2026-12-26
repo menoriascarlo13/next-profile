@@ -1,6 +1,6 @@
 {
   "name": "next-ts-tailwind",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "engines": {
     "node": "24.x"
@@ -21,6 +21,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@storyblok/accessibility-checker": "0.2.1",
+    "@storyblok/preview-bridge": "2.13.0",
     "@storyblok/react": "^2.4.8",
     "@types/node": "24.19.5",
     "@types/react": "18.3.33",

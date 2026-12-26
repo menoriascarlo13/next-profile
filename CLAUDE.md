@@ -32,6 +32,7 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
+   An address that `isSafeSlug` doesn't allow is a 404, before anything is sent.
 3. `src/page/Pages.tsx` renders the story through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` resets every change) and `<StoryblokComponent>`.
 4. The root blok is `page` (`src/components/Page/Page.tsx`), which renders each blok in `body`.
 5. Blok names resolve to React components through the map in `src/configs/components-config.ts`.
@@ -109,6 +110,14 @@ All movement is CSS in `src/styles/animations.css`, with no library. An element'
 - The limits are in `src/configs/assistant.ts`. Visits are counted in memory per server instance, so the limit per visitor is approximate. The spending limit in the Claude Console is what caps the cost.
 - Never log questions: visitors can type private details.
 
+### Live editing
+
+`src/hooks/useLiveStory.ts` shows what someone types in the Storyblok editor, through `@storyblok/preview-bridge`. Visitors never download it.
+
+- `bridge: false` in `src/services/storyblok.ts` stops `@storyblok/react` from also loading the bridge as a script from Storyblok. A second bridge doesn't start while the first exists, so the hook destroys its own when the page changes.
+- Saving and publishing reload the page. On the live site, a saved draft then disappears from the preview until it is published.
+- The version is pinned. Update it by hand when Storyblok changes its editor, then try it in the real editor: the tests only imitate that side.
+
 ### Accessibility checker
 
 The A11y tab in the Storyblok editor checks the page with `@storyblok/accessibility-checker`, which `src/hooks/useAccessibilityChecker.ts` loads. Visitors never download it.
@@ -118,7 +127,7 @@ The A11y tab in the Storyblok editor checks the page with `@storyblok/accessibil
 - A finding is linked to its block through the attributes from `getEditable`. Storyblok sends the data for them only with drafts, so `src/tools/addEditable.ts` adds it in the editor.
 - A check sees what the preview shows. On the live site that is the published text plus what is being typed, not a saved draft.
 - The package's version is pinned, because it is still below 1.0.
-- `openVisualEditor` in `e2e/support/editor.ts` stands in for the editor in the tests.
+- `openVisualEditor` in `e2e/support/editor.ts` stands in for the editor in the tests, for live editing too. The bridge and the checker are the real ones.
 
 ### Storyblok setup script
 
