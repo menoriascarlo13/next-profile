@@ -19,10 +19,16 @@ import pageSettings from './pageSettings';
 type GetPagePropsType = {
   language: LanguageType;
   params?: ParsedUrlQuery;
+  /** Loads drafts, for a preview. A secret: it must never be in the props. */
+  previewToken?: string;
 };
 
 // Drafts are never public, so the live site only loads what is published
-const getSource = (): SourceType => ({ version: process.env.NODE_ENV === 'development' ? 'draft' : 'published' });
+const getSource = (previewToken?: string): SourceType => {
+  if (previewToken) return { token: previewToken, version: 'draft' };
+
+  return { version: process.env.NODE_ENV === 'development' ? 'draft' : 'published' };
+};
 
 // As many articles as the longest list on the page needs
 const getArticleCount = ({ content }: StoryType): number =>
@@ -31,11 +37,11 @@ const getArticleCount = ({ content }: StoryType): number =>
     : 0;
 
 /** Everything a page needs, from the server. Null for a page that doesn't exist. Throws on any other failure. */
-const getPageProps = async ({ language, params }: GetPagePropsType): Promise<PagePropType | null> => {
+const getPageProps = async ({ language, params, previewToken }: GetPagePropsType): Promise<PagePropType | null> => {
   const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
   if (!isSafeSlug(slug)) return null;
 
-  const source = getSource();
+  const source = getSource(previewToken);
   const { key, story } = await pageSettings({ language, query: params, source });
 
   if (Number(key) === 404) return null;
@@ -68,6 +74,7 @@ const getPageProps = async ({ language, params }: GetPagePropsType): Promise<Pag
     hasBlog: hasPage && (articles.length > 0 || hasArticle),
     highlights,
     home,
+    isPreview: Boolean(previewToken),
     params,
     story,
     storyKey: key,
