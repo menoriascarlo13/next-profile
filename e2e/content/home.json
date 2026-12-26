@@ -47,6 +47,17 @@
               "cached_url": ""
             },
             "label__i18n__sv": "Hero without URL (sv)"
+          },
+          {
+            "_uid": "l-blog",
+            "component": "button",
+            "label": "Read the blog",
+            "url": {
+              "fieldtype": "multilink",
+              "linktype": "story",
+              "url": "",
+              "cached_url": "blog/"
+            }
           }
         ],
         "title__i18n__sv": "Hero title (sv)",
@@ -142,9 +153,12 @@
               "filename": "/400.svg",
               "alt": "Project drawing 2"
             },
-            "link_label": "",
+            "link_label": "Read the story",
             "url": {
-              "cached_url": ""
+              "fieldtype": "multilink",
+              "linktype": "story",
+              "url": "",
+              "cached_url": "blog/project-story"
             },
             "title__i18n__sv": "Project 2 (sv)",
             "stack__i18n__sv": "Stack 2 (sv)"

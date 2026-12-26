@@ -190,7 +190,7 @@ In production pages stay cached until Storyblok's webhook calls `src/pages/api/s
 - **Images:** use `@/components/Image/Image`, not `next/image`. It defaults to `fill`, so the parent needs `relative` positioning and a size. Its custom loader means remote domains need no `next.config.js` entry.
 - **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
 - **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows or gradients, and no movement other than under Animations. Sections on a light background set `--focus-color`, so the focus outline stays visible.
-- **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses.
+- **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses and gives links to a story (`blog/my-post`) their address on this site. Show links to this site with `PageLink`, not `next/link`, which on `/sv` adds the language to pages that exist in English only.
 - **Logging:** use `Consoler({ type, message, err })` from `@/services/consoler`.
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.
 - **Imports:** `@/*` maps to `src/*`.
@@ -205,7 +205,7 @@ Follow the [Pages Router docs](https://nextjs.org/docs/pages); many current exam
 - **Props:** return only the fields the page needs. Props must be JSON-serializable (`null`, not `undefined`) and are sent to the browser in the HTML, so they must never contain secrets.
 - **Failures:** return `notFound: true` only for a real 404. For any other failure, throw, so the last good page stays cached. Keep both behaviours in `[[...slug]].tsx`.
 - **Hydration:** the first client render must match the server HTML. Don't read `window`, `localStorage`, the current date or random values while rendering; read them in an effect or pass them as props. Don't hide a mismatch with `suppressHydrationWarning`.
-- **Links:** use `next/link` for internal pages and a plain `<a>` for external, `mailto:` and `tel:` links. Use `router.push` only after an action, such as a form submit.
+- **Links:** use `PageLink` (it uses `next/link`) for internal pages and a plain `<a>` for external, `mailto:` and `tel:` links. Use `router.push` only after an action, such as a form submit.
 - **Head:** put page tags in `next/head` through `Seo`, with a `key` on each tag that could appear twice. `_document.tsx` is only for the `<html>` and `<body>` shell: it renders only on the server, so no event handlers or page titles there.
 - **`_app.tsx`:** global CSS can only be imported here. It loads on every page, so keep it small, and don't add `getInitialProps`, which turns off automatic static optimization.
 - **Environment variables:** write `process.env.NEXT_PUBLIC_NAME` in full; destructured or computed names aren't replaced in browser code. Values are fixed at build time, so redeploy after changing one.

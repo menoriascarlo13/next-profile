@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import Link from 'next/link';
+
+import PageLink from '@/components/PageLink/PageLink';
 
 type LinkButtonPropsType = {
   href: string;
@@ -18,9 +19,9 @@ const LinkButton = ({ href, label, variant = 'primary' }: LinkButtonPropsType) =
 
   if (href.startsWith('/')) {
     return (
-      <Link className={className} href={href}>
+      <PageLink className={className} href={href}>
         {label}
-      </Link>
+      </PageLink>
     );
   }
 

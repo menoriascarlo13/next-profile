@@ -30,8 +30,11 @@ export type BlokImageType = Partial<Pick<StoryblokAsset, 'alt' | 'filename'>>;
 
 /** The parts of a link field that the site uses. Any of them can be missing or empty. */
 export type BlokLinkType = {
+  /** A place on the page that a link to a story leads to. */
+  anchor?: string;
   cached_url?: string;
   email?: string;
+  linktype?: 'asset' | 'email' | 'story' | 'url';
   url?: string;
 };
 

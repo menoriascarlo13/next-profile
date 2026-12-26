@@ -1,6 +1,5 @@
-import Link from 'next/link';
-
 import Illustration from '@/components/Illustration/Illustration';
+import PageLink from '@/components/PageLink/PageLink';
 import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import { BlockPropsType } from '@/types/Blok';
@@ -11,9 +10,9 @@ const LINK = 'relative -my-[9px] inline-block py-[9px] underline hover:decoratio
 
 const ProjectLink = ({ href, label }: { href: string; label: string }) =>
   href.startsWith('/') ? (
-    <Link className={LINK} href={href}>
+    <PageLink className={LINK} href={href}>
       {label}
-    </Link>
+    </PageLink>
   ) : (
     <a className={LINK} href={href} rel='noopener noreferrer' target='_blank'>
       {label}

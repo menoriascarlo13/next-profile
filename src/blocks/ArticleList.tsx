@@ -1,6 +1,5 @@
-import Link from 'next/link';
-
 import Illustration from '@/components/Illustration/Illustration';
+import PageLink from '@/components/PageLink/PageLink';
 import { HOME_PAGE } from '@/configs/const';
 import { DEFAULT_LANGUAGE } from '@/configs/languages';
 import useLanguage from '@/hooks/useLanguage';
@@ -50,15 +49,13 @@ const ArticleList = ({ articles = [], blok, hasHeading, headingClassName, slug }
               )}
               <Heading className='mb-1 font-body text-2xl font-bold leading-[1.25] md:mb-1 md:text-2xl md:leading-[1.25]'>
                 {/* The link covers the whole card */}
-                <Link
+                <PageLink
                   className='after:absolute after:inset-0 group-hover:underline'
                   href={path}
-                  hrefLang={articleLanguage}
                   lang={articleLanguage}
-                  locale={DEFAULT_LANGUAGE}
                 >
                   {articleTitle}
-                </Link>
+                </PageLink>
               </Heading>
               {summary && <p lang={articleLanguage}>{summary}</p>}
             </li>
