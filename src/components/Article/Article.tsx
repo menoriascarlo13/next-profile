@@ -15,7 +15,7 @@ import type { ArticleDateType } from '@/tools/getArticleCard';
 import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import type { ArticleBlockPropsType, ArticleBodyBlokType } from '@/types/Blok';
-import type { HomeType } from '@/types/PagePropType';
+import type { HomeType, PagePropType } from '@/types/PagePropType';
 import type { ArticleBlok } from '@/types/storyblok/components';
 
 import ArticlePicture from './ArticlePicture';
@@ -24,6 +24,7 @@ type ArticlePropsType = {
   articleDate?: ArticleDateType | null;
   blok: ArticleBlok;
   hasBlog?: boolean;
+  highlights?: PagePropType['highlights'];
   home?: HomeType | null;
   /** Of the story, for an article without a title. */
   name?: string;
@@ -32,13 +33,13 @@ type ArticlePropsType = {
 
 const COLUMN = 'mx-auto max-w-[960px]';
 
-const ArticleBlock = ({ blok }: { blok: ArticleBodyBlokType }) => {
+const ArticleBlock = ({ blok, highlight }: ArticleBlockPropsType<ArticleBodyBlokType>) => {
   const Block = ARTICLE_BLOCKS[blok.component] as ComponentType<ArticleBlockPropsType<ArticleBodyBlokType>> | undefined;
 
-  return Block ? <Block blok={blok} /> : null;
+  return Block ? <Block blok={blok} highlight={highlight} /> : null;
 };
 
-const Article = ({ articleDate, blok, hasBlog = false, home = null, name, slug }: ArticlePropsType) => {
+const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, name, slug }: ArticlePropsType) => {
   const mainRef = useRef<HTMLElement>(null);
   const { blog } = useTexts();
   const { body, client, cover, kind, link, link_label: linkLabel, role, summary, title } = blok;
@@ -104,7 +105,7 @@ const Article = ({ articleDate, blok, hasBlog = false, home = null, name, slug }
               <div className={`${COLUMN} space-y-10 md:space-y-14`}>
                 <ArticlePicture image={cover} priority sizes='(min-width: 1056px) 960px, 92vw' />
                 {body?.map((item) => (
-                  <ArticleBlock key={item._uid} blok={item} />
+                  <ArticleBlock key={item._uid} blok={item} highlight={highlights?.[item._uid]} />
                 ))}
               </div>
             </div>

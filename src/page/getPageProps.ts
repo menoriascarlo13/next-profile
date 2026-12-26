@@ -2,6 +2,7 @@ import type { ParsedUrlQuery } from 'querystring';
 
 import { HOME_PAGE } from '@/configs/const';
 import { DEFAULT_LANGUAGE, isTranslated, LanguageType } from '@/configs/languages';
+import highlightCode from '@/custom-data/highlightCode';
 import { hasBlogPage, loadArticles } from '@/custom-data/loadArticles';
 import loadHome from '@/custom-data/loadHome';
 import { getContentVersion } from '@/custom-data/storyblokData';
@@ -44,18 +45,20 @@ const getPageProps = async ({ language, params }: GetPagePropsType): Promise<Pag
   // Only whether there is a key. The key itself must never reach the browser.
   const hasAssistant = Boolean(process.env.ANTHROPIC_API_KEY);
   const version = getContentVersion(params);
-  const [articles, hasPage, home] = await Promise.all([
+  const { content } = story;
+  const [articles, hasPage, highlights, home] = await Promise.all([
     loadArticles({ language, version }),
     hasBlogPage(version),
+    content.component === 'article' ? highlightCode(content.body) : {},
     slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, version })
   ]);
-  const { content } = story;
 
   return {
     articleDate: content.component === 'article' ? getArticleDate({ ...story, content }, language) : null,
     articles: articles.slice(0, getArticleCount(story)),
     hasAssistant,
     hasBlog: hasPage && articles.length > 0,
+    highlights,
     home,
     params,
     story,

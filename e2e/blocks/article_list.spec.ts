@@ -100,6 +100,8 @@ test('without articles the homepage has no list, and another page says so', asyn
   { perRow: 3, width: 1280 }
 ].forEach(({ perRow, width }) => {
   test(`articles are ${perRow} per row at ${width}px`, async ({ page }) => {
+    // Cards that still slide in are at different heights
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ height: 900, width });
     await page.goto('/blog');
 

@@ -1,6 +1,7 @@
 import type { ParsedUrlQuery } from 'querystring';
 
 import type { MenuItemType } from '@/configs/menu';
+import type { HighlightType } from '@/custom-data/highlightCode';
 import type { ArticleCardType, ArticleDateType } from '@/tools/getArticleCard';
 
 import type { StoryType } from './Blok';
@@ -21,6 +22,8 @@ export type PagePropType = {
   hasAssistant: boolean;
   /** Whether there is a published article and a blog page to link to. */
   hasBlog: boolean;
+  /** The code examples of an article in colour, by the block's `_uid`. */
+  highlights: Record<string, HighlightType>;
   /** Null on the homepage itself, and when there is none. */
   home: HomeType | null;
   params?: ParsedUrlQuery;

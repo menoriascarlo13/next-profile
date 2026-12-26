@@ -1,5 +1,6 @@
 import type { ISbStoryData } from '@storyblok/react';
 
+import type { HighlightType } from '@/custom-data/highlightCode';
 import type { ArticleCardType } from '@/tools/getArticleCard';
 
 import type { ArticleBlok, PageBlok } from './storyblok/components';
@@ -31,6 +32,8 @@ export type ArticleBodyBlokType = NonNullable<ArticleBlok['body']>[number];
 /** What `Article` passes to each block. */
 export type ArticleBlockPropsType<Blok extends ArticleBodyBlokType> = {
   blok: Blok;
+  /** Only for code in a language the site knows. */
+  highlight?: HighlightType;
 };
 
 /** The parts of an image field that the site uses. */

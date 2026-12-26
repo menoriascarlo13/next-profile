@@ -1,7 +1,9 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
+import highlightCode from '../src/custom-data/highlightCode';
 import getImageSize from '../src/tools/getImageSize';
 import projectStory from './content/blog/project-story.json';
+import technicalPost from './content/blog/technical-post.json';
 import { BRIDGE_SCRIPT, getSite, sendStory } from './support/editor';
 import { expect, test } from './support/test';
 
@@ -151,16 +153,92 @@ test('a page with its own contact section shows only that one', async ({ page })
   });
 });
 
-test('typing in the Storyblok editor changes the article straight away', async ({ page }) => {
+const CODE = technicalPost.content.body.flatMap(({ code }) => code ?? []);
+
+const getCode = (page: Page) => getArticle(page).locator('pre code');
+
+const countColours = (code: Locator) =>
+  code.evaluate((element) => {
+    const parts = Array.from(element.querySelectorAll('span')).filter((span) => span.textContent?.trim());
+    return new Set([element, ...parts].map((part) => getComputedStyle(part).color)).size;
+  });
+
+test('code shows exactly as written, and code without text is left out', async ({ page }) => {
+  await page.goto(TECHNICAL);
+
+  expect(await getCode(page).allTextContents()).toEqual(CODE.filter((code) => code.trim()));
+  await expect(getArticle(page).getByText('empty.css')).toHaveCount(0);
+});
+
+test('code is coloured only in a language the site knows', async ({ page }) => {
+  await page.goto(TECHNICAL);
+
+  expect(await countColours(getCode(page).nth(0))).toBeGreaterThan(3);
+  expect(await countColours(getCode(page).nth(1))).toBe(1);
+  expect(await countColours(getCode(page).nth(2))).toBe(1);
+});
+
+test('long code scrolls inside its block, also by keyboard', async ({ page }) => {
+  await page.setViewportSize({ height: 700, width: 320 });
+  await page.goto(TECHNICAL);
+  const block = page.getByRole('region', { exact: true, name: 'Code: Button.tsx' });
+
+  await block.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => block.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+(
+  [
+    ['bash', '# Install\nnpm install "shiki" && echo $HOME'],
+    ['css', '.button { color: #fff; /* note */ }'],
+    ['html', '<a href="/blog">Blog</a><!-- note -->'],
+    ['javascript', "const a = () => 'text'; // note"],
+    ['json', '{ "name": "blog", "size": 3 }'],
+    ['liquid', '{% if product.available %}{{ product.title | upcase }}{% endif %} {% comment %}note{% endcomment %}'],
+    ['tsx', "const A = () => <b id='a'>text</b>;"],
+    ['typescript', "type A = { b: string }; const c: A = { b: 'text' };"]
+  ] as const
+).forEach(([language, code]) => {
+  test(`${language} gets its colours`, async () => {
+    const highlights = await highlightCode([{ _uid: 'a', code, component: 'article_code', language }]);
+
+    expect(highlights.a.code).toBe(code);
+    expect(highlights.a.lines.map((line) => line.map(({ text }) => text).join('')).join('\n')).toBe(code);
+    expect(new Set(highlights.a.lines.flat().map(({ color }) => color)).size).toBeGreaterThan(1);
+  });
+});
+
+// Stands in for Storyblok's editor, as in e2e/live-editing.spec.ts
+const openEditor = async (page: Page, path: string, id: number) => {
   await page.route('https://app.storyblok.com/**', (route) =>
     route.fulfill({ body: BRIDGE_SCRIPT, contentType: 'text/javascript' })
   );
   await page.goto('/robots.txt');
   await page.setContent(
-    `<iframe src="${PROJECT}?_storyblok=${projectStory.id}&_storyblok_tk[timestamp]=1" width="1200" height="800"></iframe>`
+    `<iframe src="${path}?_storyblok=${id}&_storyblok_tk[timestamp]=1" width="1200" height="800"></iframe>`
   );
-  const site = await getSite(page);
+
+  return getSite(page);
+};
+
+test('typing in the Storyblok editor changes the article straight away', async ({ page }) => {
+  const site = await openEditor(page, PROJECT, projectStory.id);
   await sendStory(site, { ...projectStory, content: { ...projectStory.content, title: 'Changed title' } });
 
   await expect(site.getByRole('heading', { level: 1 })).toHaveText('Changed title');
+});
+
+test('code changed in the editor shows its new text, without colours until it is saved', async ({ page }) => {
+  const site = await openEditor(page, TECHNICAL, technicalPost.id);
+  const code = site.locator('pre code').first();
+  expect(await countColours(code)).toBeGreaterThan(3);
+
+  const body = technicalPost.content.body.map((blok) =>
+    blok._uid === 'tp-tsx' ? { ...blok, code: 'const changed = true;' } : blok
+  );
+  await sendStory(site, { ...technicalPost, content: { ...technicalPost.content, body } });
+  await expect(code).toHaveText('const changed = true;');
+  expect(await countColours(code)).toBe(1);
 });
