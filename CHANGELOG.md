@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.11.0](https://github.com/menoriascarlo13/next-profile/compare/v1.10.0...v1.11.0) (2026-12-26)
+
+### Features
+
+* add light and dark mode ([#37](https://github.com/menoriascarlo13/next-profile/issues/37)) ([67b88dc](https://github.com/menoriascarlo13/next-profile/commit/67b88dc1367f150d2c1c4f7422601f8407197104))
+
 ## [1.10.0](https://github.com/menoriascarlo13/next-profile/compare/v1.9.0...v1.10.0) (2026-12-26)
 
 ### Features
