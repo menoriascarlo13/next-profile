@@ -5,7 +5,7 @@ import { SITE_URL } from '@/configs/const';
 const Robots = () => null;
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const rules = 'User-agent: *\nDisallow: /api/\n';
+  const rules = 'User-agent: *\nDisallow: /api/\nDisallow: /preview\n';
 
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');

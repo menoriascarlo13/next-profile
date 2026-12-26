@@ -26,6 +26,8 @@ export type PagePropType = {
   highlights: Record<string, HighlightType>;
   /** Null on the homepage itself, and when there is none. */
   home: HomeType | null;
+  /** Whether it shows what is saved in Storyblok instead of what is published. */
+  isPreview: boolean;
   params?: ParsedUrlQuery;
   story: StoryType;
   storyKey?: number;

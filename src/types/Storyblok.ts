@@ -2,8 +2,10 @@ import type { LanguageType } from '@/configs/languages';
 
 import type { StoryType } from './Blok';
 
-/** Which stories are loaded. */
+/** Where stories are loaded from. */
 export type SourceType = {
+  /** Only for previews. Without one, the token that is public loads the stories. */
+  token?: string;
   version: 'draft' | 'published';
 };
 
