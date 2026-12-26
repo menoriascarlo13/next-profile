@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.8.2](https://github.com/menoriascarlo13/next-profile/compare/v1.8.1...v1.8.2) (2026-12-26)
+
+### Bug Fixes
+
+* refresh pages safely after publishing ([#33](https://github.com/menoriascarlo13/next-profile/issues/33)) ([e2a172d](https://github.com/menoriascarlo13/next-profile/commit/e2a172daf6e3976530f5d2f05bacc1894d48fc4c))
+
 ## [1.8.1](https://github.com/menoriascarlo13/next-profile/compare/v1.8.0...v1.8.1) (2026-12-26)
 
 ### Bug Fixes
