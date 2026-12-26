@@ -4,3 +4,5 @@ export const BRAND_NAME = 'John Carlo Menorias';
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '');
 
 export const HOME_PAGE = 'home';
+
+export const BLOG_PAGE = 'blog';

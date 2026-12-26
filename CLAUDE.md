@@ -24,7 +24,7 @@ npm run storyblok:translate # preview of the Swedish texts, see Languages
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `STORYBLOK_WEBHOOK_SECRET` (server only) lets Storyblok refresh pages after publishing, see Caching. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 
@@ -167,7 +167,8 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 - The tests can't notice a field renamed in Storyblok, only `npm run storyblok:types` and the type check can. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
-- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key.
+- A test can change a story while running: `PUT` or `DELETE` `http://localhost:4010/test/stories/<slug>`. Give it a slug of its own per project, since the tests run at the same time.
+- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key or a webhook secret.
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
@@ -175,7 +176,11 @@ Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<nam
 
 ### Caching
 
-Pages have no `revalidate` interval, so in production they stay cached until on-demand revalidation. `src/pages/api/storyblok-revalidate.ts` only revalidates the homepage, in every language; edits to other pages don't appear until it is extended or the site is redeployed.
+In production pages stay cached until Storyblok's webhook calls `src/pages/api/storyblok-revalidate.ts` after a story is published, unpublished, moved or deleted. It refreshes the homepage in every language, `/blog`, and the story itself.
+
+- The webhook's address is `https://<site>/api/storyblok-revalidate?secret=<STORYBLOK_WEBHOOK_SECRET>`. Without the variable the route refuses everything. Storyblok signs its messages only in paid plans, so the secret is in the address. Never log it.
+- Storyblok doesn't try again after a failure, so pages also have `revalidate: 3600` as a backup.
+- `isSecret` compares secrets. Use it in every route that needs one.
 
 ## Conventions
 
@@ -265,7 +270,7 @@ npm audit --omit=dev
 - Add no new high or critical advisories. Don't run `npm audit fix --force`: it installs breaking major versions. Upgrade those packages one at a time.
 - Anything named `NEXT_PUBLIC_*` is sent to the browser. Never put a secret in one, and use only a read-only Storyblok token there.
 - Never commit `.env` files, tokens or keys. The GitHub repository is public.
-- API routes are public: check the method, validate input, require a secret for anything that changes state, and don't return internal errors. `storyblok-revalidate.ts` doesn't check a secret yet, so don't copy it as a pattern.
+- API routes are public: check the method, validate input, require a secret for anything that changes state, and don't return internal errors.
 - Treat CMS content as untrusted: avoid `dangerouslySetInnerHTML`, sanitize it if unavoidable, and check that CMS links aren't `javascript:` URLs.
 - In Claude Code, run `/security-review` on changes to API routes, middleware, environment variables or dependencies.
 

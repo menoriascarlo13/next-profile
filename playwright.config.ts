@@ -50,7 +50,8 @@ export default defineConfig({
       env: {
         ...SITE_ENV,
         ANTHROPIC_API_KEY: 'e2e',
-        NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(__dirname, 'e2e/support/google-fonts.js')
+        NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(__dirname, 'e2e/support/google-fonts.js'),
+        STORYBLOK_WEBHOOK_SECRET: 'e2e-secret'
       },
       reuseExistingServer: false,
       stdout: 'pipe',
@@ -59,9 +60,9 @@ export default defineConfig({
       url: `${SITE}/favicon.ico`
     },
     {
-      // The same build without a Claude key. Servers start in order, so the build above is ready.
+      // The same build without a Claude key or a webhook secret. Servers start in order, so the build above is ready.
       command: 'npx next start -p 3211',
-      env: { ...SITE_ENV, ANTHROPIC_API_KEY: '' },
+      env: { ...SITE_ENV, ANTHROPIC_API_KEY: '', STORYBLOK_WEBHOOK_SECRET: '' },
       reuseExistingServer: false,
       stdout: 'pipe',
       url: `${SITE_WITHOUT_KEY}/favicon.ico`
