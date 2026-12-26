@@ -5,6 +5,7 @@ import { TEXTS } from '@/configs/texts';
 import getSections, { getBody } from '@/tools/getSections';
 import isMissingStory from '@/tools/isMissingStory';
 import type { HomeType } from '@/types/PagePropType';
+import type { SourceType } from '@/types/Storyblok';
 import type { ContactBlok } from '@/types/storyblok/components';
 
 import loadStory from './loadStory';
@@ -12,16 +13,16 @@ import loadStory from './loadStory';
 type LoadHomeType = {
   hasAssistant: boolean;
   language: LanguageType;
-  version: 'draft' | 'published';
+  source: SourceType;
 };
 
 /**
  * What other pages show of the homepage: its menu and its contact block. Null when there is no homepage. Throws when
  * Storyblok can't be reached.
  */
-const loadHome = async ({ hasAssistant, language, version }: LoadHomeType): Promise<HomeType | null> => {
+const loadHome = async ({ hasAssistant, language, source }: LoadHomeType): Promise<HomeType | null> => {
   try {
-    const { content } = await loadStory({ language, slug: HOME_PAGE, version });
+    const { content } = await loadStory({ language, slug: HOME_PAGE, source });
     if (content.component !== 'page') return null;
 
     const body = getBody(content, hasAssistant);

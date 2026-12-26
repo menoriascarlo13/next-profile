@@ -25,7 +25,7 @@ npm run storyblok:translate # preview of the Swedish texts, see Languages
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `STORYBLOK_WEBHOOK_SECRET` (server only) lets Storyblok refresh pages after publishing, see Caching. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `STORYBLOK_WEBHOOK_SECRET` (server only) lets Storyblok refresh pages after publishing, see Caching. `STORYBLOK_PREVIEW_SECRET` and `STORYBLOK_PREVIEW_TOKEN` (server only) turn on draft previews, see Previews. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 
@@ -72,6 +72,16 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - `getImageSize` reads an image's size from its address, so the page keeps room for it.
 - `Seo` uses an article's title, summary, date and cover, and `seo_description` on every page but the homepage.
 - Nothing about the site's owner belongs in blog code, since it is meant for reuse.
+
+### Previews
+
+The live site shows only published stories. `src/pages/preview.tsx` shows any page as it is saved in Storyblok, in English, with `getServerSideProps` and the same components. In Storyblok the preview address is `https://<site>/preview?secret=<STORYBLOK_PREVIEW_SECRET>&slug=`, and the editor adds the slug.
+
+- Without both variables, or with a wrong secret, it is a 404. `STORYBLOK_PREVIEW_TOKEN` is a Storyblok token of the type "preview".
+- `NEXT_PUBLIC_STORYBLOK_TOKEN` must be of the type "public" in Vercel: visitors can see it, and a "preview" one would let anyone read drafts. Development loads drafts, so `.env.local` needs a "preview" one in it.
+- The token and the secret must never be in the props or a log. Next.js itself puts the page's address, with the secret, in the page's data.
+- Links in a preview are plain links to the live pages, so a link to a draft gives a 404.
+- The drafts in the e2e tests are in `e2e/content-drafts/`, and only what differs from `e2e/content/`.
 
 ### Homepage sections
 
@@ -187,7 +197,7 @@ A block for inside an article goes in `src/components/Article/` and `article-blo
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
 - A test can change a story while running: `PUT` or `DELETE` `http://localhost:4010/test/stories/<slug>`. Give it a slug of its own per project, since the tests run at the same time.
-- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key, a webhook secret or a blog page (`MISSING_STORIES` on a second stand-in server). Both copies share their saved pages, so test the second one on a page that only it opens, such as `/no-key`.
+- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key, a webhook or preview secret, or a blog page (`MISSING_STORIES` on a second stand-in server). Both copies share their saved pages, so test the second one on a page that only it opens, such as `/no-key`.
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 

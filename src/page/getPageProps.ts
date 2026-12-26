@@ -5,19 +5,28 @@ import { DEFAULT_LANGUAGE, isTranslated, LanguageType } from '@/configs/language
 import highlightCode from '@/custom-data/highlightCode';
 import { hasBlogPage, loadArticles } from '@/custom-data/loadArticles';
 import loadHome from '@/custom-data/loadHome';
-import { getContentVersion } from '@/custom-data/storyblokData';
 import { getArticleDate } from '@/tools/getArticleCard';
 import getLimit from '@/tools/getLimit';
 import isObject from '@/tools/isObject';
 import parseSlug from '@/tools/parseSlug';
 import type { StoryType } from '@/types/Blok';
 import type { PagePropType } from '@/types/PagePropType';
+import type { SourceType } from '@/types/Storyblok';
 
 import pageSettings from './pageSettings';
 
 type GetPagePropsType = {
   language: LanguageType;
   params?: ParsedUrlQuery;
+  /** Loads drafts, for a preview. A secret: it must never be in the props. */
+  previewToken?: string;
+};
+
+// Drafts are never public, so the live site only loads what is published
+const getSource = (previewToken?: string): SourceType => {
+  if (previewToken) return { token: previewToken, version: 'draft' };
+
+  return { version: process.env.NODE_ENV === 'development' ? 'draft' : 'published' };
 };
 
 // As many articles as the longest list on the page needs
@@ -27,8 +36,9 @@ const getArticleCount = ({ content }: StoryType): number =>
     : 0;
 
 /** Everything a page needs, from the server. Null for a page that doesn't exist. Throws on any other failure. */
-const getPageProps = async ({ language, params }: GetPagePropsType): Promise<PagePropType | null> => {
-  const { key, story } = await pageSettings({ language, query: params });
+const getPageProps = async ({ language, params, previewToken }: GetPagePropsType): Promise<PagePropType | null> => {
+  const source = getSource(previewToken);
+  const { key, story } = await pageSettings({ language, query: params, source });
 
   if (Number(key) === 404) return null;
 
@@ -44,13 +54,12 @@ const getPageProps = async ({ language, params }: GetPagePropsType): Promise<Pag
 
   // Only whether there is a key. The key itself must never reach the browser.
   const hasAssistant = Boolean(process.env.ANTHROPIC_API_KEY);
-  const version = getContentVersion(params);
   const { content } = story;
   const [articles, hasPage, highlights, home] = await Promise.all([
-    loadArticles({ language, version }),
-    hasBlogPage(version),
+    loadArticles({ language, source }),
+    hasBlogPage(source),
     content.component === 'article' ? highlightCode(content.body) : {},
-    slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, version })
+    slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, source })
   ]);
 
   return {
@@ -60,6 +69,7 @@ const getPageProps = async ({ language, params }: GetPagePropsType): Promise<Pag
     hasBlog: hasPage && articles.length > 0,
     highlights,
     home,
+    isPreview: Boolean(previewToken),
     params,
     story,
     storyKey: key,

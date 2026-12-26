@@ -4,11 +4,12 @@ import type { LanguageType } from '@/configs/languages';
 import { fillEmpty, translate } from '@/tools/translateStory';
 import tagalogTexts from '@/translations/tl.json';
 import type { StoryType } from '@/types/Blok';
+import type { SourceType } from '@/types/Storyblok';
 
 type LoadStoryType = {
   language: LanguageType;
   slug: string;
-  version: 'draft' | 'published';
+  source: SourceType;
 };
 
 // Only set by the e2e tests, whose sample content has other text
@@ -19,9 +20,9 @@ const getTagalogTexts = (): Record<string, string> =>
  * A story in a language. Swedish is in Storyblok, whose free plan has no room for a third language, so Tagalog is in
  * src/translations/tl.json. Text without a translation is in English. Throws what Storyblok's client throws.
  */
-const loadStory = async ({ language, slug, version }: LoadStoryType): Promise<StoryType> => {
+const loadStory = async ({ language, slug, source }: LoadStoryType): Promise<StoryType> => {
   const load = async (params?: { language: string }): Promise<StoryType> =>
-    (await getStoryblokApi().get(`cdn/stories/${slug}`, { cv: Date.now(), version, ...params })).data.story;
+    (await getStoryblokApi().get(`cdn/stories/${slug}`, { cv: Date.now(), ...source, ...params })).data.story;
 
   if (language === 'sv') {
     // Storyblok falls back to English by itself, except for a translation that was emptied

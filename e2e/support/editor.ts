@@ -2,8 +2,8 @@ import type { Frame, Page } from '@playwright/test';
 import type { AccessibilityCheckResult } from '@storyblok/accessibility-checker';
 
 const EDITOR = 'https://app.storyblok.com';
-// The parameters Storyblok's editor adds to the address of the page it shows
-const EDITOR_PARAMS = '_storyblok=1&_storyblok_c=page&_storyblok_tk[space_id]=1';
+// The parameters Storyblok's editor adds to the address of the page it shows, with the number of the story
+const getEditorParams = (storyId: number) => `_storyblok=${storyId}&_storyblok_c=page&_storyblok_tk[space_id]=1`;
 
 type EditorMessage = { action?: string; requestId?: string; result?: AccessibilityCheckResult };
 type EditorWindow = Window & { messages: EditorMessage[] };
@@ -39,7 +39,7 @@ export const sendStory = (site: Frame, story: object) =>
  * Opens a page in a frame on Storyblok's own address, because the accessibility checker answers nothing else. The spec
  * needs `test.use({ permissions: ['local-network-access'] })`, or Chromium blocks the frame.
  */
-export const openVisualEditor = async (page: Page, path: string) => {
+export const openVisualEditor = async (page: Page, path: string, storyId = 1) => {
   await page.route(`${EDITOR}/**`, (route) =>
     new URL(route.request().url()).pathname === '/editor'
       ? route.fulfill({
@@ -47,7 +47,9 @@ export const openVisualEditor = async (page: Page, path: string) => {
               window.messages = [];
               window.addEventListener('message', ({ data }) => window.messages.push(data));
             </script>
-            <iframe src="http://localhost:3210${path}?${EDITOR_PARAMS}" width="1200" height="800"></iframe>`,
+            <iframe src="http://localhost:3210${path}${path.includes('?') ? '&' : '?'}${getEditorParams(
+            storyId
+          )}" width="1200" height="800"></iframe>`,
           contentType: 'text/html'
         })
       : route.fulfill({ body: BRIDGE_SCRIPT, contentType: 'text/javascript' })

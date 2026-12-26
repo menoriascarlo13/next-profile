@@ -66,7 +66,8 @@ test('the page sends its language with a question', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   expect((await request).postDataJSON()).toEqual({ language: 'sv', question: 'Hej' });
-  await expect(page.getByText('Answer to: Hej', { exact: true })).toBeVisible();
+  // The site loads the homepage for each question, and waits its turn when many tests run at once
+  await expect(page.getByText('Answer to: Hej', { exact: true })).toBeVisible({ timeout: 15_000 });
 });
 
 test.describe('API route', () => {
