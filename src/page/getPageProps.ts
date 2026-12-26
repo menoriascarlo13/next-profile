@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, isTranslated, LanguageType } from '@/configs/language
 import highlightCode from '@/custom-data/highlightCode';
 import { hasArticles, hasBlogPage, loadArticles } from '@/custom-data/loadArticles';
 import loadHome from '@/custom-data/loadHome';
+import loadSettings from '@/custom-data/loadSettings';
 import { getArticleDate } from '@/tools/getArticleCard';
 import getLimit from '@/tools/getLimit';
 import isObject from '@/tools/isObject';
@@ -22,6 +23,8 @@ type GetPagePropsType = {
   /** Loads drafts, for a preview. A secret: it must never be in the props. */
   previewToken?: string;
 };
+
+const PAGE_TYPES: string[] = ['article', 'page'];
 
 // Drafts are never public, so the live site only loads what is published
 const getSource = (previewToken?: string): SourceType => {
@@ -55,16 +58,20 @@ const getPageProps = async ({ language, params, previewToken }: GetPagePropsType
   // Checked after the story, so an outage stays an error
   if (language !== DEFAULT_LANGUAGE && !isTranslated(slug)) return null;
 
+  // Such as the site settings, which visitors have no page for
+  if (!PAGE_TYPES.includes(story.content.component)) return null;
+
   // Only whether there is a key. The key itself must never reach the browser.
   const hasAssistant = Boolean(process.env.ANTHROPIC_API_KEY);
   const { content } = story;
   const count = getArticleCount(story);
-  const [articles, hasArticle, hasPage, highlights, home] = await Promise.all([
+  const [articles, hasArticle, hasPage, highlights, home, settings] = await Promise.all([
     count > 0 ? loadArticles({ language, source }) : [],
     count > 0 ? false : hasArticles(source),
     slug === BLOG_PAGE || hasBlogPage(source),
     content.component === 'article' ? highlightCode(content.body) : {},
-    slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, source })
+    slug === HOME_PAGE ? null : loadHome({ hasAssistant, language, source }),
+    loadSettings({ language, source })
   ]);
 
   return {
@@ -76,6 +83,7 @@ const getPageProps = async ({ language, params, previewToken }: GetPagePropsType
     home,
     isPreview: Boolean(previewToken),
     params,
+    settings,
     story,
     storyKey: key,
     // Set here, not while rendering, so cached HTML and the browser always agree

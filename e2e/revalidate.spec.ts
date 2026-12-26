@@ -90,6 +90,22 @@ test("a folder's start page is refreshed at its address without a slash", async 
   });
 });
 
+[{ full_slug: 'settings' }, { full_slug: 'other-settings', old_full_slug: 'settings' }].forEach((data) => {
+  test(`the settings refresh every page, with ${JSON.stringify(data)}`, async ({ request }) => {
+    const response = await request.post(ROUTE_WITH_SECRET, { data });
+    const { refreshed } = await response.json();
+
+    expect(response.status()).toBe(200);
+    expect(refreshed).toEqual(
+      expect.arrayContaining(['/', '/sv', '/tl', '/blog', '/work/project', '/blog/project-story', '/q&a'])
+    );
+    expect(refreshed).not.toContain('/settings');
+    expect(new Set(refreshed).size).toBe(refreshed.length);
+    // These are only for the other sites, which share their saved pages with this one
+    ['/no-key', '/long-menu', '/no-articles'].forEach((path) => expect(refreshed).not.toContain(path));
+  });
+});
+
 test('one page that fails is reported and does not stop the others', async ({ request }) => {
   const slug = getSlug('beside-outage');
   await putStory(request, slug, 'Text before');

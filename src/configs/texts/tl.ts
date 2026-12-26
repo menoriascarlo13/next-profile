@@ -72,7 +72,11 @@ const tl: TextsType = {
       showcase: 'Kasanayan'
     },
     main: 'Pangunahing menu',
-    open: 'Menu'
+    open: 'Menu',
+    sections: {
+      article_list: 'Mga artikulo',
+      experience: 'Karanasan'
+    }
   },
   photo: 'Nakangiting si Carlo Menorias na nakasuot ng itim na amerikana at bow tie',
   seo: {

@@ -140,6 +140,7 @@ export interface GridBlok {
     | HeadlineBlok
     | HeroBlok
     | MenuBlok
+    | MenuItemBlok
     | MenuLinkBlok
     | PageBlok
     | ProductListingBlok
@@ -148,6 +149,7 @@ export interface GridBlok {
     | ServiceBlok
     | ServicesBlok
     | ShowcaseBlok
+    | SiteSettingsBlok
     | SocialBlok
     | SpacerBlok
     | StepBlok
@@ -192,6 +194,24 @@ export interface HeroBlok {
 export interface MenuBlok {
   menus?: MenuLinkBlok[];
   component: "menu";
+  _uid: string;
+  _editable?: string | undefined;
+}
+
+export interface MenuItemBlok {
+  label?: string;
+  section?:
+    | ""
+    | "services"
+    | "projects"
+    | "showcase"
+    | "experience"
+    | "assistant"
+    | "certificates"
+    | "article_list"
+    | "contact";
+  link?: Exclude<StoryblokMultilink, {linktype?: "email"} | {linktype?: "asset"}>;
+  component: "menu_item";
   _uid: string;
   _editable?: string | undefined;
 }
@@ -303,6 +323,13 @@ export interface ShowcaseBlok {
   _editable?: string | undefined;
 }
 
+export interface SiteSettingsBlok {
+  menu?: MenuItemBlok[];
+  component: "site_settings";
+  _uid: string;
+  _editable?: string | undefined;
+}
+
 export interface SocialBlok {
   icon?: StoryblokAsset;
   label?: string;
@@ -341,4 +368,4 @@ export interface ToolBlok {
   _editable?: string | undefined;
 }
 
-export type ContentType = ArticleBlok | HeaderBlok | PageBlok;
+export type ContentType = ArticleBlok | HeaderBlok | PageBlok | SiteSettingsBlok;

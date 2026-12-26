@@ -1,18 +1,20 @@
+import clsx from 'clsx';
 import { RefObject, useEffect, useRef, useState } from 'react';
 
 import LanguagePicker from '@/components/LanguagePicker/LanguagePicker';
 import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
-import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
-import { DEFAULT_LANGUAGE, getPath } from '@/configs/languages';
-import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
+import { HOME_PAGE } from '@/configs/const';
+import { getPath } from '@/configs/languages';
+import { isTooWide, PageSectionType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
 import useLanguage from '@/hooks/useLanguage';
 import useTexts from '@/hooks/useTexts';
 import getAriaCurrent from '@/tools/getAriaCurrent';
 import { ContactLinkType, getContactLinks } from '@/tools/getContactLinks';
+import getMenuLinks from '@/tools/getMenuLinks';
 import markLinkedSection from '@/tools/markLinkedSection';
-import type { HomeType } from '@/types/PagePropType';
+import type { HomeType, SettingsType } from '@/types/PagePropType';
 
 import MenuDrawer from './MenuDrawer';
 
@@ -21,14 +23,15 @@ type SiteHeaderPropsType = {
   contactLinks: ContactLinkType[];
   hasBlog: boolean;
   home: HomeType | null;
-  /** The page's own sections. Without any, the header shows the homepage's. */
-  items: MenuItemType[];
   /** Its children are the sections that the menu follows. */
   mainRef: RefObject<HTMLElement>;
+  /** The page's own. */
+  sections: PageSectionType[];
+  settings: SettingsType | null;
   slug: string;
 };
 
-const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteHeaderPropsType) => {
+const SiteHeader = ({ contactLinks, hasBlog, home, mainRef, sections, settings, slug }: SiteHeaderPropsType) => {
   const [isSmall, setIsSmall] = useState(false);
   const [status, setStatus] = useState<DrawerStatusType>('closed');
   const language = useLanguage();
@@ -36,20 +39,16 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
   const markerRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const blogItem = {
-    href: getPath(BLOG_PAGE),
-    // Articles exist in English only
-    hrefLang: language === DEFAULT_LANGUAGE ? undefined : DEFAULT_LANGUAGE,
-    label: menu.blog
-  };
-  const links: MenuItemType[] = [...(items.length > 0 ? items : home?.items ?? []), ...(hasBlog ? [blogItem] : [])];
+  const links = getMenuLinks({ blogLabel: menu.blog, hasBlog, home, language, sections, settings, slug });
+  // Known on the server, so the bar doesn't change while the page loads
+  const hasLinksInBar = !isTooWide(links.map(({ label }) => label));
   const homeContactLinks = home?.contact ? getContactLinks(home.contact) : [];
   const crossingAnchor = useCurrentSection(
     mainRef,
-    items.flatMap(({ anchor }) => anchor ?? [])
+    sections.map(({ anchor }) => anchor)
   );
   // On a page without scrolling the bottom is on screen from the start, and nothing is current yet
-  const currentAnchor = isSmall ? crossingAnchor : undefined;
+  const currentAnchor = isSmall && links.some(({ anchor }) => anchor === crossingAnchor) ? crossingAnchor : undefined;
 
   useEffect(() => {
     const marker = markerRef.current;
@@ -83,14 +82,17 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
             ref={menuButtonRef}
             aria-expanded={status === 'open' || status === 'dragging'}
             aria-haspopup='dialog'
-            className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 wide:hidden'
+            className={clsx(
+              'min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1',
+              hasLinksInBar && 'wide:hidden'
+            )}
             onClick={() => setStatus('opening')}
             type='button'
           >
             {menu.open}
           </button>
-          <div className='hidden items-center gap-x-6 wide:flex'>
-            {links.length > 0 && (
+          <div className={clsx('hidden items-center gap-x-6', hasLinksInBar && 'wide:flex')}>
+            {hasLinksInBar && links.length > 0 && (
               <nav aria-label={menu.main}>
                 <ul className='flex gap-x-5 xl:gap-x-7'>
                   {links.map(({ anchor, href, hrefLang, label }) => (
@@ -118,6 +120,7 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
         </div>
         <MenuDrawer
           barRef={barRef}
+          canBeWide={!hasLinksInBar}
           contactLinks={contactLinks.length > 0 ? contactLinks : homeContactLinks}
           currentAnchor={currentAnchor}
           items={links}

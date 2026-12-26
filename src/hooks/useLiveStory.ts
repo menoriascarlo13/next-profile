@@ -13,8 +13,9 @@ const EDITOR = 'https://app.storyblok.com';
 /**
  * The story, with each change made in the Storyblok editor while it is open there. Used instead of `useStoryblokState`,
  * which puts the original story back after every change. In the editor its blocks can also be found from the start.
+ * Saving the site settings, by the id of their story, loads the page again.
  */
-const useLiveStory = <Story extends StoryType | null | undefined>(story: Story): Story => {
+const useLiveStory = <Story extends StoryType | null | undefined>(story: Story, settingsId?: number): Story => {
   const language = useLanguage();
   const [edit, setEdit] = useState<{ changed: Story; original: Story } | null>(null);
 
@@ -49,7 +50,7 @@ const useLiveStory = <Story extends StoryType | null | undefined>(story: Story):
         });
         bridge.on(['change', 'published'], ({ storyId }) => {
           // Storyblok sends the id as a number or as text
-          if (Number(storyId) === story.id) window.location.reload();
+          if ([settingsId, story.id].includes(Number(storyId))) window.location.reload();
         });
       })
       .catch((err) => Consoler({ err, message: 'Unable to load the Storyblok bridge: ', type: 'error' }));
@@ -58,7 +59,7 @@ const useLiveStory = <Story extends StoryType | null | undefined>(story: Story):
       isClosed = true;
       stop?.();
     };
-  }, [language, story]);
+  }, [language, settingsId, story]);
 
   // An edit belongs to the story it was made in, not to the next page
   return edit?.original === story ? edit.changed : story;

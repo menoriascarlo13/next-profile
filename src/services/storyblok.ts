@@ -8,6 +8,9 @@ storyblokInit({
   apiOptions: {
     // Only set by the e2e tests, to load saved content. Storyblok's own address is used otherwise.
     endpoint: process.env.STORYBLOK_API_URL,
+    // Per second. The client's own limit is 5, about what one page needs, so the next page would wait a second.
+    // Storyblok allows 50, and `askStoryblok` tries again when there are too many.
+    rateLimit: 25,
     region: 'us'
   },
   // Stops it from loading the bridge as a script from Storyblok. `useLiveStory` loads it from npm instead.

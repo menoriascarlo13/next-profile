@@ -16,6 +16,8 @@ import markLinkedSection from '@/tools/markLinkedSection';
 
 type MenuDrawerPropsType = {
   barRef: RefObject<HTMLElement>;
+  /** Whether it also opens on wide screens, because the links don't fit in the bar. */
+  canBeWide: boolean;
   contactLinks: ContactLinkType[];
   currentAnchor?: string;
   items: MenuItemType[];
@@ -33,6 +35,7 @@ const getItemTiming = (index: number) => getTiming({ delay: FIRST_DELAY + index 
 /** The menu on phones. The gestures are in `useDrawerDrag`, the movement in `animations.css`. */
 const MenuDrawer = ({
   barRef,
+  canBeWide,
   contactLinks,
   currentAnchor,
   items,
@@ -99,14 +102,22 @@ const MenuDrawer = ({
   }, [menuButtonRef, setStatus, status]);
 
   useEffect(() => {
-    if (isWide) setStatus('closed');
-  }, [isWide, setStatus]);
+    if (isWide && !canBeWide) setStatus('closed');
+  }, [canBeWide, isWide, setStatus]);
 
   const close = () => setStatus('closing');
 
   const followLink = (anchor: string, event: MouseEvent) => {
     nextFocusRef.current = markLinkedSection(anchor, event);
     close();
+  };
+
+  // A link to a place on the page that is already open, which doesn't load anything that would close the drawer
+  const followHash = (event: MouseEvent<HTMLAnchorElement>) => {
+    const { hash, origin, pathname, search } = event.currentTarget;
+    const isHere =
+      origin === window.location.origin && pathname === window.location.pathname && search === window.location.search;
+    if (hash && isHere) followLink(hash.slice(1), event);
   };
 
   return (
@@ -153,7 +164,7 @@ const MenuDrawer = ({
                       className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
                       href={href}
                       hrefLang={hrefLang}
-                      onClick={anchor ? (event) => followLink(anchor, event) : undefined}
+                      onClick={anchor ? (event) => followLink(anchor, event) : followHash}
                     >
                       {label}
                     </a>

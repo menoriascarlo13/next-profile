@@ -72,6 +72,31 @@ test.describe('storyblok:translate', () => {
     expect(storyblok.state.writes).toEqual([]);
   });
 
+  test('the labels of the menu are in the lists, and never changed', async () => {
+    const getList = (output: string, title: string) =>
+      output.match(new RegExp(`${title}\\n((?:  - .*\\n)*)`))?.[1] ?? '';
+    const before = await runScript(storyblok.url, test.info().outputPath('backup'));
+    expect(getList(before.output, 'Tagalog not used')).toContain('- Certificates');
+
+    const content = {
+      component: 'site_settings',
+      menu: [
+        { _uid: '1', component: 'menu_item', label: 'Certificates', label__i18n__sv: 'Certifikat' },
+        { _uid: '2', component: 'menu_item', label: 'New label', label__i18n__sv: ' ' }
+      ]
+    };
+    storyblok.state.stories.push({ content: structuredClone(content), full_slug: 'settings', id: 60 });
+    const { code, output } = await runScript(storyblok.url, test.info().outputPath('backup'), ['--apply']);
+
+    expect(code).toBe(0);
+    expect(getList(output, 'No Swedish for')).toContain('New label');
+    expect(getList(output, 'No Swedish for')).not.toContain('Certificates');
+    expect(getList(output, 'No Tagalog for')).toContain('New label');
+    expect(getList(output, 'Tagalog not used')).not.toContain('Certificates');
+    expect(storyblok.state.stories[0].content).toEqual(content);
+    expect(storyblok.state.writes.filter((write) => write.includes('/stories/60'))).toEqual([]);
+  });
+
   test('--apply marks the fields and saves only new translations, as a draft with a backup', async () => {
     const backup = test.info().outputPath('backup');
     const { code, output } = await runScript(storyblok.url, backup, ['--apply']);

@@ -2,7 +2,7 @@ import { RefObject, useEffect, useState } from 'react';
 
 /**
  * The anchor of the section on screen: the one that crosses a line at 40% of the screen, or the last one at the bottom of
- * the page. Undefined when that section has no link in the menu, such as the intro.
+ * the page. Undefined when that section isn't in `anchors`, which are in the order of the page.
  */
 const useCurrentSection = (mainRef: RefObject<HTMLElement>, anchors: string[]): string | undefined => {
   const [crossing, setCrossing] = useState<string>();

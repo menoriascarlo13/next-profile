@@ -72,7 +72,12 @@ const en = {
       showcase: 'Skills'
     },
     main: 'Main',
-    open: 'Menu'
+    open: 'Menu',
+    /** Names of the sections that aren't in the automatic menu, for screen readers. By block name. */
+    sections: {
+      article_list: 'Articles',
+      experience: 'Experience'
+    }
   },
   photo: 'Carlo Menorias smiling in a black suit and bow tie',
   seo: {

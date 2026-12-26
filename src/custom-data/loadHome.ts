@@ -1,5 +1,5 @@
 import { HOME_PAGE } from '@/configs/const';
-import { getPath, LanguageType } from '@/configs/languages';
+import type { LanguageType } from '@/configs/languages';
 import { CONTACT_BLOCK } from '@/configs/sections';
 import { TEXTS } from '@/configs/texts';
 import getSections, { getBody } from '@/tools/getSections';
@@ -17,7 +17,7 @@ type LoadHomeType = {
 };
 
 /**
- * What other pages show of the homepage: its menu and its contact block. Null when there is no homepage. Throws when
+ * What other pages show of the homepage: its sections, for the menu, and its contact block. Null when there is no homepage. Throws when
  * Storyblok can't be reached.
  */
 const loadHome = async ({ hasAssistant, language, source }: LoadHomeType): Promise<HomeType | null> => {
@@ -26,11 +26,9 @@ const loadHome = async ({ hasAssistant, language, source }: LoadHomeType): Promi
     if (content.component !== 'page') return null;
 
     const body = getBody(content, hasAssistant);
-    const items = getSections(body, TEXTS[language].menu.links).flatMap(({ menuItem }) =>
-      menuItem ? { href: `${getPath(HOME_PAGE, language)}#${menuItem.anchor}`, label: menuItem.label } : []
-    );
+    const sections = getSections(body, TEXTS[language].menu.links).flatMap(({ linked }) => linked ?? []);
 
-    return { contact: body.find((blok): blok is ContactBlok => blok.component === CONTACT_BLOCK) ?? null, items };
+    return { contact: body.find((blok): blok is ContactBlok => blok.component === CONTACT_BLOCK) ?? null, sections };
   } catch (error) {
     if (isMissingStory(error)) return null;
     throw error;

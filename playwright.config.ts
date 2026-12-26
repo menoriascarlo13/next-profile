@@ -8,6 +8,9 @@ const SITE_WITHOUT_KEY = 'http://localhost:3211';
 const STORYBLOK = 'http://localhost:4010';
 // The same content without the blog page
 const STORYBLOK_WITHOUT_BLOG = 'http://localhost:4011';
+// The same content with a menu that is too long for the bar
+const SITE_WITH_LONG_MENU = 'http://localhost:3212';
+const STORYBLOK_WITH_LONG_MENU = 'http://localhost:4012';
 const CLAUDE = 'http://localhost:4020';
 
 // Set for both sites, so nothing from .env.local is used
@@ -49,6 +52,13 @@ export default defineConfig({
       url: `${STORYBLOK_WITHOUT_BLOG}/health`
     },
     {
+      command: 'node e2e/support/storyblok-server.js',
+      env: { PORT: '4012', SETTINGS_FILE: 'long-menu-settings' },
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      url: `${STORYBLOK_WITH_LONG_MENU}/health`
+    },
+    {
       command: 'node e2e/support/claude-server.js',
       reuseExistingServer: false,
       stdout: 'pipe',
@@ -84,6 +94,13 @@ export default defineConfig({
       reuseExistingServer: false,
       stdout: 'pipe',
       url: `${SITE_WITHOUT_KEY}/favicon.ico`
+    },
+    {
+      command: 'npx next start -p 3212',
+      env: { ...SITE_ENV, ANTHROPIC_API_KEY: '', STORYBLOK_API_URL: `${STORYBLOK_WITH_LONG_MENU}/v2` },
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      url: `${SITE_WITH_LONG_MENU}/favicon.ico`
     }
   ]
 });

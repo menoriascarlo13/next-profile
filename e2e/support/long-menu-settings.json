@@ -1,0 +1,131 @@
+{
+  "id": 5,
+  "name": "Settings",
+  "full_slug": "settings",
+  "content": {
+    "_uid": "settings",
+    "component": "site_settings",
+    "menu": [
+      {
+        "_uid": "l1",
+        "component": "menu_item",
+        "label": "Long label 1",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/1",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l2",
+        "component": "menu_item",
+        "label": "Long label 2",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/2",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l3",
+        "component": "menu_item",
+        "label": "Long label 3",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/3",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l4",
+        "component": "menu_item",
+        "label": "Long label 4",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/4",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l5",
+        "component": "menu_item",
+        "label": "Long label 5",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/5",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l6",
+        "component": "menu_item",
+        "label": "Long label 6",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/6",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l7",
+        "component": "menu_item",
+        "label": "Long label 7",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/7",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l8",
+        "component": "menu_item",
+        "label": "Long label 8",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/8",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l9",
+        "component": "menu_item",
+        "label": "Long label 9",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/9",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l10",
+        "component": "menu_item",
+        "label": "Long label 10",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/10",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l11",
+        "component": "menu_item",
+        "label": "Long label 11",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com/11",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "l12",
+        "component": "menu_item",
+        "label": "Long label 12",
+        "section": "",
+        "link": {
+          "cached_url": "/long-menu#top",
+          "linktype": "url"
+        }
+      }
+    ]
+  }
+}

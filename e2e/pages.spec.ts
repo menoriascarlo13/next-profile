@@ -45,6 +45,10 @@ test.describe('error pages', () => {
     await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '/');
   });
 
+  test('the site settings have no page', async ({ request }) => {
+    expect((await request.get('/settings')).status()).toBe(404);
+  });
+
   test('Storyblok outage shows the 500 page', async ({ page }) => {
     const response = await page.goto('/outage');
 
