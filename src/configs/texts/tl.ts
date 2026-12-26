@@ -79,6 +79,12 @@ const tl: TextsType = {
     description:
       'Frontend engineer na may mahigit 9 na taong karanasan, mula WordPress hanggang React.js. Bukas makipagtrabaho sa mga kumpanya, team at startup.',
     title: 'John Carlo Menorias | Frontend Engineer / Developer'
+  },
+  theme: {
+    dark: 'Madilim',
+    device: 'Device',
+    group: 'Mga kulay',
+    light: 'Maliwanag'
   }
 };
 

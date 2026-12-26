@@ -10,12 +10,12 @@ import { ExperienceBlok } from '@/types/storyblok/components';
 const MAX_IN_PHONE_ROW = 3;
 
 const STEP = 'relative min-w-0';
-const CIRCLE = 'relative flex aspect-square items-center justify-center rounded-full bg-white';
+const CIRCLE = 'relative flex aspect-square items-center justify-center rounded-full bg-xp-disc';
 
 // Next to each other, one line runs from the middle of the first circle to the middle of the last, 8px being the gap
-const LINE_ACROSS = 'grow absolute left-1/2 top-1/2 -mt-[3px] h-1.5 bg-ube-dark';
+const LINE_ACROSS = 'grow absolute left-1/2 top-1/2 -mt-[3px] h-1.5 bg-xp-ink';
 // Under each other steps differ in height, so each draws the line to the next one
-const LINE_DOWN = 'grow-down absolute left-[33px] top-1/2 h-[calc(100%+24px)] w-1.5 bg-ube-dark md:hidden';
+const LINE_DOWN = 'grow-down absolute left-[33px] top-1/2 h-[calc(100%+24px)] w-1.5 bg-xp-ink md:hidden';
 
 const LINE_DELAY = 0.3;
 const FIRST_CIRCLE = 0.1;

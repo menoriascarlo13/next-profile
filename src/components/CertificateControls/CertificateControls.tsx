@@ -28,7 +28,7 @@ const ViewIcon = ({ columns }: { columns: ViewType }) => {
   );
 };
 
-const getButtonColor = (isActive: boolean) => (isActive ? 'bg-ube text-white' : 'text-ube');
+const getButtonColor = (isActive: boolean) => (isActive ? 'bg-ink text-on-ink' : 'text-ink');
 
 const CertificateControls = ({ filter, filters, onFilter, onView, total, view }: CertificateControlsPropsType) => {
   const { certificates: texts } = useTexts();
@@ -45,7 +45,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         </label>
         <div className='relative'>
           <select
-            className='min-h-[50px] w-full cursor-pointer appearance-none rounded-button border-2 border-ube bg-white pl-4 pr-[52px] font-semibold text-ube'
+            className='min-h-[50px] w-full cursor-pointer appearance-none rounded-button border-2 border-ink bg-field pl-4 pr-[52px] font-semibold text-ink'
             id={selectId}
             onChange={({ target }) => onFilter(target.value)}
             value={filter}
@@ -79,7 +79,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
             key={name}
             aria-pressed={name === filter}
             className={clsx(
-              'min-h-[46px] rounded-button border-2 border-ube px-[15px] text-[17px] font-semibold',
+              'min-h-[46px] rounded-button border-2 border-ink px-[15px] text-[17px] font-semibold',
               getButtonColor(name === filter)
             )}
             onClick={() => onFilter(name)}
@@ -90,7 +90,7 @@ const CertificateControls = ({ filter, filters, onFilter, onView, total, view }:
         ))}
       </div>
 
-      <div aria-label={texts.perRowGroup} className='hidden rounded-button border-2 border-ube xl:flex' role='group'>
+      <div aria-label={texts.perRowGroup} className='hidden rounded-button border-2 border-ink xl:flex' role='group'>
         {VIEWS.map((columns) => (
           <button
             key={columns}

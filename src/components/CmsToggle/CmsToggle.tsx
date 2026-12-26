@@ -10,7 +10,7 @@ const CmsToggle = ({ isOn, onToggle }: CmsTogglePropsType) => {
   const { cms } = useTexts();
 
   return (
-    <div className='section-frame flex flex-wrap items-center justify-between gap-x-8 gap-y-3 bg-ube-dark py-4 text-lilac'>
+    <div className='section-frame flex flex-wrap items-center justify-between gap-x-8 gap-y-3 bg-deep py-4 text-lilac'>
       <p>{cms.note}</p>
       <button
         className='min-h-[46px] rounded-button border-2 border-mango px-5 font-bold text-mango hover:underline'

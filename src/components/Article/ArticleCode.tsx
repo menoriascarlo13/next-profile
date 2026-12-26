@@ -16,7 +16,7 @@ const ArticleCode = ({ blok, highlight }: ArticleBlockPropsType<ArticleCodeBlok>
   const lines = highlight?.code === code ? highlight.lines : null;
 
   return (
-    <figure {...getEditable(blok)} className='overflow-hidden rounded-button code-block bg-ube-dark'>
+    <figure {...getEditable(blok)} className='overflow-hidden rounded-button code-block bg-deep'>
       {name && (
         <figcaption className='break-words border-b border-lilac/30 px-5 py-2.5 text-base font-bold'>{name}</figcaption>
       )}

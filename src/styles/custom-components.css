@@ -14,7 +14,7 @@
     padding-inline: max(clamp(20px, 4vw, 48px), calc((100% - 1280px) / 2 + 48px));
   }
 
-  /* Code in articles, by the names of Shiki's theme. Each has at least 4.5:1 contrast on ube-dark. */
+  /* Code in articles, by the names of Shiki's theme. Each has at least 4.5:1 contrast on both colours of --deep. */
   .code-block {
     --code-foreground: theme("colors.lilac");
     --code-token-comment: #bda9e0;
@@ -41,7 +41,7 @@
   }
 
   .menu-bar {
-    @apply pointer-events-auto absolute inset-x-0 top-0 bg-ube;
+    @apply pointer-events-auto absolute inset-x-0 top-0 isolate bg-ground;
 
     height: calc(var(--bar-height) + var(--safe-top));
     padding-top: var(--safe-top);
@@ -49,9 +49,19 @@
   }
 
   .menu-bar[data-small] {
-    @apply bg-ube-dark;
-
     height: calc(var(--bar-height-small) + var(--safe-top));
+  }
+
+  /* The colour of the small bar. A layer of its own, so it can fade in while a change of light or dark stays instant. */
+  .menu-bar::before {
+    @apply absolute inset-0 bg-deep opacity-0;
+
+    content: "";
+    z-index: -1;
+  }
+
+  .menu-bar[data-small]::before {
+    @apply opacity-100;
   }
 
   .menu-line {
@@ -60,6 +70,128 @@
   }
 
   :is([aria-current], :hover, :focus-visible) > .menu-line {
+    transform: none;
+  }
+
+  /* Drawings and certificates, so they don't glare in dark mode */
+  .dim {
+    filter: var(--dim);
+  }
+
+  /*
+   * The toggle for light and dark. Everything follows data-theme on <html>, so it is right before React has started.
+   * --theme-index is the place of the thumb.
+   */
+  .theme-toggle {
+    --theme-index: 1;
+
+    @apply relative isolate inline-flex h-12 rounded-full border-2 border-lilac;
+  }
+
+  .theme-toggle-wide {
+    @apply flex h-[52px];
+  }
+
+  [data-theme="light"] .theme-toggle {
+    --theme-index: 0;
+  }
+
+  [data-theme="dark"] .theme-toggle {
+    --theme-index: 2;
+  }
+
+  .theme-toggle button {
+    @apply relative flex w-10 items-center justify-center rounded-full text-lilac;
+  }
+
+  .theme-toggle-wide button {
+    @apply w-auto flex-1;
+  }
+
+  .theme-toggle button:hover {
+    @apply text-mango;
+  }
+
+  .theme-toggle button:focus-visible {
+    outline-offset: 4px;
+  }
+
+  :is(
+      [data-theme="light"] [data-choice="light"],
+      [data-theme="device"] [data-choice="device"],
+      [data-theme="dark"] [data-choice="dark"]
+    ):is(button, button:hover) {
+    @apply text-ube-dark;
+  }
+
+  .theme-toggle svg {
+    @apply h-[22px] w-[22px] overflow-visible;
+  }
+
+  .theme-toggle-wide svg {
+    @apply h-[25px] w-[25px];
+  }
+
+  .theme-thumb {
+    @apply absolute inset-y-0 left-0 w-1/3 px-0.5 py-1;
+
+    transform: translateX(calc(var(--theme-index) * 100%));
+    z-index: -1;
+  }
+
+  .theme-toggle-wide .theme-thumb {
+    @apply p-1;
+  }
+
+  /* Mango, with a lilac layer that covers nothing of it, half or all */
+  .theme-thumb-shape {
+    @apply relative block h-full overflow-hidden rounded-full bg-mango;
+  }
+
+  .theme-thumb-shape::after {
+    @apply absolute inset-0 bg-lilac;
+
+    clip-path: polygon(62% 0, 160% 0, 160% 100%, 38% 100%);
+    content: "";
+  }
+
+  [data-theme="light"] .theme-thumb-shape::after {
+    clip-path: polygon(124% 0, 222% 0, 222% 100%, 100% 100%);
+  }
+
+  /* No mango left along the edge */
+  [data-theme="dark"] .theme-thumb-shape {
+    @apply bg-lilac;
+  }
+
+  [data-theme="dark"] .theme-thumb-shape::after {
+    clip-path: polygon(0 0, 160% 0, 160% 100%, -24% 100%);
+  }
+
+  .theme-rays {
+    transform: rotate(-135deg) scale(0.86);
+    transform-origin: 12px 12px;
+  }
+
+  .theme-moon {
+    transform: rotate(30deg);
+    transform-origin: 12px 12px;
+  }
+
+  .theme-star {
+    transform: scale(0) rotate(-90deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .theme-half {
+    transform: scaleX(0);
+    transform-origin: 12px 12px;
+  }
+
+  [data-theme="light"] .theme-rays,
+  [data-theme="device"] .theme-half,
+  [data-theme="dark"] :is(.theme-moon, .theme-star) {
     transform: none;
   }
 

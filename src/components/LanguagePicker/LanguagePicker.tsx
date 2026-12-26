@@ -72,7 +72,7 @@ const LanguagePicker = ({ slug }: { slug: string }) => {
       {/* Always in the page, so search engines find the links */}
       <nav
         aria-label={menu.language}
-        className='language-list absolute right-0 top-full mt-2 w-[196px] rounded-[10px] border-2 border-lilac bg-ube-dark p-1.5'
+        className='language-list absolute right-0 top-full mt-2 w-[196px] rounded-[10px] border-2 border-lilac bg-deep p-1.5'
         hidden={!isOpen}
         id={listId}
       >

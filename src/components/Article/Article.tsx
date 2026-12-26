@@ -57,7 +57,7 @@ const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, 
       <SiteHeader contactLinks={[]} hasBlog={hasBlog} home={home} items={[]} mainRef={mainRef} slug={slug} />
       <main ref={mainRef} {...getEditable(blok)}>
         <article className='break-words'>
-          <header className='section-frame bg-ube pb-12 pt-2 text-lilac md:pb-16 md:pt-8'>
+          <header className='section-frame bg-ground pb-12 pt-2 text-lilac md:pb-16 md:pt-8'>
             <div className={COLUMN}>
               {hasBlog && (
                 <PageLink

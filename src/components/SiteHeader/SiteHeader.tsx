@@ -1,6 +1,7 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 
 import LanguagePicker from '@/components/LanguagePicker/LanguagePicker';
+import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
 import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
 import { DEFAULT_LANGUAGE, getPath } from '@/configs/languages';
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
@@ -67,7 +68,7 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
       <header className='menu-header font-semibold text-lilac'>
         <div
           ref={barRef}
-          className='menu-bar section-frame flex items-center justify-between gap-x-8 max-lg:select-none'
+          className='menu-bar section-frame flex items-center justify-between gap-x-8 max-wide:select-none'
           data-small={isSmall ? '' : undefined}
         >
           <a
@@ -82,13 +83,13 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
             ref={menuButtonRef}
             aria-expanded={status === 'open' || status === 'dragging'}
             aria-haspopup='dialog'
-            className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 lg:hidden'
+            className='min-h-[44px] rounded-button border-2 border-lilac px-4 outline-offset-1 wide:hidden'
             onClick={() => setStatus('opening')}
             type='button'
           >
             {menu.open}
           </button>
-          <div className='hidden items-center gap-x-6 lg:flex'>
+          <div className='hidden items-center gap-x-6 wide:flex'>
             {links.length > 0 && (
               <nav aria-label={menu.main}>
                 <ul className='flex gap-x-5 xl:gap-x-7'>
@@ -109,7 +110,10 @@ const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteH
                 </ul>
               </nav>
             )}
-            <LanguagePicker slug={slug} />
+            <div className='flex items-center gap-x-3'>
+              <LanguagePicker slug={slug} />
+              <ThemeToggle device='computer' />
+            </div>
           </div>
         </div>
         <MenuDrawer

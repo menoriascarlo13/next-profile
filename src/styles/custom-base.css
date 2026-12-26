@@ -19,6 +19,73 @@
   }
 
   /*
+   * The colours that differ between light and dark, by their use. Tailwind has a name for each, see tailwind.config.js.
+   * --ground is also in src/configs/theme.ts.
+   */
+  :root {
+    --deep: #2b0f5c;
+    --dim: none;
+    --field: #fff;
+    --field-line: transparent;
+    --ground: #3c1a78;
+    --ink: #3c1a78;
+    --label: #f6ddf9;
+    --on-ink: #fff;
+    --paper: #fff;
+    --tile: transparent;
+    --tint: #f6ddf9;
+    --xp: #ffb52e;
+    --xp-disc: #fff;
+    --xp-ink: #2b0f5c;
+
+    color-scheme: light;
+  }
+
+  /* On paper the colours are always the light ones */
+  @media screen {
+    [data-theme="dark"] {
+      --deep: #0e0520;
+      --dim: brightness(0.9);
+      --field: #1a0c38;
+      --field-line: #b98ad6;
+      --ground: #1a0c38;
+      --ink: #f6ddf9;
+      --label: #4a2a85;
+      --on-ink: #2a1456;
+      --paper: #2a1456;
+      --tile: #f6ddf9;
+      --tint: #2a1456;
+      --xp: #0e0520;
+      --xp-disc: #f6ddf9;
+      --xp-ink: #ffb52e;
+
+      color-scheme: dark;
+    }
+  }
+
+  /* The same as above, for visitors who follow a device that is dark */
+  @media screen and (prefers-color-scheme: dark) {
+    [data-theme="device"] {
+      --deep: #0e0520;
+      --dim: brightness(0.9);
+      --field: #1a0c38;
+      --field-line: #b98ad6;
+      --ground: #1a0c38;
+      --ink: #f6ddf9;
+      --label: #4a2a85;
+      --on-ink: #2a1456;
+      --paper: #2a1456;
+      --tile: #f6ddf9;
+      --tint: #2a1456;
+      --xp: #0e0520;
+      --xp-disc: #f6ddf9;
+      --xp-ink: #ffb52e;
+
+      color-scheme: dark;
+    }
+  }
+
+  /*
    * A section that is linked to, or a control that gets focus, stops below the menu. Not scroll-padding on the page: focus
    * in the menu itself would then scroll the page.
    */
@@ -27,7 +94,7 @@
   }
 
   body {
-    @apply min-h-screen bg-ube text-lg leading-normal text-lilac;
+    @apply min-h-screen bg-ground text-lg leading-normal text-lilac;
   }
 
   h1,

@@ -22,8 +22,8 @@ export const SITE_NAME = 'Carlo Menorias';
 
 export const TOP_ANCHOR = 'top';
 
-/** From here the links are in the bar and there is no drawer. The same as `lg` in Tailwind. */
-export const WIDE_SCREEN = '(min-width: 1024px)';
+/** From here the links are in the bar and there is no drawer. The same as `wide` in Tailwind. */
+export const WIDE_SCREEN = '(min-width: 1200px)';
 
 const hasTitleOrImage = ({ image, title }: { image?: BlokImageType; title?: string }) =>
   Boolean(title || image?.filename);

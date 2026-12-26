@@ -8,11 +8,39 @@ module.exports = {
     // './src/blocks/**/*.{js,ts,jsx,tsx,mdx}'
   ],
   theme: {
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      // The menu is in the bar from here, see WIDE_SCREEN in src/configs/menu.ts
+      wide: '1200px',
+      xl: '1280px',
+      '2xl': '1536px'
+    },
     extend: {
       borderRadius: {
         button: '6px'
       },
       colors: {
+        // By their use. They change in dark mode, see src/styles/custom-base.css.
+        deep: 'var(--deep)',
+        field: {
+          DEFAULT: 'var(--field)',
+          line: 'var(--field-line)'
+        },
+        ground: 'var(--ground)',
+        ink: 'var(--ink)',
+        label: 'var(--label)',
+        'on-ink': 'var(--on-ink)',
+        paper: 'var(--paper)',
+        tile: 'var(--tile)',
+        tint: 'var(--tint)',
+        xp: {
+          DEFAULT: 'var(--xp)',
+          disc: 'var(--xp-disc)',
+          ink: 'var(--xp-ink)'
+        },
+        // The same in both modes
         lilac: '#F6DDF9',
         mango: '#FFB52E',
         ube: {

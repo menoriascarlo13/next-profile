@@ -20,7 +20,7 @@ const ArticlePicture = ({ image, priority, sizes }: ArticlePicturePropsType) => 
 
   return (
     <div
-      className='relative overflow-hidden rounded-button border border-lilac'
+      className='relative overflow-hidden rounded-button border border-label'
       style={
         size
           ? {

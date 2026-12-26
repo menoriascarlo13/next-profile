@@ -79,6 +79,13 @@ const en = {
     description:
       'Frontend engineer with 9+ years of experience, from WordPress to React.js. Open to working with companies, teams and startups.',
     title: 'John Carlo Menorias | Frontend Engineer / Developer'
+  },
+  /** The names of the icons in the toggle for light and dark mode. */
+  theme: {
+    dark: 'Dark',
+    device: 'Device',
+    group: 'Colors',
+    light: 'Light'
   }
 };
 

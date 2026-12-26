@@ -334,7 +334,7 @@ test.describe('language dropdown', () => {
 });
 
 (['en', 'sv', 'tl'] as const).forEach((code) => {
-  [320, 768, 1024, 1280].forEach((width) => {
+  [320, 360, 390, 768, 820, 1024, 1200, 1280, 1920].forEach((width) => {
     test(`the bar in ${code} fits on one line at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ height: 800, width });
       await page.goto(getPath('home', code));

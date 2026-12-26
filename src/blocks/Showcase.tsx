@@ -42,7 +42,7 @@ const Showcase = ({ blok, headingClassName }: BlockPropsType<ShowcaseBlok>) => {
 
           return (
             <li key={id} className='flex flex-col items-center gap-3 text-center text-base font-semibold' data-enter=''>
-              <span className='flex h-[52px] w-full items-center justify-center md:h-[76px]'>
+              <span className='flex h-[52px] w-full max-w-[90px] items-center justify-center rounded bg-tile shadow-[0_0_0_7px_var(--tile)] md:h-[76px] md:max-w-[148px]'>
                 <span className={clsx('relative block h-full max-w-[88px] md:max-w-[132px]', boxClassName)}>
                   {/* The name under it already says what the logo is */}
                   <Image
@@ -67,7 +67,7 @@ const Showcase = ({ blok, headingClassName }: BlockPropsType<ShowcaseBlok>) => {
           )}
           <ul className={clsx('flex flex-wrap gap-3', !blok.tools_title && 'mt-14')}>
             {tools.map(({ _uid, title }) => (
-              <li key={_uid} className='rounded-button bg-lilac px-5 py-3 font-bold' data-enter=''>
+              <li key={_uid} className='rounded-button bg-label px-5 py-3 font-bold' data-enter=''>
                 {title}
               </li>
             ))}

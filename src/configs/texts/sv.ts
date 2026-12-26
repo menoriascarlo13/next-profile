@@ -78,6 +78,12 @@ const sv: TextsType = {
     description:
       'Frontendutvecklare med över 9 års erfarenhet, från WordPress till React.js. Öppen för samarbete med företag, team och startups.',
     title: 'John Carlo Menorias | Frontendutvecklare'
+  },
+  theme: {
+    dark: 'Mörkt',
+    device: 'Enhet',
+    group: 'Färger',
+    light: 'Ljust'
   }
 };
 

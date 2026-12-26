@@ -158,7 +158,7 @@ test.describe('on phones', () => {
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'transform' });
     expect(timings).toContainEqual({ delay: 0, duration: 300, name: 'opacity' });
     const links = timings.filter(({ name }) => name === 'link');
-    expect(links.map(({ duration }) => duration)).toEqual(Array(9).fill(350));
+    expect(links.map(({ duration }) => duration)).toEqual(Array(10).fill(350));
     expect(Number(links[1].delay) - Number(links[0].delay)).toBeCloseTo(40);
   });
 
@@ -300,6 +300,17 @@ test.describe('on phones', () => {
     await expect(page).toHaveURL('/');
   });
 
+  test('a swipe that starts on the toggle for the colours closes it, and changes nothing', async ({ page }) => {
+    await open(page);
+    const finger = await getFinger(page);
+    const box = await getDialog(page).getByRole('button', { name: 'Light' }).boundingBox();
+    const from: PointType = [(box?.x ?? 0) + 10, (box?.y ?? 0) + 20];
+    await finger.swipe(from, [from[0] + 90, from[1]], 50);
+
+    await expectClosed(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'device');
+  });
+
   test('an interrupted touch goes back to the state before it', async ({ page }) => {
     const finger = await getFinger(page);
     await finger.down([300, 37]);
@@ -370,7 +381,7 @@ test.describe('on phones', () => {
 
   test('a wider screen closes it', async ({ page }) => {
     await open(page);
-    await page.setViewportSize({ height: 700, width: 1024 });
+    await page.setViewportSize({ height: 700, width: 1200 });
     await expectClosed(page);
     await expect(page.locator('.menu-bar').getByRole('link', { name: 'Contact' })).toBeVisible();
   });

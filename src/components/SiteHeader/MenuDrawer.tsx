@@ -3,6 +3,7 @@ import { MouseEvent, RefObject, useEffect, useRef, useState } from 'react';
 
 import LanguageRow from '@/components/LanguagePicker/LanguageRow';
 import LinkButton from '@/components/LinkButton/LinkButton';
+import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
 import { MenuItemType, WIDE_SCREEN } from '@/configs/menu';
 import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
 import useDrawerDrag, { DrawerStatusType } from '@/hooks/useDrawerDrag';
@@ -127,7 +128,7 @@ const MenuDrawer = ({
       <div ref={scrimRef} aria-hidden='true' className='menu-scrim absolute inset-0 bg-black/60' onClick={close} />
       <div
         ref={drawerRef}
-        className='menu-drawer absolute inset-y-0 right-0 w-[84%] max-w-[340px] overflow-clip rounded-l-[20px] bg-ube-dark'
+        className='menu-drawer absolute inset-y-0 right-0 w-[84%] max-w-[340px] overflow-clip rounded-l-[20px] bg-deep'
       >
         <span
           aria-hidden='true'
@@ -163,6 +164,9 @@ const MenuDrawer = ({
           )}
           <div className={clsx('mt-auto pt-5', !hasDragged && 'menu-item')} style={getItemTiming(items.length)}>
             <LanguageRow slug={slug} />
+          </div>
+          <div className={clsx('mt-2.5', !hasDragged && 'menu-item')} style={getItemTiming(items.length + 0.5)}>
+            <ThemeToggle device='phone' isWide />
           </div>
           {contactLinks.length > 0 && (
             <div

@@ -18,7 +18,7 @@ const addMark = (children: ReactNode, mark: MarkType): ReactNode => {
     case 'bold':
       return <strong>{children}</strong>;
     case 'code':
-      return <code className='rounded bg-lilac px-1 font-mono text-[0.9em]'>{children}</code>;
+      return <code className='rounded bg-label px-1 font-mono text-[0.9em]'>{children}</code>;
     case 'italic':
       return <em>{children}</em>;
     case 'link': {
