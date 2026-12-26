@@ -62,3 +62,10 @@ test.describe('error pages', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 });
+
+// Storyblok's address is made from the slug, so these could change what is asked for
+['/home%3Fversion=published%23', '/home%23', '/home%253Fa=1', '/work%2F..%2Fhome', '/a%5Cb'].forEach((path) => {
+  test(`the address ${path} is a 404`, async ({ request }) => {
+    expect((await request.get(path)).status()).toBe(404);
+  });
+});

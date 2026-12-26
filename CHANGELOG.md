@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.8.1](https://github.com/menoriascarlo13/next-profile/compare/v1.8.0...v1.8.1) (2026-12-26)
+
+### Bug Fixes
+
+* refuse page addresses with unsafe characters ([#32](https://github.com/menoriascarlo13/next-profile/issues/32)) ([335ea5b](https://github.com/menoriascarlo13/next-profile/commit/335ea5b81973801b22736d4470d67d15c5229344))
+
 ## [1.8.0](https://github.com/menoriascarlo13/next-profile/compare/v1.7.0...v1.8.0) (2026-12-25)
 
 ### Features
