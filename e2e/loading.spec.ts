@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { apiPlugin, storyblokInit } from '@storyblok/react';
 
 import type { LanguageType } from '../src/configs/languages';
+import getChangedPaths from '../src/custom-data/getChangedPaths';
 import sitemapData from '../src/custom-data/sitemapData';
 import getPageProps from '../src/page/getPageProps';
 import blog from './content/blog.json';
@@ -166,6 +167,17 @@ test('a story that is not a page is a 404', async () => {
   getSettings = () => ({ menu: [] });
 
   expect(await loadPage('settings')).toBeNull();
+});
+
+test('the homepage and the blog are refreshed when the list of pages fails', async () => {
+  getFailure = (name) => (name === 'list' ? [500, { error: 'Outage' }] : undefined);
+
+  expect(await getChangedPaths({ full_slug: 'settings' })).toEqual({
+    failed: ['/settings'],
+    paths: ['/', '/sv', '/tl', '/blog']
+  });
+  // The pages and the articles. The second request can still be on its way, and must not arrive in the next test.
+  await expect.poll(() => requests.length).toBe(2);
 });
 
 test('a story that does not exist is asked for once', async () => {

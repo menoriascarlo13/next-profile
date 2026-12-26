@@ -10,8 +10,8 @@ import { expect, test } from './support/test';
 
 // The settings with a menu are a draft, so only previews show them and the other tests keep the automatic menu
 const getPreview = (slug: string) => `/preview?secret=e2e-preview-secret&slug=${slug}`;
-// The only page to open on the second site, since both sites share their saved pages
-const LONG_MENU = 'http://localhost:3211/long-menu';
+// The only page to open on this site, since all sites share their saved pages
+const LONG_MENU = 'http://localhost:3212/long-menu';
 
 const LABELS = ['My work', 'Path', 'Blog posts', 'Example', 'Services'];
 

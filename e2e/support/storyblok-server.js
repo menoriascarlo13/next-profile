@@ -13,6 +13,8 @@ const PORT = Number(process.env.PORT || 4010);
 // Slugs this server pretends not to have
 const MISSING_STORIES = (process.env.MISSING_STORIES ?? '').split(',');
 
+// Only for the other sites. They share their saved pages with the first one, which must not find and refresh these.
+const UNLISTED_STORIES = ['long-menu', 'no-articles', 'no-key'];
 // Another file in this folder for the settings of the whole site
 const { SETTINGS_FILE } = process.env;
 
@@ -68,7 +70,9 @@ const leaveOut = ({ content, ...story }, fields) => ({
 const getStories = async ({ contentType, isDraft, page, perPage }) => {
   const folders = isDraft ? [CONTENT_DIR, DRAFTS_DIR] : [CONTENT_DIR];
   const names = (await Promise.all(folders.map((folder) => readdir(folder, { recursive: true })))).flat();
-  const files = [...new Set(names)].filter((file) => file.endsWith('.json')).sort();
+  const files = [...new Set(names)]
+    .filter((file) => file.endsWith('.json') && !UNLISTED_STORIES.includes(file.slice(0, -'.json'.length)))
+    .sort();
   const stories = (await Promise.all(files.map((file) => getStory(file.slice(0, -'.json'.length), isDraft)))).filter(
     (story) => story && (!contentType || story.content.component === contentType)
   );

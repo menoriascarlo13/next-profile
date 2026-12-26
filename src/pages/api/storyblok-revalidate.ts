@@ -1,18 +1,15 @@
+import '@/services/storyblok';
+
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
-import { getPath, LANGUAGES } from '@/configs/languages';
+import getChangedPaths from '@/custom-data/getChangedPaths';
 import Consoler from '@/services/consoler';
 import isSecret from '@/tools/isSecret';
 
 type ResponseType = { error: string } | { failed: string[] } | { refreshed: string[] };
 
-// The slugs in Storyblok's message. A moved story has its old one too, and a folder's start page ends with a slash.
-const getSlugs = (body: unknown): string[] => {
-  const { full_slug: slug, old_full_slug: oldSlug } = (body ?? {}) as Record<string, unknown>;
-
-  return [slug, oldSlug].flatMap((value) => (typeof value === 'string' ? value.replace(/^\/+|\/+$/g, '') || [] : []));
-};
+// Each page asks Storyblok for several things, and it allows only so many requests per second
+const PAGES_AT_ONCE = 5;
 
 /** Storyblok calls this after a story is published, unpublished, moved or deleted. */
 const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) => {
@@ -27,13 +24,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) 
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const paths = [
-    ...LANGUAGES.map(({ code }) => getPath(HOME_PAGE, code)),
-    ...[BLOG_PAGE, ...getSlugs(req.body)].map((slug) => encodeURI(getPath(slug)))
-  ];
-  const uniquePaths = Array.from(new Set(paths));
-  const results = await Promise.allSettled(uniquePaths.map((path) => res.revalidate(path)));
-  const failed = uniquePaths.filter((_, index) => results[index].status === 'rejected');
+  const { failed, paths } = await getChangedPaths(req.body);
+
+  const refresh = async (group: string[], rest: string[]): Promise<void> => {
+    const results = await Promise.allSettled(group.map((path) => res.revalidate(path)));
+    failed.push(...group.filter((_, index) => results[index].status === 'rejected'));
+    if (rest.length > 0) await refresh(rest.slice(0, PAGES_AT_ONCE), rest.slice(PAGES_AT_ONCE));
+  };
+  await refresh(paths.slice(0, PAGES_AT_ONCE), paths.slice(PAGES_AT_ONCE));
 
   if (failed.length > 0) {
     Consoler({ err: { failed }, message: 'Unable to refresh pages at api/storyblok-revalidate.ts', type: 'error' });
@@ -41,7 +39,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse<ResponseType>) 
     return res.status(500).json({ failed });
   }
 
-  return res.status(200).json({ refreshed: uniquePaths });
+  return res.status(200).json({ refreshed: paths });
 };
 
 export default handler;
