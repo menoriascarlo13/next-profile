@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.12.0](https://github.com/menoriascarlo13/next-profile/compare/v1.11.0...v1.12.0) (2026-12-26)
+
+### Features
+
+* edit the menu in Storyblok ([#38](https://github.com/menoriascarlo13/next-profile/issues/38)) ([7783cf1](https://github.com/menoriascarlo13/next-profile/commit/7783cf166ea79eca9f519fc10ac1047c4a9032d2))
+
 ## [1.11.0](https://github.com/menoriascarlo13/next-profile/compare/v1.10.0...v1.11.0) (2026-12-26)
 
 ### Features
