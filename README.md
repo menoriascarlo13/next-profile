@@ -36,9 +36,14 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 The homepage is in English (`/`), Swedish (`/sv`) and Tagalog (`/tl`).
 
 - **Page text:** write the English in Storyblok, and the Swedish in the translation of the same field. Tagalog is in `src/translations/tl.json`, since Storyblok's free plan has room for one extra language only.
-- **Menu, buttons and messages:** `src/configs/texts/`.
+- **Menu:** the story "Site settings" in Storyblok, with the Swedish in the same way. New labels need their Tagalog in `src/translations/tl.json`.
+- **Buttons and messages:** `src/configs/texts/`.
 
 `npm run storyblok:translate` shows which texts are missing or may be outdated. It changes nothing unless you add `-- --apply`. `npm run storyblok:translate -- --review` writes a page per language for a fluent reader to check.
+
+## Site settings
+
+The story "Site settings" in Storyblok holds the menu: its links, their names and their order. Without links in it, the menu follows the sections of the homepage by itself. `npm run storyblok:settings -- --apply` adds the story to a new Storyblok space.
 
 ## Testing
 

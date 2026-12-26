@@ -7,6 +7,7 @@ import en from '../../src/configs/texts/en.ts';
 import sv from '../../src/configs/texts/sv.ts';
 import tl from '../../src/configs/texts/tl.ts';
 import createApi from '../storyblok-setup/api.mjs';
+import { SETTINGS_SLUG } from '../storyblok-settings/definitions.mjs';
 import { HOME_SLUG } from '../storyblok-setup/definitions.mjs';
 import {
   BACKUP_DIR,
@@ -21,7 +22,7 @@ import {
   saveOwnDraft,
   UNPUBLISHED
 } from '../storyblok-setup/draft.mjs';
-import { planFields, planTranslations } from './plan.mjs';
+import { getStoryTexts, planFields, planTranslations } from './plan.mjs';
 import getReview from './review.mjs';
 
 const HELP = `npm run storyblok:translate                 Show what would change, and which texts are missing
@@ -29,7 +30,8 @@ npm run storyblok:translate -- --apply      Mark the fields as translatable and 
 npm run storyblok:translate -- --review     Write a page per language for a fluent reader to check
 
 The texts are in src/translations. Only --review works without STORYBLOK_PERSONAL_ACCESS_TOKEN in .env.local.
-It never publishes, and never replaces a translation that is already in Storyblok.`;
+It never publishes, and never replaces a translation that is already in Storyblok. The labels of the menu, in the site
+settings, are only checked: add their Swedish in Storyblok.`;
 
 const readJson = async (name) => JSON.parse(await readFile(path.join(ROOT, 'src/translations', name), 'utf8'));
 
@@ -69,6 +71,9 @@ const run = async () => {
     sv: swedish,
     tl: tagalog
   });
+  const hasSettings = (await api.findStories(SETTINGS_SLUG)).some(({ full_slug: slug }) => slug === SETTINGS_SLUG);
+  const settings = getStoryTexts(hasSettings && (await api.getStory(SETTINGS_SLUG)).content, fields, tagalog);
+  const getAll = (...lists) => [...new Set(lists.flat())];
 
   printList(
     'Fields to mark as translatable',
@@ -76,10 +81,13 @@ const run = async () => {
   );
   printList('Homepage', changes);
   printList('Kept in Storyblok, but different from sv.json. Check that they still fit the English', kept);
-  printList('No Swedish for', missing.sv);
-  printList('No Tagalog for', missing.tl);
+  printList('No Swedish for', getAll(missing.sv, settings.missing.sv));
+  printList('No Tagalog for', getAll(missing.tl, settings.missing.tl));
   printList('Swedish not used', unused.sv);
-  printList('Tagalog not used', unused.tl);
+  printList(
+    'Tagalog not used',
+    unused.tl.filter((text) => !settings.texts.has(text))
+  );
 
   if (changes.length === 0 && blocks.length === 0) {
     print('\nNothing to change.');

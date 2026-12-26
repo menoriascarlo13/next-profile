@@ -51,6 +51,9 @@ const startFakeStoryblok = async (body: object = {}, blocks: string[] = []) => {
       return { story };
     }
     if (method === 'GET' && path === '/stories/7') return { story: state.story };
+    if (method === 'GET' && path.startsWith('/stories/')) {
+      return { story: state.stories.find(({ id }) => path === `/stories/${id}`) };
+    }
     if (method === 'GET' && path === '/assets/') {
       const search = url.searchParams.get('search') ?? '';
       return { assets: state.assets.filter(({ filename }) => filename.includes(search)) };

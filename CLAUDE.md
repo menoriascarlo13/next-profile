@@ -16,6 +16,7 @@ npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 npm run storyblok:setup # preview of the Storyblok changes, see below
 npm run storyblok:blog # preview of the blog's blocks, see below
+npm run storyblok:settings # preview of the site settings, see below
 npm run storyblok:types # after a block changes in Storyblok, see below
 npm run storyblok:translate # preview of the Swedish texts, see Languages
 ```
@@ -50,6 +51,7 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - Give long Swedish words a soft hyphen (`\u00ad`), so they break on phones instead of being cut off.
 - Text without a translation shows in English. When an English text changes, `/tl` shows the new English text, but `/sv` keeps the old Swedish one until someone updates it.
 - `src/translations/fields.json` lists the translated fields by block. Certificates and tool names stay in English. Add the text fields of a new block there.
+- The menu's labels are translated like page text: Swedish in the settings story, Tagalog in `tl.json`. `storyblok:translate` only reports which are missing.
 - **Text in the code:** `src/configs/texts/`, read with `useTexts()`. `en.ts` sets the type, so a text missing in another language fails the type check. Never write visitor text in a component.
 - While someone types in the Storyblok editor, `src/tools/pickLanguage.ts` picks the Swedish text in the browser. After saving, the page comes from the server again.
 - Images' `alt` text is English in Storyblok. Drawings and the photo have translated labels in the text files.
@@ -84,6 +86,7 @@ The live site shows only published stories. `src/pages/preview.tsx` shows any pa
 - `NEXT_PUBLIC_STORYBLOK_TOKEN` must be of the type "public" in Vercel: visitors can see it, and a "preview" one would let anyone read drafts. Development loads drafts, so `.env.local` needs a "preview" one in it.
 - The token and the secret must never be in the props or a log. Next.js itself puts the page's address, with the secret, in the page's data.
 - Links in a preview are plain links to the live pages, so a link to a draft gives a 404.
+- A change to the site settings shows after saving, not while typing.
 - The drafts in the e2e tests are in `e2e/content-drafts/`, and only what differs from `e2e/content/`.
 
 ### Homepage sections
@@ -93,7 +96,7 @@ The live site shows only published stories. `src/pages/preview.tsx` shows any pa
 - An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`, `article_list`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
 - A `showcase` with icons is a logo grid on `paper`, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango (`xp`, dark in dark mode).
-- `src/configs/menu.ts` lists the menu links by block name, and `src/configs/texts/` their labels. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
+- `src/configs/menu.ts` gives eight sections an anchor, by block name, and only while they have content. They are the same as the options of `menu_item.section` in Storyblok. The anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves. Never rename an anchor, because people share links to them.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
 - `article_list` shows the newest articles, as many as its `limit`, or all without one. Without articles it is hidden on the homepage and says so on other pages.
@@ -129,7 +132,12 @@ Visitors choose Light, Device or Dark. Device follows their phone or computer an
 
 ### Menu
 
-A page without menu links of its own shows the homepage's, with full addresses (`/#work`), and the homepage's contact links in the drawer. After them comes the Blog link, once `/blog` and an article are published. `src/page/getPageProps.ts` loads what this needs for every page. The name leads to the top on the homepage and to the homepage elsewhere.
+The menu comes from the site settings in Storyblok (see Site settings). `src/tools/getMenuLinks.ts` makes the links:
+
+- **With links in the settings**, those are the whole menu on every page, in their order. A link is hidden without a label or a safe address, when the homepage doesn't have its section, and when it leads to the blog before an article is published.
+- **Without**, the menu is automatic: a link for each section that has a label in `src/configs/texts/`, then the Blog link once `/blog` and an article are published. A page without such sections shows the homepage's, with full addresses (`/#work`).
+- The drawer shows the page's contact links, or else the homepage's. The name leads to the top on the homepage and to the homepage elsewhere.
+- When the labels are too long for the bar, the button and the drawer are used at every width. `isTooWide` estimates that from the labels, so the server knows it too. After a change to the bar or its font, check `MAX_BAR_LENGTH` at 1200px.
 
 `SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1200px, `WIDE_SCREEN` in `menu.ts` and `wide` in `tailwind.config.js`, since the labels and the toggle don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 
@@ -141,6 +149,15 @@ A page without menu links of its own shows the homepage's, with full addresses (
 - `src/hooks/useDrawerDrag.ts` holds the gestures. During a drag it writes the position straight to the elements; on release it only sets the status. `src/tools/shouldOpenDrawer.ts` decides whether it opens or closes.
 - The drawer never opens from the edge of the screen, which phones use for back and forward.
 - `e2e/menu-drawer.spec.ts` sends real touches, in Chromium only. After a change to the gestures, also try them in Safari on an iPhone or in the simulator.
+
+### Site settings
+
+The story `settings` in Storyblok (block `site_settings`) holds what belongs to the whole site, so far only the menu. It has no page: `/settings` is a 404, and its preview shows the homepage.
+
+- To add a setting: its field in `scripts/storyblok-settings/definitions.mjs` and in Storyblok, `npm run storyblok:types`, then the value in `SettingsType` and `src/custom-data/loadSettings.ts`. Every page gets it as `settings`.
+- Everything must work without the story, which `loadSettings` gives as null. Any other failure throws, so the last good page stays cached.
+- Visitors can read everything in it. Never put a secret there.
+- `npm run storyblok:settings` adds the blocks, and the story as a draft with the automatic menu. It only previews; `-- --apply` makes the changes. It never publishes and never changes a story that is there. Ask before `--apply`.
 
 ### Animations
 
@@ -235,6 +252,7 @@ A block for inside an article goes in `src/components/Article/` and `article-blo
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
 - A test can change a story while running: `PUT` or `DELETE` `http://localhost:4010/test/stories/<slug>`. Give it a slug of its own per project, since the tests run at the same time.
 - `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key, a webhook or preview secret, or a blog page (`MISSING_STORIES` on a second stand-in server). Both copies share their saved pages, so test the second one on a page that only it opens, such as `/no-key`.
+- The live sample site has the automatic menu. `e2e/content-drafts/settings.json` has a menu of its own, so only `/preview` shows it. A third copy, on port 3212, has a menu that is too long for the bar. Pages that only the other copies open must be in `UNLISTED_STORIES` in `storyblok-server.js`, or a refresh of every page by the first copy replaces them.
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
@@ -242,7 +260,7 @@ A block for inside an article goes in `src/components/Article/` and `article-blo
 
 ### Caching
 
-In production pages stay cached until Storyblok's webhook calls `src/pages/api/storyblok-revalidate.ts` after a story is published, unpublished, moved or deleted. It refreshes the homepage in every language, `/blog`, and the story itself.
+In production pages stay cached until Storyblok's webhook calls `src/pages/api/storyblok-revalidate.ts` after a story is published, unpublished, moved or deleted. It refreshes the homepage in every language, `/blog`, and the story itself. After a change to the site settings it refreshes every page in the sitemap, five at a time.
 
 - The webhook's address is `https://<site>/api/storyblok-revalidate?secret=<STORYBLOK_WEBHOOK_SECRET>`. Without the variable the route refuses everything. Storyblok signs its messages only in paid plans, so the secret is in the address. Never log it.
 - Storyblok doesn't try again after a failure, so pages also have `revalidate: 3600` as a backup.

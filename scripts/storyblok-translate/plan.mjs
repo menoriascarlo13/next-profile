@@ -61,3 +61,26 @@ export const planTranslations = (content, fields, { sv, tl }) => {
     unused: { sv: getUnused(sv), tl: getUnused(tl) }
   };
 };
+
+/** The texts of a story that this script only reads, such as the menu's labels, and which of them have no translation. */
+export const getStoryTexts = (content, fields, tl) => {
+  const texts = new Set();
+  const missing = { sv: new Set(), tl: new Set() };
+
+  const visit = (value) => {
+    if (typeof value !== 'object' || value === null) return;
+    Object.values(value).forEach(visit);
+
+    (fields[value.component] ?? []).forEach((field) => {
+      const text = value[field]?.trim();
+      if (!text) return;
+      texts.add(text);
+      // Editors translate these in Storyblok, not in sv.json
+      if (!value[`${field}__i18n__sv`]?.trim()) missing.sv.add(text);
+      if (!tl[text]) missing.tl.add(text);
+    });
+  };
+  visit(content);
+
+  return { missing: { sv: [...missing.sv], tl: [...missing.tl] }, texts };
+};
