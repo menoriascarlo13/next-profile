@@ -81,6 +81,7 @@ const sv: TextsType = {
   seo: {
     description:
       'Frontendutvecklare med över 9 års erfarenhet, från WordPress till React.js. Öppen för samarbete med företag, team och startups.',
+    shareImage: '/share/sv.jpg',
     title: 'John Carlo Menorias | Frontendutvecklare'
   },
   theme: {

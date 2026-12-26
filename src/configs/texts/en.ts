@@ -83,6 +83,8 @@ const en = {
   seo: {
     description:
       'Frontend engineer with 9+ years of experience, from WordPress to React.js. Open to working with companies, teams and startups.',
+    /** The picture that apps show with a shared link, made by `npm run share-card`. */
+    shareImage: '/share/en.jpg',
     title: 'John Carlo Menorias | Frontend Engineer / Developer'
   },
   /** The names of the icons in the toggle for light and dark mode. */

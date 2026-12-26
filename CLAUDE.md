@@ -19,6 +19,7 @@ npm run storyblok:blog # preview of the blog's blocks, see below
 npm run storyblok:settings # preview of the site settings, see below
 npm run storyblok:types # after a block changes in Storyblok, see below
 npm run storyblok:translate # preview of the Swedish texts, see Languages
+npm run share-card     # draws the pictures for shared links, see Web standards
 ```
 
 - `engines.node` in `package.json` also sets the Node version Vercel builds with, overriding its project settings.
@@ -26,7 +27,7 @@ npm run storyblok:translate # preview of the Swedish texts, see Languages
 - `eslint-config-next` stays at 13.4.6 on purpose: version 15 needs a `react-hooks` plugin version that conflicts with the Airbnb config.
 - The only tests are the Playwright e2e tests in `e2e/`; there are no unit tests.
 
-`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags and the sitemap only exist when it is set. `STORYBLOK_WEBHOOK_SECRET` (server only) lets Storyblok refresh pages after publishing, see Caching. `STORYBLOK_PREVIEW_SECRET` and `STORYBLOK_PREVIEW_TOKEN` (server only) turn on draft previews, see Previews. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
+`NEXT_PUBLIC_STORYBLOK_TOKEN` must be set (e.g. in `.env.local`) for any content to load. `NEXT_PUBLIC_SITE_URL` (the public address, e.g. `https://example.com`) is optional; canonical and `og:url` tags, the share card and the sitemap only exist when it is set. `STORYBLOK_WEBHOOK_SECRET` (server only) lets Storyblok refresh pages after publishing, see Caching. `STORYBLOK_PREVIEW_SECRET` and `STORYBLOK_PREVIEW_TOKEN` (server only) turn on draft previews, see Previews. `ANTHROPIC_API_KEY` (server only) turns on the AI chat; without it the `assistant` section and its menu link are hidden. The build succeeds without the Storyblok token, because no pages are prerendered (`paths: []`, `fallback: 'blocking'`), so a passing build does not show that pages render.
 
 ## Architecture
 
@@ -301,6 +302,7 @@ Follow the [Pages Router docs](https://nextjs.org/docs/pages); many current exam
 - **Responsive:** build mobile first, avoid horizontal scrolling at 320px, and respect `prefers-reduced-motion`.
 - **CMS data:** any Storyblok field can be empty. Handle missing values instead of rendering empty elements or crashing.
 - **SEO:** page metadata goes through `src/components/Seo/`.
+- **Shared links:** every page shows the card in `public/share/`, except an article with a cover. `seo.shareImage` in the text files picks the one for a language. After a new photo or job title, change them in `scripts/share-card/index.mjs`, run `npm run share-card` (needs the Playwright browser and internet) and look at the result. Apps remember a preview for days, so give a changed card a new file name.
 
 ## Performance
 

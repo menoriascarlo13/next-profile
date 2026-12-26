@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint --dir src --dir e2e",
+    "share-card": "node scripts/share-card/index.mjs",
     "storyblok:blog": "node scripts/storyblok-blog/index.mjs",
     "storyblok:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/storyblok-settings/index.mjs",
     "storyblok:setup": "node scripts/storyblok-setup/index.mjs",
