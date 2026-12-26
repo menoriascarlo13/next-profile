@@ -82,6 +82,8 @@ const tl: TextsType = {
   seo: {
     description:
       'Frontend engineer na may mahigit 9 na taong karanasan, mula WordPress hanggang React.js. Bukas makipagtrabaho sa mga kumpanya, team at startup.',
+    // The job title on the English card is the same
+    shareImage: '/share/en.jpg',
     title: 'John Carlo Menorias | Frontend Engineer / Developer'
   },
   theme: {

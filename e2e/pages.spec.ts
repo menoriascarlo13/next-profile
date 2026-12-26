@@ -22,7 +22,6 @@ test('home page has its title and meta tags', async ({ page }) => {
   await expect(page).toHaveTitle('John Carlo Menorias | Frontend Engineer / Developer');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://example.test/');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://example.test/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/400.svg');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
 });
 

@@ -58,14 +58,13 @@ test('an article describes itself to search engines and when shared', async ({ p
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
 });
 
-test('an article without a summary or cover uses the shared description and no image', async ({ page }) => {
+test('an article without a summary or cover uses the shared description and card', async ({ page }) => {
   await page.goto('/blog/empty-article');
 
   await expect(page).toHaveTitle('Empty article | John Carlo Menorias');
   await expect(getTag(page, 'description')).toHaveAttribute('content', TEXTS.en.seo.description);
-  await expect(getTag(page, 'twitter:card')).toHaveAttribute('content', 'summary');
-  await expect(getTag(page, 'og:image')).toHaveCount(0);
-  await expect(getTag(page, 'og:image:alt')).toHaveCount(0);
+  await expect(getTag(page, 'twitter:card')).toHaveAttribute('content', 'summary_large_image');
+  await expect(getTag(page, 'og:image')).toHaveAttribute('content', 'https://example.test/share/en.jpg');
 });
 
 test('the blog page has its own description and address', async ({ page }) => {
