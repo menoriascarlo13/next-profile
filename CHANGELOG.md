@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.13.0](https://github.com/menoriascarlo13/next-profile/compare/v1.12.0...v1.13.0) (2026-12-26)
+
+### Features
+
+* show a large card when a link is shared ([#39](https://github.com/menoriascarlo13/next-profile/issues/39)) ([fda694a](https://github.com/menoriascarlo13/next-profile/commit/fda694af5c9501945225aa44ac4ca4625e65343b))
+
 ## [1.12.0](https://github.com/menoriascarlo13/next-profile/compare/v1.11.0...v1.12.0) (2026-12-26)
 
 ### Features
