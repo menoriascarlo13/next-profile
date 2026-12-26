@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.9.0](https://github.com/menoriascarlo13/next-profile/compare/v1.8.2...v1.9.0) (2026-12-26)
+
+### Features
+
+* add a blog with articles ([#34](https://github.com/menoriascarlo13/next-profile/issues/34)) ([414a1b9](https://github.com/menoriascarlo13/next-profile/commit/414a1b97eb45c341f11e31fbf9c75c702a188643))
+
 ## [1.8.2](https://github.com/menoriascarlo13/next-profile/compare/v1.8.1...v1.8.2) (2026-12-26)
 
 ### Bug Fixes
