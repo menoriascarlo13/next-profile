@@ -83,7 +83,7 @@ test.describe('in the Storyblok editor', () => {
   test.use({ permissions: ['local-network-access'] });
 
   test('a draft changes while typing', async ({ page }) => {
-    const { site } = await openVisualEditor(page, getUrl('blog/draft-article'), draftStory.id);
+    const { site } = await openVisualEditor(page, getUrl('blog/draft-article'), { storyId: draftStory.id });
     await expect(site.getByRole('heading', { level: 1 })).toHaveText('Draft article title');
 
     await sendStory(site, { ...draftStory, content: { ...draftStory.content, title: 'Typed title' } });

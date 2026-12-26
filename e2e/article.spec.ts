@@ -4,7 +4,7 @@ import highlightCode from '../src/custom-data/highlightCode';
 import getImageSize from '../src/tools/getImageSize';
 import projectStory from './content/blog/project-story.json';
 import technicalPost from './content/blog/technical-post.json';
-import { BRIDGE_SCRIPT, getSite, sendStory } from './support/editor';
+import { openVisualEditor, sendStory } from './support/editor';
 import { expect, test } from './support/test';
 
 const PROJECT = '/blog/project-story';
@@ -210,35 +210,26 @@ test('long code scrolls inside its block, also by keyboard', async ({ page }) =>
   });
 });
 
-// Stands in for Storyblok's editor, as in e2e/live-editing.spec.ts
-const openEditor = async (page: Page, path: string, id: number) => {
-  await page.route('https://app.storyblok.com/**', (route) =>
-    route.fulfill({ body: BRIDGE_SCRIPT, contentType: 'text/javascript' })
-  );
-  await page.goto('/robots.txt');
-  await page.setContent(
-    `<iframe src="${path}?_storyblok=${id}&_storyblok_tk[timestamp]=1" width="1200" height="800"></iframe>`
-  );
+test.describe('in the Storyblok editor', () => {
+  test.use({ permissions: ['local-network-access'] });
 
-  return getSite(page);
-};
+  test('typing in the Storyblok editor changes the article straight away', async ({ page }) => {
+    const { site } = await openVisualEditor(page, PROJECT, { storyId: projectStory.id });
+    await sendStory(site, { ...projectStory, content: { ...projectStory.content, title: 'Changed title' } });
 
-test('typing in the Storyblok editor changes the article straight away', async ({ page }) => {
-  const site = await openEditor(page, PROJECT, projectStory.id);
-  await sendStory(site, { ...projectStory, content: { ...projectStory.content, title: 'Changed title' } });
+    await expect(site.getByRole('heading', { level: 1 })).toHaveText('Changed title');
+  });
 
-  await expect(site.getByRole('heading', { level: 1 })).toHaveText('Changed title');
-});
+  test('code changed in the editor shows its new text, without colours until it is saved', async ({ page }) => {
+    const { site } = await openVisualEditor(page, TECHNICAL, { storyId: technicalPost.id });
+    const code = site.locator('pre code').first();
+    expect(await countColours(code)).toBeGreaterThan(3);
 
-test('code changed in the editor shows its new text, without colours until it is saved', async ({ page }) => {
-  const site = await openEditor(page, TECHNICAL, technicalPost.id);
-  const code = site.locator('pre code').first();
-  expect(await countColours(code)).toBeGreaterThan(3);
-
-  const body = technicalPost.content.body.map((blok) =>
-    blok._uid === 'tp-tsx' ? { ...blok, code: 'const changed = true;' } : blok
-  );
-  await sendStory(site, { ...technicalPost, content: { ...technicalPost.content, body } });
-  await expect(code).toHaveText('const changed = true;');
-  expect(await countColours(code)).toBe(1);
+    const body = technicalPost.content.body.map((blok) =>
+      blok._uid === 'tp-tsx' ? { ...blok, code: 'const changed = true;' } : blok
+    );
+    await sendStory(site, { ...technicalPost, content: { ...technicalPost.content, body } });
+    await expect(code).toHaveText('const changed = true;');
+    expect(await countColours(code)).toBe(1);
+  });
 });

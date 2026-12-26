@@ -1,11 +1,14 @@
-import { registerStoryblokBridge } from '@storyblok/react';
 import { useEffect, useState } from 'react';
 
 import useLanguage from '@/hooks/useLanguage';
+import Consoler from '@/services/consoler';
 import addEditable from '@/tools/addEditable';
 import isInEditor from '@/tools/isInEditor';
 import pickLanguage from '@/tools/pickLanguage';
 import type { StoryType } from '@/types/Blok';
+
+// Storyblok's own default, set because the bridge otherwise copies the page's protocol, which is http on localhost
+const EDITOR = 'https://app.storyblok.com';
 
 /**
  * The story, with each change made in the Storyblok editor while it is open there. Used instead of `useStoryblokState`,
@@ -16,19 +19,45 @@ const useLiveStory = <Story extends StoryType | null | undefined>(story: Story):
   const [edit, setEdit] = useState<{ changed: Story; original: Story } | null>(null);
 
   useEffect(() => {
-    // Does nothing outside the editor
-    if (!story) return;
+    // Visitors never download the bridge
+    if (!story || !isInEditor()) return undefined;
 
     const showInEditor = (changed: StoryType) => {
       const spaceId = new URLSearchParams(window.location.search).get('_storyblok_tk[space_id]') ?? '';
-      const content = isInEditor() ? addEditable(changed.content, { spaceId, storyId: changed.id }) : changed.content;
+      const content = addEditable(changed.content, { spaceId, storyId: changed.id });
       setEdit({ changed: { ...changed, content } as Story, original: story });
     };
 
-    if (isInEditor()) showInEditor(story);
-    registerStoryblokBridge(story.id, (changed) =>
-      showInEditor({ ...changed, content: pickLanguage(changed.content, language) } as StoryType)
-    );
+    let isClosed = false;
+    let stop: (() => void) | undefined;
+
+    showInEditor(story);
+
+    import('@storyblok/preview-bridge')
+      .then(({ default: StoryblokBridge }) => {
+        // The page can close while the file loads
+        if (isClosed) return;
+
+        const bridge = new StoryblokBridge({ customParent: EDITOR });
+        stop = bridge.destroy;
+        bridge.on('input', ({ story: changed }) => {
+          if (changed.id !== story.id) return;
+
+          // The package types only the id
+          const { content, ...rest } = changed as StoryType;
+          showInEditor({ ...rest, content: pickLanguage(content, language) } as StoryType);
+        });
+        bridge.on(['change', 'published'], ({ storyId }) => {
+          // Storyblok sends the id as a number or as text
+          if (Number(storyId) === story.id) window.location.reload();
+        });
+      })
+      .catch((err) => Consoler({ err, message: 'Unable to load the Storyblok bridge: ', type: 'error' }));
+
+    return () => {
+      isClosed = true;
+      stop?.();
+    };
   }, [language, story]);
 
   // An edit belongs to the story it was made in, not to the next page

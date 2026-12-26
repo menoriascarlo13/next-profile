@@ -10,6 +10,8 @@ storyblokInit({
     endpoint: process.env.STORYBLOK_API_URL,
     region: 'us'
   },
+  // Stops it from loading the bridge as a script from Storyblok. `useLiveStory` loads it from npm instead.
+  bridge: false,
   components,
   use: [apiPlugin]
 });
