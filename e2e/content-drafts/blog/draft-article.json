@@ -1,0 +1,28 @@
+{
+  "id": 25,
+  "name": "Draft article",
+  "full_slug": "blog/draft-article",
+  "first_published_at": null,
+  "content": {
+    "_uid": "draft-article",
+    "component": "article",
+    "title": "Draft article title",
+    "summary": "",
+    "kind": "",
+    "date": "2026-07-01 00:00",
+    "cover": {
+      "alt": "",
+      "fieldtype": "asset",
+      "filename": ""
+    },
+    "client": "",
+    "role": "",
+    "link": {
+      "cached_url": "",
+      "fieldtype": "multilink",
+      "linktype": "story"
+    },
+    "link_label": "",
+    "body": []
+  }
+}
