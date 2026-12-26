@@ -34,7 +34,7 @@ const Pages = (props: PagePropType) => {
 
     return (
       <>
-        <Seo slug={slug} story={storyBlok} title={headTitle} />
+        <Seo articleDate={articleDate} slug={slug} story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
         {haveStoryblokComponents && (
           <StoryblokComponent

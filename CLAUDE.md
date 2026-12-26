@@ -39,7 +39,7 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 `src/services/storyblok.ts` sets up the one Storyblok client. Import it in every route that loads content, and don't call `storyblokInit` anywhere else.
 
-`src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page`, so new pages appear in it by themselves after about an hour.
+`src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page` or `article`, so new pages appear in it by themselves after about an hour.
 
 ### Languages
 
@@ -58,6 +58,20 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - `npm run storyblok:translate` previews, `-- --apply` marks the fields and saves the Swedish texts from `src/translations/sv.json` as a draft. It never replaces a translation, and never publishes. The preview also lists texts missing in either language. Ask before `--apply`.
 - `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
 - In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.
+
+### Blog
+
+`/blog` is a `page` with an `article_list`, and `/blog/<slug>` an `article`, the second content type. Both exist in English only.
+
+- `src/page/getPageProps.ts` loads everything besides the story: the articles, the homepage's menu and contact block, dates as text, and coloured code. It returns null for a 404 and throws on any other failure.
+- `src/tools/getArticleCard.ts` turns an article into a card and sorts them, newest first. Without a `date` the first publication date counts, and without a `title` the story's name.
+- `src/components/Article/` has the page and its blocks. `src/configs/article-blocks.ts` maps the blocks inside an article, `components-config.ts` the ones on a page.
+- `/blog` and the articles end with the homepage's contact block (`ContactSection`), unless the page has its own.
+- `RichText` turns Storyblok's text into React elements. Anything it doesn't know shows as text. Never use `renderRichText`, which gives HTML.
+- `src/custom-data/highlightCode.ts` colours code with Shiki, on the server only. Import only types from it in components, or Shiki ends up in the browser's files. The colours are the `--code-*` variables in `custom-components.css`. To add a language, add it there and as an option in Storyblok.
+- `getImageSize` reads an image's size from its address, so the page keeps room for it.
+- `Seo` uses an article's title, summary, date and cover, and `seo_description` on every page but the homepage.
+- Nothing about the site's owner belongs in blog code, since it is meant for reuse.
 
 ### Homepage sections
 
@@ -160,6 +174,8 @@ Note the similar names: `src/page/` holds the shared page component and data loa
 Create the component in `src/blocks/`, typed with `BlockPropsType<NameBlok>` and spreading `{...getEditable(blok)}` on its root element, then register it in `components-config.ts`. Create the block in Storyblok and run `npm run storyblok:types` first, or the type doesn't exist. The key must match the component's technical name in Storyblok, and the `blok` fields are defined there, not in this repo.
 
 Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist. Also add it with blank fields to `e2e/content/empty.json`, and with blank list items to `blank-items.json` if it has a list.
+
+A block for inside an article goes in `src/components/Article/` and `article-blocks.ts`, typed with `ArticleBlockPropsType`. Add it to a sample article in `e2e/content/blog/`, with blank fields to `empty-article.json`, and its checks to `e2e/article.spec.ts`.
 
 ### E2E tests
 

@@ -9,7 +9,11 @@ type HeadTitleType = Pick<PagePropType, 'story'> & {
 
 const getHeadTitleResolver = ({ homeTitle, slug, story }: HeadTitleType): string => {
   try {
-    return slug === HOME_PAGE ? homeTitle : `${story.name} | ${BRAND_NAME}`;
+    if (slug === HOME_PAGE) return homeTitle;
+    const { content, name } = story;
+    const articleTitle = content.component === 'article' ? content.title?.trim() : '';
+
+    return `${articleTitle || name} | ${BRAND_NAME}`;
   } catch (error) {
     Consoler({
       message: `Unable to process handling head title resolver throwing default head title instead => ${BRAND_NAME}: ${JSON.stringify(
