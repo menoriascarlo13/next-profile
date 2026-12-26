@@ -21,6 +21,7 @@ const startFakeStoryblok = async (body: object = {}, blocks: string[] = []) => {
   const state = {
     assets: [] as { filename: string; id: number }[],
     components: getComponents(body, blocks),
+    hasHome: true,
     /** The space of every request. */
     spaces: new Set<string>(),
     /** Every story but the homepage. */
@@ -38,7 +39,7 @@ const startFakeStoryblok = async (body: object = {}, blocks: string[] = []) => {
     if (method === 'GET' && path === '/components/') return { components: state.components };
     if (method === 'GET' && path === '/stories/') {
       const start = url.searchParams.get('starts_with') ?? '';
-      const stories = [{ full_slug: 'home', id: 7 }, ...state.stories];
+      const stories = [...(state.hasHome ? [{ full_slug: 'home', id: 7 }] : []), ...state.stories];
       return { stories: stories.filter(({ full_slug: slug }) => slug.startsWith(start)) };
     }
     if (method === 'POST' && path === '/stories/') {
