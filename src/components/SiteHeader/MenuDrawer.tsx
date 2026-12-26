@@ -16,6 +16,8 @@ import markLinkedSection from '@/tools/markLinkedSection';
 
 type MenuDrawerPropsType = {
   barRef: RefObject<HTMLElement>;
+  /** Whether it also opens on wide screens, because the links don't fit in the bar. */
+  canBeWide: boolean;
   contactLinks: ContactLinkType[];
   currentAnchor?: string;
   items: MenuItemType[];
@@ -33,6 +35,7 @@ const getItemTiming = (index: number) => getTiming({ delay: FIRST_DELAY + index 
 /** The menu on phones. The gestures are in `useDrawerDrag`, the movement in `animations.css`. */
 const MenuDrawer = ({
   barRef,
+  canBeWide,
   contactLinks,
   currentAnchor,
   items,
@@ -99,8 +102,8 @@ const MenuDrawer = ({
   }, [menuButtonRef, setStatus, status]);
 
   useEffect(() => {
-    if (isWide) setStatus('closed');
-  }, [isWide, setStatus]);
+    if (isWide && !canBeWide) setStatus('closed');
+  }, [canBeWide, isWide, setStatus]);
 
   const close = () => setStatus('closing');
 

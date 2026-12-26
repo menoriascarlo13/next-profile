@@ -1,0 +1,59 @@
+{
+  "id": 5,
+  "name": "Settings",
+  "full_slug": "settings",
+  "content": {
+    "_uid": "settings",
+    "component": "site_settings",
+    "menu": [
+      {
+        "_uid": "m1",
+        "component": "menu_item",
+        "label": "My work",
+        "section": "projects",
+        "link": {
+          "cached_url": "",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "m2",
+        "component": "menu_item",
+        "label": "Path",
+        "section": "experience"
+      },
+      {
+        "_uid": "m3",
+        "component": "menu_item",
+        "label": "Blog posts",
+        "section": "",
+        "link": {
+          "cached_url": "blog/",
+          "linktype": "story"
+        }
+      },
+      {
+        "_uid": "m4",
+        "component": "menu_item",
+        "label": "Example",
+        "section": "",
+        "link": {
+          "cached_url": "https://example.com",
+          "linktype": "url"
+        }
+      },
+      {
+        "_uid": "m5",
+        "component": "menu_item",
+        "label": "  ",
+        "section": "contact"
+      },
+      {
+        "_uid": "m6",
+        "component": "menu_item",
+        "label": "Services",
+        "section": "services"
+      }
+    ]
+  }
+}

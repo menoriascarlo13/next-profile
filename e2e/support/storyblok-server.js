@@ -13,6 +13,9 @@ const PORT = Number(process.env.PORT || 4010);
 // Slugs this server pretends not to have
 const MISSING_STORIES = (process.env.MISSING_STORIES ?? '').split(',');
 
+// Another file in this folder for the settings of the whole site
+const { SETTINGS_FILE } = process.env;
+
 // Stories a test saved or deleted while running, by slug. A deleted one is null.
 const changedStories = new Map();
 
@@ -34,6 +37,7 @@ const readStory = async (folder, slug) => {
 const getStory = async (address, isDraft) => {
   const slug = address.replace(/\/$/, '');
   if (MISSING_STORIES.includes(slug)) return null;
+  if (SETTINGS_FILE && slug === 'settings') return readStory(__dirname, SETTINGS_FILE);
   if (changedStories.has(slug)) return changedStories.get(slug);
 
   return (isDraft && (await readStory(DRAFTS_DIR, slug))) || readStory(CONTENT_DIR, slug);

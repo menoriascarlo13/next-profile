@@ -15,7 +15,7 @@ import type { ArticleDateType } from '@/tools/getArticleCard';
 import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import type { ArticleBlockPropsType, ArticleBodyBlokType } from '@/types/Blok';
-import type { HomeType, PagePropType } from '@/types/PagePropType';
+import type { HomeType, PagePropType, SettingsType } from '@/types/PagePropType';
 import type { ArticleBlok } from '@/types/storyblok/components';
 
 import ArticlePicture from './ArticlePicture';
@@ -28,6 +28,7 @@ type ArticlePropsType = {
   home?: HomeType | null;
   /** Of the story, for an article without a title. */
   name?: string;
+  settings?: SettingsType | null;
   slug: string;
 };
 
@@ -39,7 +40,16 @@ const ArticleBlock = ({ blok, highlight }: ArticleBlockPropsType<ArticleBodyBlok
   return Block ? <Block blok={blok} highlight={highlight} /> : null;
 };
 
-const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, name, slug }: ArticlePropsType) => {
+const Article = ({
+  articleDate,
+  blok,
+  hasBlog = false,
+  highlights,
+  home = null,
+  name,
+  settings = null,
+  slug
+}: ArticlePropsType) => {
   const mainRef = useRef<HTMLElement>(null);
   const { blog } = useTexts();
   const { body, client, cover, kind, link, link_label: linkLabel, role, summary, title } = blok;
@@ -54,7 +64,15 @@ const Article = ({ articleDate, blok, hasBlog = false, highlights, home = null, 
 
   return (
     <>
-      <SiteHeader contactLinks={[]} hasBlog={hasBlog} home={home} mainRef={mainRef} sections={[]} slug={slug} />
+      <SiteHeader
+        contactLinks={[]}
+        hasBlog={hasBlog}
+        home={home}
+        mainRef={mainRef}
+        sections={[]}
+        settings={settings}
+        slug={slug}
+      />
       <main ref={mainRef} {...getEditable(blok)}>
         <article className='break-words'>
           <header className='section-frame bg-ground pb-12 pt-2 text-lilac md:pb-16 md:pt-8'>

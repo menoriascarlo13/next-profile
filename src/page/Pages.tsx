@@ -13,13 +13,25 @@ import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { articleDate, articles, hasAssistant, hasBlog, highlights, home, isPreview, params, story, storyKey, year } =
-      props;
+    const {
+      articleDate,
+      articles,
+      hasAssistant,
+      hasBlog,
+      highlights,
+      home,
+      isPreview,
+      params,
+      settings,
+      story,
+      storyKey,
+      year
+    } = props;
 
     // Not from the story, whose address starts with the language in Swedish
     const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
     const { seo } = useTexts();
-    const storyBlok = useLiveStory(story);
+    const storyBlok = useLiveStory(story, settings?.id);
     useAccessibilityChecker();
     const haveStoryblokComponents = storyBlok && storyKey !== 404;
     const headTitle = getHeadTitleResolver({ homeTitle: seo.title, slug, story });
@@ -47,6 +59,7 @@ const Pages = (props: PagePropType) => {
             highlights={highlights}
             home={home}
             name={storyBlok?.name}
+            settings={settings}
             slug={slug}
           />
         )}

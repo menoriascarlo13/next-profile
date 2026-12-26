@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
 const SITE = 'http://localhost:3210';
 const SITE_WITHOUT_KEY = 'http://localhost:3211';
 const STORYBLOK = 'http://localhost:4010';
-// The same content without the blog page
+// The same content without the blog page, and with a menu that is too long for the bar
 const STORYBLOK_WITHOUT_BLOG = 'http://localhost:4011';
 const CLAUDE = 'http://localhost:4020';
 
@@ -43,7 +43,7 @@ export default defineConfig({
     },
     {
       command: 'node e2e/support/storyblok-server.js',
-      env: { MISSING_STORIES: 'blog', PORT: '4011' },
+      env: { MISSING_STORIES: 'blog', PORT: '4011', SETTINGS_FILE: 'long-menu-settings' },
       reuseExistingServer: false,
       stdout: 'pipe',
       url: `${STORYBLOK_WITHOUT_BLOG}/health`

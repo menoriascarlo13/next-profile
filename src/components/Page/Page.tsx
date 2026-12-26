@@ -14,7 +14,7 @@ import type { ArticleCardType } from '@/tools/getArticleCard';
 import { getContactLinks } from '@/tools/getContactLinks';
 import getEditable from '@/tools/getEditable';
 import getSections, { getBody } from '@/tools/getSections';
-import type { HomeType } from '@/types/PagePropType';
+import type { HomeType, SettingsType } from '@/types/PagePropType';
 import { PageBlok } from '@/types/storyblok/components';
 
 type PagePropsType = {
@@ -23,10 +23,19 @@ type PagePropsType = {
   hasAssistant?: boolean;
   hasBlog?: boolean;
   home?: HomeType | null;
+  settings?: SettingsType | null;
   slug: string;
 };
 
-const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = null, slug }: PagePropsType) => {
+const Page = ({
+  articles,
+  blok,
+  hasAssistant = false,
+  hasBlog = false,
+  home = null,
+  settings = null,
+  slug
+}: PagePropsType) => {
   const [hasBars, setHasBars] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const texts = useTexts();
@@ -51,6 +60,7 @@ const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = nu
         home={home}
         mainRef={mainRef}
         sections={sections.flatMap(({ linked }) => linked ?? [])}
+        settings={settings}
         slug={slug}
       />
       <main ref={mainRef} {...getEditable(blok)}>

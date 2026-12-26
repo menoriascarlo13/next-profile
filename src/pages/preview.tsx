@@ -3,6 +3,7 @@ import '@/services/storyblok';
 import type { GetServerSideProps } from 'next';
 import type { ParsedUrlQuery } from 'querystring';
 
+import { SETTINGS_STORY } from '@/configs/const';
 import { DEFAULT_LANGUAGE } from '@/configs/languages';
 import getPageProps from '@/page/getPageProps';
 import Pages from '@/page/Pages';
@@ -34,7 +35,8 @@ export const getServerSideProps: GetServerSideProps<PagePropType> = async ({ loc
   // Only the slug, so the secret isn't passed on or logged
   const props = await getPageProps({
     language: DEFAULT_LANGUAGE,
-    params: slug.length > 0 ? { slug } : {},
+    // The site settings have no page of their own, so the homepage shows them
+    params: slug.length > 0 && slug.join('/') !== SETTINGS_STORY ? { slug } : {},
     previewToken
   });
 

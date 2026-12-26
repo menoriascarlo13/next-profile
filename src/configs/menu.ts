@@ -37,6 +37,14 @@ export const TOP_ANCHOR = 'top';
 /** From here the links are in the bar and there is no drawer. The same as `wide` in Tailwind. */
 export const WIDE_SCREEN = '(min-width: 1200px)';
 
+// In characters, at 1200px. The space between two links is about as wide as two.
+const MAX_BAR_LENGTH = 70;
+const LINK_SPACE = 2;
+
+/** Whether the bar has no room for these links. Estimated from the labels, so the server knows it too. */
+export const isTooWide = (labels: string[]): boolean =>
+  labels.reduce((length, label) => length + label.length + LINK_SPACE, 0) > MAX_BAR_LENGTH;
+
 const hasTitleOrImage = ({ image, title }: { image?: BlokImageType; title?: string }) =>
   Boolean(title || image?.filename);
 
