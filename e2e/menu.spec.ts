@@ -68,6 +68,9 @@ test('sections outside the automatic menu can be linked to', async ({ page }) =>
   await expect(page.locator('#experience')).toBeInViewport();
   await expect(page.locator('#articles')).toContainText('Latest articles');
   await expect(page.locator('#experience, #articles')).toHaveCount(2);
+  // Focus moves to a section after its link, so each needs a name
+  await expect(page.getByRole('region', { name: 'Experience' })).toHaveId('experience');
+  await expect(page.getByRole('region', { name: 'Articles' })).toHaveId('articles');
 });
 
 test("a page without sections for the menu shows the homepage's", async ({ isMobile, page }) => {

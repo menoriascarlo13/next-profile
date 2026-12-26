@@ -58,13 +58,16 @@ test.describe('a menu in the settings', () => {
     await expect(getMenu(page).locator('[aria-current]')).toHaveCount(1);
   });
 
-  test('marks the last section of the page at the bottom, not the last link', async ({ isMobile, page }) => {
+  // The homepage ends with its contact section, whose link has no label here
+  test('marks nothing at the bottom when the last section is not in it', async ({ isMobile, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(getPreview('home'));
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: document.documentElement.scrollHeight }));
     await openMenu(page, isMobile);
 
-    await expect(getMenu(page).locator('[aria-current]')).toHaveText('Path');
+    await expect(getMenu(page).getByRole('link')).toHaveText(LABELS);
+    await expect(page.locator('.menu-bar')).toHaveAttribute('data-small');
+    await expect(getMenu(page).locator('[aria-current]')).toHaveCount(0);
   });
 
   test('stays out of the live site until it is published', async ({ isMobile, page }) => {
@@ -108,6 +111,11 @@ test.describe('a menu that is too long for the bar', () => {
       expect(isTooWide(labels)).toBe(false)
     );
     expect(isTooWide(Array(12).fill('Ten letter'))).toBe(true);
+    // Measured at 1200px: the space between many short links, and wide capitals
+    expect(isTooWide(['Hem', 'Om', 'Jobb', 'Blogg', 'Pris', 'Team', 'Press', 'Kurs', 'Kontakt', 'FAQ', 'Mer'])).toBe(
+      true
+    );
+    expect(isTooWide(getAutomaticLabels(en.menu).map((label) => label.toUpperCase()))).toBe(true);
   });
 
   test('is behind the button on wide screens', async ({ page }) => {
@@ -126,6 +134,15 @@ test.describe('a menu that is too long for the bar', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(getMenuButton(page)).toBeFocused();
+  });
+
+  test('closes after a link to a place on the same page', async ({ page }) => {
+    await page.goto(LONG_MENU);
+    await getMenuButton(page).click();
+    await page.getByRole('dialog').getByRole('link', { exact: true, name: 'Long label 12' }).click();
+
+    await expect(page).toHaveURL(`${LONG_MENU}#top`);
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   [320, 1200, 1920].forEach((width) => {

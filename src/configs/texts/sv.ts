@@ -71,7 +71,11 @@ const sv: TextsType = {
       showcase: 'Kompetens'
     },
     main: 'Huvudmeny',
-    open: 'Meny'
+    open: 'Meny',
+    sections: {
+      article_list: 'Artiklar',
+      experience: 'Erfarenhet'
+    }
   },
   photo: 'Carlo Menorias ler, klädd i svart kostym och fluga',
   seo: {

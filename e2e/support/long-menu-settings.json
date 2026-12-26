@@ -122,7 +122,7 @@
         "label": "Long label 12",
         "section": "",
         "link": {
-          "cached_url": "https://example.com/12",
+          "cached_url": "/long-menu#top",
           "linktype": "url"
         }
       }

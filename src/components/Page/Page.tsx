@@ -7,6 +7,7 @@ import CmsToggle from '@/components/CmsToggle/CmsToggle';
 import ContactSection from '@/components/ContactSection/ContactSection';
 import SiteHeader from '@/components/SiteHeader/SiteHeader';
 import { HOME_PAGE } from '@/configs/const';
+import type { PageSectionType } from '@/configs/menu';
 import { CONTACT_BLOCK, getSection, HERO_BLOCK, SPACER_BLOCK } from '@/configs/sections';
 import usePlayOnView from '@/hooks/usePlayOnView';
 import useTexts from '@/hooks/useTexts';
@@ -50,6 +51,9 @@ const Page = ({
   const homeContact =
     isBlog && !body.some(({ component }) => component === CONTACT_BLOCK) ? home?.contact ?? null : null;
 
+  const getSectionName = ({ label, name }: PageSectionType) =>
+    label ?? texts.menu.sections[name as keyof typeof texts.menu.sections];
+
   usePlayOnView(mainRef);
 
   return (
@@ -71,7 +75,7 @@ const Page = ({
           return (
             <Fragment key={bloks[0]._uid}>
               {/* The anchor is around the bars too, so a menu link shows them. Focus moves here after a link. */}
-              <section aria-label={linked?.label ?? undefined} id={linked?.anchor} tabIndex={linked && -1}>
+              <section aria-label={linked && getSectionName(linked)} id={linked?.anchor} tabIndex={linked && -1}>
                 {hasBars &&
                   bloks
                     .filter(({ component }) => component !== SPACER_BLOCK)

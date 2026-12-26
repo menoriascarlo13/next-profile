@@ -45,11 +45,10 @@ const SiteHeader = ({ contactLinks, hasBlog, home, mainRef, sections, settings, 
   const homeContactLinks = home?.contact ? getContactLinks(home.contact) : [];
   const crossingAnchor = useCurrentSection(
     mainRef,
-    // In the order of the page, since the last one is current at the bottom
-    sections.flatMap(({ anchor }) => (links.some((link) => link.anchor === anchor) ? anchor : []))
+    sections.map(({ anchor }) => anchor)
   );
   // On a page without scrolling the bottom is on screen from the start, and nothing is current yet
-  const currentAnchor = isSmall ? crossingAnchor : undefined;
+  const currentAnchor = isSmall && links.some(({ anchor }) => anchor === crossingAnchor) ? crossingAnchor : undefined;
 
   useEffect(() => {
     const marker = markerRef.current;

@@ -112,6 +112,14 @@ const MenuDrawer = ({
     close();
   };
 
+  // A link to a place on the page that is already open, which doesn't load anything that would close the drawer
+  const followHash = (event: MouseEvent<HTMLAnchorElement>) => {
+    const { hash, origin, pathname, search } = event.currentTarget;
+    const isHere =
+      origin === window.location.origin && pathname === window.location.pathname && search === window.location.search;
+    if (hash && isHere) followLink(hash.slice(1), event);
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -156,7 +164,7 @@ const MenuDrawer = ({
                       className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
                       href={href}
                       hrefLang={hrefLang}
-                      onClick={anchor ? (event) => followLink(anchor, event) : undefined}
+                      onClick={anchor ? (event) => followLink(anchor, event) : followHash}
                     >
                       {label}
                     </a>
