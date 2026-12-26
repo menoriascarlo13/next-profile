@@ -14,6 +14,22 @@
     padding-inline: max(clamp(20px, 4vw, 48px), calc((100% - 1280px) / 2 + 48px));
   }
 
+  /* Code in articles, by the names of Shiki's theme. Each has at least 4.5:1 contrast on ube-dark. */
+  .code-block {
+    --code-foreground: theme("colors.lilac");
+    --code-token-comment: #bda9e0;
+    --code-token-constant: #ffa8a8;
+    --code-token-function: #8fd6ff;
+    --code-token-keyword: theme("colors.mango");
+    --code-token-link: #8fd6ff;
+    --code-token-parameter: theme("colors.lilac");
+    --code-token-punctuation: #d9c2ec;
+    --code-token-string: #a5e8b0;
+    --code-token-string-expression: #a5e8b0;
+
+    color: var(--code-foreground);
+  }
+
   /*
    * The menu. The header keeps its full height in the page, and only the bar inside it shrinks. Below the bar, clicks go
    * to the page.

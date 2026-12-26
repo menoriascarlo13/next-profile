@@ -30,7 +30,7 @@ test.describe('missing fields', () => {
 
     expect(response?.status()).toBe(200);
     await expect(page.getByText('Contact title', { exact: true })).toBeVisible();
-    await expect(page.getByText('Email me')).toHaveCount(0);
+    await expect(page.locator('main').getByText('Email me')).toHaveCount(0);
   });
 });
 

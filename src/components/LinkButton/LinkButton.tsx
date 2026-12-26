@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import Link from 'next/link';
+
+import CmsLink from '@/components/CmsLink/CmsLink';
 
 type LinkButtonPropsType = {
   href: string;
@@ -13,24 +14,10 @@ const VARIANTS = {
   secondary: 'border-current'
 };
 
-const LinkButton = ({ href, label, variant = 'primary' }: LinkButtonPropsType) => {
-  const className = clsx('button border-2 border-solid !py-3.5', VARIANTS[variant]);
-
-  if (href.startsWith('/')) {
-    return (
-      <Link className={className} href={href}>
-        {label}
-      </Link>
-    );
-  }
-
-  const newTab = /^https?:/i.test(href) ? { rel: 'noopener noreferrer', target: '_blank' } : {};
-
-  return (
-    <a className={className} href={href} {...newTab}>
-      {label}
-    </a>
-  );
-};
+const LinkButton = ({ href, label, variant = 'primary' }: LinkButtonPropsType) => (
+  <CmsLink className={clsx('button border-2 border-solid !py-3.5', VARIANTS[variant])} href={href}>
+    {label}
+  </CmsLink>
+);
 
 export default LinkButton;

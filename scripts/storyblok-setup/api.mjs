@@ -27,7 +27,12 @@ const createApi = ({ baseUrl, spaceId, token }) => {
 
   return {
     createComponent: (component) => request('POST', '/components/', { component }),
+    /** Without `publish`, Storyblok saves a draft. */
+    createStory: async (story) => (await request('POST', '/stories/', { story })).story,
     findAssets: async (name) => (await request('GET', `/assets/?search=${encodeURIComponent(name)}`)).assets,
+    /** The stories and folders whose address starts with this. */
+    findStories: async (slug) =>
+      (await request('GET', `/stories/?per_page=100&starts_with=${encodeURIComponent(slug)}`)).stories,
     /** The blocks and the groups they are in. */
     getBlocks: () => request('GET', '/components/'),
     getComponents: async () => (await request('GET', '/components/')).components,

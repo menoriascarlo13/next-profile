@@ -2,8 +2,9 @@ import type { Frame, Page } from '@playwright/test';
 import type { AccessibilityCheckResult } from '@storyblok/accessibility-checker';
 
 const EDITOR = 'https://app.storyblok.com';
-// The parameters Storyblok's editor adds to the address of the page it shows
-export const EDITOR_PARAMS = '_storyblok=1&_storyblok_c=page&_storyblok_tk[space_id]=1';
+// The parameters Storyblok's editor adds to the address of the page it shows, with the number of the story
+const getEditorParams = (storyId: number) => `_storyblok=${storyId}&_storyblok_c=page&_storyblok_tk[space_id]=1`;
+export const EDITOR_PARAMS = getEditorParams(1);
 
 type EditorMessage = { action?: string; requestId?: string; result?: AccessibilityCheckResult };
 type EditorWindow = Window & { messages: EditorMessage[] };
@@ -44,7 +45,8 @@ export const sendStory = (site: Frame, story: object) => sendToEditorBridge(site
  * else. The spec needs `test.use({ permissions: ['local-network-access'] })`, or Chromium blocks the frame. Waits until
  * the bridge listens, unless `hasBridge` is false.
  */
-export const openVisualEditor = async (page: Page, path: string, { hasBridge = true } = {}) => {
+export const openVisualEditor = async (page: Page, path: string, { hasBridge = true, storyId = 1 } = {}) => {
+  const address = `http://localhost:3210${path}${path.includes('?') ? '&' : '?'}${getEditorParams(storyId)}`;
   // Only the editor's page. Any other request to Storyblok, such as for its hosted script, fails the test.
   await page.route(`${EDITOR}/editor`, (route) =>
     route.fulfill({
@@ -52,7 +54,7 @@ export const openVisualEditor = async (page: Page, path: string, { hasBridge = t
           window.messages = [];
           window.addEventListener('message', ({ data }) => window.messages.push(data));
         </script>
-        <iframe src="http://localhost:3210${path}?${EDITOR_PARAMS}" width="1200" height="800"></iframe>`,
+        <iframe src="${address}" width="1200" height="800"></iframe>`,
       contentType: 'text/html'
     })
   );

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import createApi from '../storyblok-setup/api.mjs';
-import { SPACE_ID } from '../storyblok-setup/definitions.mjs';
+import { getSpaceId } from '../storyblok-setup/draft.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(DIR, '../..');
@@ -37,9 +37,10 @@ const run = async () => {
   const token = process.env.STORYBLOK_PERSONAL_ACCESS_TOKEN;
   if (!token) throw new Error('Add STORYBLOK_PERSONAL_ACCESS_TOKEN to .env.local first');
 
+  const spaceId = getSpaceId();
   const { component_groups: groups = [], components } = await createApi({
     baseUrl: BASE_URL,
-    spaceId: SPACE_ID,
+    spaceId,
     token
   }).getBlocks();
   // Always the same order, so a new run only changes the lines of blocks that changed
@@ -53,19 +54,19 @@ const run = async () => {
 
   const workDir = await mkdtemp(path.join(tmpdir(), 'storyblok-types-'));
   try {
-    const source = path.join(workDir, '.storyblok/components', SPACE_ID);
+    const source = path.join(workDir, '.storyblok/components', spaceId);
     await mkdir(source, { recursive: true });
     await writeFile(path.join(source, 'components.json'), JSON.stringify(components));
     await writeFile(path.join(source, 'groups.json'), JSON.stringify(groups));
 
     // The suffix keeps the types apart from the components, which have the plain names
-    await exec(CLI, ['types', 'generate', '--space', SPACE_ID, '--strict', '--type-suffix', 'Blok'], {
+    await exec(CLI, ['types', 'generate', '--space', spaceId, '--strict', '--type-suffix', 'Blok'], {
       cwd: workDir,
       env
     });
 
     const output = path.join(workDir, '.storyblok/types');
-    const blocks = await readFile(path.join(output, SPACE_ID, 'storyblok-components.d.ts'), 'utf8');
+    const blocks = await readFile(path.join(output, spaceId, 'storyblok-components.d.ts'), 'utf8');
     const fields = await readFile(path.join(output, 'storyblok.d.ts'), 'utf8');
 
     await mkdir(TYPES_DIR, { recursive: true });

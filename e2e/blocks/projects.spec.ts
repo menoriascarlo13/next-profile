@@ -14,10 +14,10 @@ test('only a project with a link has one, and it is easy to tap', async ({ page 
   await page.goto('/');
 
   const links = page.locator('#work').getByRole('link');
-  await expect(links).toHaveCount(1);
-  await expect(links).toHaveText('See the code');
-  await expect(links).toHaveAttribute('href', 'https://example.com/code');
-  expect((await links.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await expect(links).toHaveCount(2);
+  await expect(links.filter({ hasText: 'See the code' })).toHaveAttribute('href', 'https://example.com/code');
+  const boxes = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().height));
+  boxes.forEach((height) => expect(height).toBeGreaterThanOrEqual(44));
 });
 
 [

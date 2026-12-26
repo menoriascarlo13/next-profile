@@ -2,9 +2,15 @@ import type { LanguageType } from '@/configs/languages';
 
 import type { StoryType } from './Blok';
 
+/** Which stories are loaded. */
+export type SourceType = {
+  version: 'draft' | 'published';
+};
+
 export type StoryblokDataProps = {
   language: LanguageType;
   query?: { [key: string]: string | string[] | undefined };
+  source: SourceType;
 };
 
 export type StoryblokDataReturnType = {

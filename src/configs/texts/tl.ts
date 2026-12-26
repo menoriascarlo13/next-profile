@@ -11,6 +11,20 @@ const tl: TextsType = {
     placeholder: 'Mag-type ng tanong',
     waiting: 'Naghahanap ng sagot'
   },
+  blog: {
+    after: 'Pagkatapos',
+    all: 'Lahat ng artikulo',
+    before: 'Bago',
+    client: 'Kliyente',
+    code: 'Code',
+    inEnglish: 'Nasa Ingles ang mga artikulo.',
+    kinds: {
+      project: 'Kuwento ng proyekto',
+      technical: 'Teknikal na artikulo'
+    },
+    none: 'Wala pang mga artikulo.',
+    role: 'Tungkulin'
+  },
   certificates: {
     all: 'Lahat',
     filter: 'Salain',
@@ -46,6 +60,7 @@ const tl: TextsType = {
     server: '500 - Nagkaroon ng problema'
   },
   menu: {
+    blog: 'Blog',
     close: 'Isara',
     language: 'Wika',
     links: {

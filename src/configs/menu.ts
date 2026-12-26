@@ -10,7 +10,11 @@ type MenuBlockType<Blok extends SectionBlokType> = {
 };
 
 export type MenuItemType = {
-  anchor: string;
+  /** Only for a section on the page itself. */
+  anchor?: string;
+  href: string;
+  /** Only when the link leads to another language. */
+  hrefLang?: string;
   label: string;
 };
 
@@ -60,11 +64,14 @@ const MENU: { [Name in keyof LabelsType & SectionNameType]: MenuBlockType<Sectio
 
 const hasLabel = (name: string, labels: LabelsType): name is keyof LabelsType => name in labels;
 
-export const getMenuItem = (blok: SectionBlokType, labels: LabelsType): MenuItemType | undefined => {
+export const getMenuItem = (
+  blok: SectionBlokType,
+  labels: LabelsType
+): (MenuItemType & { anchor: string }) | undefined => {
   const { component } = blok;
   if (!hasLabel(component, labels)) return undefined;
   // Found by the block's own name, so it always takes this block
   const { anchor, hasContent } = MENU[component] as MenuBlockType<SectionBlokType>;
 
-  return hasContent(blok) ? { anchor, label: labels[component] } : undefined;
+  return hasContent(blok) ? { anchor, href: `#${anchor}`, label: labels[component] } : undefined;
 };

@@ -15,6 +15,7 @@ npm run test:e2e       # needs: npx playwright install chromium (once)
 npx tsc --noEmit       # needs next-env.d.ts, which dev/build generates
 npm run prettier:fix   # or prettier:check
 npm run storyblok:setup # preview of the Storyblok changes, see below
+npm run storyblok:blog # preview of the blog's blocks, see below
 npm run storyblok:types # after a block changes in Storyblok, see below
 npm run storyblok:translate # preview of the Swedish texts, see Languages
 ```
@@ -30,7 +31,7 @@ npm run storyblok:translate # preview of the Swedish texts, see Languages
 
 Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route files; new pages are created in Storyblok.
 
-1. `getStaticProps` calls `src/page/pageSettings.ts`, which calls `src/custom-data/storyblokData.ts`.
+1. `getStaticProps` calls `src/page/getPageProps.ts`, which loads the story through `src/page/pageSettings.ts` and `src/custom-data/storyblokData.ts`.
 2. `storyblokData` turns the slug into a Storyblok story path (`/` becomes `home`) and fetches it: `draft` in development, `published` in production.
    An address that `isSafeSlug` doesn't allow is a 404, before anything is sent.
 3. `src/page/Pages.tsx` renders the story through `useLiveStory` (live editing in the Storyblok editor; Storyblok's own `useStoryblokState` resets every change) and `<StoryblokComponent>`.
@@ -39,7 +40,7 @@ Every page is served by `src/pages/[[...slug]].tsx`. There are no per-page route
 
 `src/services/storyblok.ts` sets up the one Storyblok client. Import it in every route that loads content, and don't call `storyblokInit` anywhere else.
 
-`src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page`, so new pages appear in it by themselves after about an hour.
+`src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` are for search engines. The sitemap lists every published story whose content type is `page` or `article`, so new pages appear in it by themselves after about an hour.
 
 ### Languages
 
@@ -59,22 +60,41 @@ English is at `/`, Swedish at `/sv` and Tagalog at `/tl`, through the `i18n` set
 - `-- --review` writes a page per language to `storyblok-backups/` for a fluent reader. Have new texts read by one before they go live.
 - In the e2e tests, `TAGALOG_TEXTS` replaces `tl.json` with `e2e/translations/tl.json`, because the sample content has other text. Never set it in production.
 
+### Blog
+
+`/blog` is a `page` with an `article_list`, and `/blog/<slug>` an `article`, the second content type. Both exist in English only.
+
+- `src/page/getPageProps.ts` loads everything besides the story: the articles, the homepage's menu and contact block, dates as text, and coloured code. It returns null for a 404 and throws on any other failure.
+- Ask Storyblok through `src/custom-data/askStoryblok.ts`, which tries again after "too many requests" (429). The limit is per second and strictest for long lists, so only a page with an `article_list` loads every article.
+- `getPageProps` refuses addresses that `isSafeSlug` doesn't allow, before anything is sent to Storyblok.
+- `src/tools/getArticleCard.ts` turns an article into a card and sorts them, newest first. Without a `date` the first publication date counts, and without a `title` the story's name.
+- `src/components/Article/` has the page and its blocks. `src/configs/article-blocks.ts` maps the blocks inside an article, `components-config.ts` the ones on a page.
+- `/blog` and the articles end with the homepage's contact block (`ContactSection`), unless the page has its own.
+- `RichText` turns Storyblok's text into React elements. Anything it doesn't know shows as text. Never use `renderRichText`, which gives HTML.
+- `src/custom-data/highlightCode.ts` colours code with Shiki, on the server only. Import only types from it in components, or Shiki ends up in the browser's files. The colours are the `--code-*` variables in `custom-components.css`. To add a language, add it there and as an option in Storyblok.
+- `getImageSize` reads an image's size from its address, so the page keeps room for it.
+- `Seo` uses an article's title, summary, date and cover, and `seo_description` on every page but the homepage.
+- Nothing about the site's owner belongs in blog code, since it is meant for reuse.
+
 ### Homepage sections
 
 `Page.tsx` groups the blocks into full-width sections, and `src/configs/sections.ts` sets each section's background, spacing and heading size.
 
-- An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`).
+- An `experience` block with `steps` is a section of its own. Without steps it is only a heading (Launch 1): it joins the block after it, skipping any `spacer` in between, and takes that block's background. This depends on the order of the blocks, never on their text. The heading is dropped when that block has its own `title` (`certificates`, `services`, `projects`, `assistant`, `article_list`).
 - `contact` without a heading block in front of it shows its own `title` as the heading and its links as buttons.
 - A `showcase` with icons is a white logo grid, with each logo's alt text as its name and `tools` as labels below; one without icons is text on mango.
 - `src/configs/menu.ts` lists the menu links by block name, and `src/configs/texts/` their labels. A link shows only when its section has content. Its anchor is on the `<section>` that `Page.tsx` puts around each group of blocks and their CMS bars, so blocks set no `id` themselves.
 - `CmsToggle`, under the `hero`, shows a `CmsBar` above every block with its name and real field names. New blocks get one by themselves.
 - `card.short_title` is shown instead of `title`, but the certificate filters keep using `title` and `description`.
+- `article_list` shows the newest articles, as many as its `limit`, or all without one. Without articles it is hidden on the homepage and says so on other pages.
 - `spacer` renders nothing. It stays registered because Storyblok pages still use it.
 - A new block gets the ube background unless it is added to `sections.ts`. The block itself sets no background or outer spacing.
 - `src/configs/certificates.ts` holds the certificate filters and their keywords. The filter names are the same in every language.
 - `src/configs/logos.ts` corrects logo files that need darkening or cropping, found by file name. If one is re-uploaded under another name, update it there.
 
 ### Menu
+
+A page without menu links of its own shows the homepage's, with full addresses (`/#work`), and the homepage's contact links in the drawer. After them comes the Blog link, once `/blog` and an article are published. `src/page/getPageProps.ts` loads what this needs for every page. The name leads to the top on the homepage and to the homepage elsewhere.
 
 `SiteHeader` is the sticky top bar and `MenuDrawer` the drawer on phones and tablets (below 1024px, `WIDE_SCREEN` in `menu.ts`, since the Tagalog labels don't fit before that). Both show the same list of links. The styles are the `menu-*` classes in `custom-components.css`, the movement is in `animations.css`.
 
@@ -140,6 +160,14 @@ The A11y tab in the Storyblok editor checks the page with `@storyblok/accessibil
 - Ask before running it with `--apply`.
 - The blocks and content are in `scripts/storyblok-setup/definitions.mjs`, the drawings in `public/illustrations/` (viewBox 360 x 240, saved as 720 x 480, flat shapes, Arial for text).
 
+### Blog script
+
+`npm run storyblok:blog` adds the blog's blocks and fields, and the page `/blog` as a draft. It only previews; `-- --apply` makes the changes. It shares the code of the setup script, but has nothing about this site in it, so it also works on a client's space.
+
+- `STORYBLOK_SPACE_ID` picks the space for all the Storyblok scripts. The default is this site's.
+- The space needs the blocks `page` and `headline`. It never publishes and never changes the homepage.
+- Ask before running it with `--apply`.
+
 ### Block types
 
 `npm run storyblok:types` writes a type for every block in Storyblok to `src/types/storyblok/`. Run it after changing a block or field there, then `npx tsc --noEmit` lists the code that no longer matches.
@@ -158,17 +186,20 @@ Create the component in `src/blocks/`, typed with `BlockPropsType<NameBlok>` and
 
 Then add the block to `e2e/content/home.json` and its checks to `e2e/blocks/<name>.spec.ts`. The e2e tests fail until both exist. Also add it with blank fields to `e2e/content/empty.json`, and with blank list items to `blank-items.json` if it has a list.
 
+A block for inside an article goes in `src/components/Article/` and `article-blocks.ts`, typed with `ArticleBlockPropsType`. Add it to a sample article in `e2e/content/blog/`, with blank fields to `empty-article.json`, and its checks to `e2e/article.spec.ts`.
+
 ### E2E tests
 
 `npm run test:e2e` builds the site and tests the production build on desktop and mobile sizes. To run part of it: `npm run test:e2e -- e2e/blocks/hero.spec.ts --project=mobile`.
 
 - **Content** comes from `e2e/content/<slug>.json`, never from Storyblok, so no token is needed. `e2e/support/storyblok-server.js` serves it, and `STORYBLOK_API_URL` points the site there. Never set that variable in production.
 - The tests build with Arial instead of the site's fonts (`e2e/support/google-fonts.js`), so they don't depend on Google Fonts.
+- `e2e/loading.spec.ts` runs the loading code itself against a server of its own, for failures the shared one can't imitate.
 - The tests can't notice a field renamed in Storyblok, only `npm run storyblok:types` and the type check can. When the CMS fields change, update the sample content to match.
 - Import `test` and `expect` from `e2e/support/test.ts`. It also fails a test on browser errors and on requests to other hosts.
 - `test.fail()` marks a known bug. Once the bug is fixed the test reports it, and the marker should be removed.
 - A test can change a story while running: `PUT` or `DELETE` `http://localhost:4010/test/stories/<slug>`. Give it a slug of its own per project, since the tests run at the same time.
-- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key or a webhook secret.
+- `e2e/support/claude-server.js` stands in for the Claude API. A second copy of the site on port 3211 runs without a key, a webhook secret or a blog page (`MISSING_STORIES` on a second stand-in server). Both copies share their saved pages, so test the second one on a page that only it opens, such as `/no-key`.
 - `e2e/setup/` tests the Storyblok setup and types scripts against a fake Management API.
 - The tests replace `.next`. Stop `npm run dev` first. Afterwards delete `.next` and run `npm run build` again before `next start`, or the build cache keeps the test font.
 
@@ -187,7 +218,7 @@ In production pages stay cached until Storyblok's webhook calls `src/pages/api/s
 - **Images:** use `@/components/Image/Image`, not `next/image`. It defaults to `fill`, so the parent needs `relative` positioning and a size. Its custom loader means remote domains need no `next.config.js` entry.
 - **Styling:** Tailwind classes, with optional CSS modules per component. Global element styles and the `.button` variants (`primary`, `secondary`, `checkout`) are in `src/styles/custom-*.css`. `section` is globally `position: relative`.
 - **Look:** the colours (`ube`, `ube-dark`, `lilac`, `mango`), `rounded-button` and the fonts (`font-heading`, `font-body`) are in `tailwind.config.js`. No shadows or gradients, and no movement other than under Animations. Sections on a light background set `--focus-color`, so the focus outline stays visible.
-- **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses.
+- **CMS links:** pass Storyblok links through `getLinkUrl`, which drops empty and unsafe addresses and gives links to a story (`blog/my-post`) their address on this site. Show links to this site with `PageLink`, not `next/link`, which on `/sv` adds the language to pages that exist in English only.
 - **Logging:** use `Consoler({ type, message, err })` from `@/services/consoler`.
 - **ESLint (Airbnb-based)** requires alphabetically sorted object keys, destructured keys, JSX props, interface keys and imports, plus arrow-function components.
 - **Imports:** `@/*` maps to `src/*`.
@@ -202,7 +233,7 @@ Follow the [Pages Router docs](https://nextjs.org/docs/pages); many current exam
 - **Props:** return only the fields the page needs. Props must be JSON-serializable (`null`, not `undefined`) and are sent to the browser in the HTML, so they must never contain secrets.
 - **Failures:** return `notFound: true` only for a real 404. For any other failure, throw, so the last good page stays cached. Keep both behaviours in `[[...slug]].tsx`.
 - **Hydration:** the first client render must match the server HTML. Don't read `window`, `localStorage`, the current date or random values while rendering; read them in an effect or pass them as props. Don't hide a mismatch with `suppressHydrationWarning`.
-- **Links:** use `next/link` for internal pages and a plain `<a>` for external, `mailto:` and `tel:` links. Use `router.push` only after an action, such as a form submit.
+- **Links:** use `PageLink` (it uses `next/link`) for internal pages and a plain `<a>` for external, `mailto:` and `tel:` links. Use `router.push` only after an action, such as a form submit.
 - **Head:** put page tags in `next/head` through `Seo`, with a `key` on each tag that could appear twice. `_document.tsx` is only for the `<html>` and `<body>` shell: it renders only on the server, so no event handlers or page titles there.
 - **`_app.tsx`:** global CSS can only be imported here. It loads on every page, so keep it small, and don't add `getInitialProps`, which turns off automatic static optimization.
 - **Environment variables:** write `process.env.NEXT_PUBLIC_NAME` in full; destructured or computed names aren't replaced in browser code. Values are fixed at build time, so redeploy after changing one.

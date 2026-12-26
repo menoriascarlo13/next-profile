@@ -7,9 +7,9 @@ type Component = { [key: string]: any; name: string; schema: Record<string, any>
 
 const FIELD = { pos: 0, type: 'text' };
 
-const getComponents = (body: object): Component[] => [
+const getComponents = (body: object, blocks: string[]): Component[] => [
   { id: 1, name: 'page', schema: { body: { pos: 0, type: 'bloks', ...body } } },
-  ...['button', 'card', 'certificates', 'contact', 'experience', 'hero', 'showcase'].map((name, index) => ({
+  ...['button', 'card', 'certificates', 'contact', 'experience', 'hero', 'showcase', ...blocks].map((name, index) => ({
     id: index + 2,
     name,
     schema: { existing: FIELD }
@@ -17,20 +17,38 @@ const getComponents = (body: object): Component[] => [
 ];
 
 /** Stands in for Storyblok's Management API and keeps what it is sent, so the setup script can run twice. */
-const startFakeStoryblok = async (body: object = {}) => {
+const startFakeStoryblok = async (body: object = {}, blocks: string[] = []) => {
   const state = {
     assets: [] as { filename: string; id: number }[],
-    components: getComponents(body),
+    components: getComponents(body, blocks),
+    /** The space of every request. */
+    spaces: new Set<string>(),
+    /** Every story but the homepage. */
+    stories: [] as any[],
     story: structuredClone(launch1) as any,
     writes: [] as string[]
   };
 
   const getResponse = (method: string, url: URL, data: any, origin: string): any => {
-    const path = url.pathname.replace(/^\/v1\/spaces\/1015545/, '');
+    const [, space] = url.pathname.match(/^\/v1\/spaces\/(\d+)/) ?? [];
+    if (space) state.spaces.add(space);
+    const path = url.pathname.replace(/^\/v1\/spaces\/\d+/, '');
     if (method !== 'GET') state.writes.push(`${method} ${path}`);
 
     if (method === 'GET' && path === '/components/') return { components: state.components };
-    if (method === 'GET' && path === '/stories/') return { stories: [{ full_slug: 'home', id: 7 }] };
+    if (method === 'GET' && path === '/stories/') {
+      const start = url.searchParams.get('starts_with') ?? '';
+      const stories = [{ full_slug: 'home', id: 7 }, ...state.stories];
+      return { stories: stories.filter(({ full_slug: slug }) => slug.startsWith(start)) };
+    }
+    if (method === 'POST' && path === '/stories/') {
+      if (url.searchParams.has('publish') || data.publish) throw new Error('The script must never publish');
+      const parent = state.stories.find(({ id }) => id === data.story.parent_id);
+      const slug = data.story.is_startpage ? `${parent.full_slug}/` : data.story.slug;
+      const story = { ...data.story, full_slug: slug, id: state.stories.length + 100 };
+      state.stories.push(story);
+      return { story };
+    }
     if (method === 'GET' && path === '/stories/7') return { story: state.story };
     if (method === 'GET' && path === '/assets/') {
       const search = url.searchParams.get('search') ?? '';

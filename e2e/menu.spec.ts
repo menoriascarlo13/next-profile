@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './support/test';
 
-const LABELS = ['Services', 'Work', 'Skills', 'Ask', 'Certificates', 'Contact'];
+const SECTIONS = ['Services', 'Work', 'Skills', 'Ask', 'Certificates', 'Contact'];
+const LABELS = [...SECTIONS, 'Blog'];
 
 const getMenu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const getMenuButton = (page: Page) => page.getByRole('button', { exact: true, name: 'Menu' });
@@ -50,14 +51,32 @@ test('the name goes back to the top', async ({ isMobile, page }) => {
 test('menu leaves out sections that are missing or empty', async ({ isMobile, page }) => {
   await page.goto('/certificates-even');
   await openMenu(page, isMobile);
-  await expect(getMenu(page).getByRole('link')).toHaveText(['Certificates']);
+  await expect(getMenu(page).getByRole('link')).toHaveText(['Certificates', 'Blog']);
   await expect(page.locator('#certificates')).toContainText('Certificate 1');
+});
 
+test("a page without sections for the menu shows the homepage's", async ({ isMobile, page }) => {
   await page.goto('/empty');
-  await expect(getName(page)).toBeVisible();
-  await expect(getMenu(page)).toHaveCount(0);
-  // The drawer then only holds the languages
-  await expect(getMenuButton(page)).toBeVisible({ visible: isMobile });
+  await openMenu(page, isMobile);
+  const links = getMenu(page).getByRole('link');
+
+  await expect(links).toHaveText(LABELS);
+  expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
+    '/#services',
+    '/#work',
+    '/#skills',
+    '/#ask',
+    '/#certificates',
+    '/#contact',
+    '/blog'
+  ]);
+  if (isMobile) {
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Email me' })).toBeVisible();
+  }
+
+  await links.filter({ hasText: 'Skills' }).click();
+  await expect(page).toHaveURL('/#skills');
+  await expect(page.locator('#skills')).toBeInViewport();
 });
 
 test('menu links are at least 44px high', async ({ isMobile, page }) => {
@@ -116,7 +135,7 @@ test('menu links are at least 44px high', async ({ isMobile, page }) => {
       await page.getByRole('button', { name: 'Show the CMS blocks' }).click();
 
       // eslint-disable-next-line no-restricted-syntax -- one after the other
-      for (const label of LABELS) {
+      for (const label of SECTIONS) {
         // eslint-disable-next-line no-await-in-loop
         await openMenu(page, hasDrawer);
         // eslint-disable-next-line no-await-in-loop

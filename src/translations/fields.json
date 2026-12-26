@@ -1,4 +1,5 @@
 {
+  "article_list": ["title"],
   "assistant": ["title", "suggestions"],
   "button": ["label"],
   "certificates": ["title"],

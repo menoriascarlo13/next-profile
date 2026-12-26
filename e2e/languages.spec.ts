@@ -94,14 +94,14 @@ const TRANSLATED = [
   {
     close: 'Stäng',
     code: 'sv',
-    links: ['Tjänster', 'Projekt', 'Kompetens', 'Fråga', 'Certifikat', 'Kontakt'],
+    links: ['Tjänster', 'Projekt', 'Kompetens', 'Fråga', 'Certifikat', 'Kontakt', 'Blogg'],
     menu: 'Meny',
     notFound: '404 - Sidan hittades inte'
   },
   {
     close: 'Isara',
     code: 'tl',
-    links: ['Serbisyo', 'Gawa', 'Kasanayan', 'Magtanong', 'Sertipiko', 'Kontak'],
+    links: ['Serbisyo', 'Gawa', 'Kasanayan', 'Magtanong', 'Sertipiko', 'Kontak', 'Blog'],
     menu: 'Menu',
     notFound: '404 - Hindi nahanap ang pahina'
   }
@@ -126,8 +126,11 @@ TRANSLATED.forEach(({ close, code, links, menu, notFound }) => {
         '#skills',
         '#ask',
         '#certificates',
-        '#contact'
+        '#contact',
+        // Articles exist in English only
+        '/blog'
       ]);
+      await expect(items.last()).toHaveAttribute('hreflang', 'en');
     });
 
     test('certificates can be filtered, and all shown again', async ({ isMobile, page }) => {
@@ -163,7 +166,7 @@ TRANSLATED.forEach(({ close, code, links, menu, notFound }) => {
       const own = new Set(getStrings(texts));
       const english = getStrings(TEXTS.en).filter((text) => !own.has(text));
 
-      expect(shown.filter((text) => text && english.includes(text.trim()))).toEqual([]);
+      expect(shown.filter((text) => text?.trim() && english.includes(text.trim()))).toEqual([]);
       await expect(page.locator('#services').getByText(`${texts.cms.block}: `)).toBeVisible();
     });
 

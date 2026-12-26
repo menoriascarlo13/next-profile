@@ -8,6 +8,7 @@ import useBrowserLayoutEffect from '@/hooks/useBrowserLayoutEffect';
 import useDrawerDrag, { DrawerStatusType } from '@/hooks/useDrawerDrag';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useTexts from '@/hooks/useTexts';
+import getAriaCurrent from '@/tools/getAriaCurrent';
 import { ContactLinkType } from '@/tools/getContactLinks';
 import getTiming from '@/tools/getTiming';
 import markLinkedSection from '@/tools/markLinkedSection';
@@ -144,13 +145,14 @@ const MenuDrawer = ({
           {items.length > 0 && (
             <nav aria-label={menu.main} className='mt-5'>
               <ul>
-                {items.map(({ anchor, label }, index) => (
-                  <li key={anchor} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>
+                {items.map(({ anchor, href, hrefLang, label }, index) => (
+                  <li key={href} className={clsx(!hasDragged && 'menu-item')} style={getItemTiming(index)}>
                     <a
-                      aria-current={anchor === currentAnchor ? 'location' : undefined}
+                      aria-current={getAriaCurrent({ anchor, currentAnchor, href, slug })}
                       className="flex min-h-[58px] items-center font-heading text-[40px] font-extrabold leading-[1.1] [font-variation-settings:'opsz'_72] aria-[current]:text-mango"
-                      href={`#${anchor}`}
-                      onClick={(event) => followLink(anchor, event)}
+                      href={href}
+                      hrefLang={hrefLang}
+                      onClick={anchor ? (event) => followLink(anchor, event) : undefined}
                     >
                       {label}
                     </a>

@@ -13,7 +13,7 @@ import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { hasAssistant, params, story, storyKey, year } = props;
+    const { articleDate, articles, hasAssistant, hasBlog, highlights, home, params, story, storyKey, year } = props;
 
     // Not from the story, whose address starts with the language in Swedish
     const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
@@ -34,10 +34,20 @@ const Pages = (props: PagePropType) => {
 
     return (
       <>
-        <Seo slug={slug} story={storyBlok} title={headTitle} />
+        <Seo articleDate={articleDate} slug={slug} story={storyBlok} title={headTitle} />
         {/* {HeaderMemo} */}
         {haveStoryblokComponents && (
-          <StoryblokComponent blok={storyBlok?.content} hasAssistant={hasAssistant} slug={slug} />
+          <StoryblokComponent
+            articleDate={articleDate}
+            articles={articles}
+            blok={storyBlok?.content}
+            hasAssistant={hasAssistant}
+            hasBlog={hasBlog}
+            highlights={highlights}
+            home={home}
+            name={storyBlok?.name}
+            slug={slug}
+          />
         )}
         <footer className='section-frame pb-8 pt-12 text-base md:pb-10 md:pt-[72px]'>
           © {year} {BRAND_NAME}

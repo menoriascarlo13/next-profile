@@ -37,7 +37,7 @@ const getVisitor = ({ headers, socket }: NextApiRequest): string =>
 
 const getPageText = async (language: LanguageType): Promise<string> => {
   // Always the published page, in development too: drafts are not public
-  const { content } = await loadStory({ language, slug: HOME_PAGE, version: 'published' });
+  const { content } = await loadStory({ language, slug: HOME_PAGE, source: { version: 'published' } });
 
   return getStoryText(content?.body);
 };

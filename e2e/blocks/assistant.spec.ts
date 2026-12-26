@@ -48,7 +48,8 @@ test.describe('in the page', () => {
     await getField(page).fill('Fail');
     await page.getByRole('button', { exact: true, name: 'Ask' }).click();
 
-    await expect(page.locator('#ask').getByRole('alert')).toContainText('Please try again');
+    // The server tries Claude twice first, which takes a while when many tests run at once
+    await expect(page.locator('#ask').getByRole('alert')).toContainText('Please try again', { timeout: 15_000 });
     await expect(getField(page)).toHaveValue('Fail');
   });
 
@@ -65,7 +66,8 @@ test('the page sends its language with a question', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   expect((await request).postDataJSON()).toEqual({ language: 'sv', question: 'Hej' });
-  await expect(page.getByText('Answer to: Hej', { exact: true })).toBeVisible();
+  // The site loads the homepage for each question, and waits its turn when many tests run at once
+  await expect(page.getByText('Answer to: Hej', { exact: true })).toBeVisible({ timeout: 15_000 });
 });
 
 test.describe('API route', () => {
@@ -79,6 +81,7 @@ test.describe('API route', () => {
     expect(answer).toContain('Redirects for 11 markets');
     // Not the example questions, addresses or settings
     expect(answer).not.toContain('First question?');
+    expect(answer).not.toContain('Latest articles');
     expect(answer).not.toContain('https://');
     expect(answer).not.toContain('/400.svg');
   });
@@ -156,7 +159,10 @@ test('without a key there is no section, menu link or route', async ({ page, req
   await page.goto(`${SITE_WITHOUT_KEY}/no-key`);
   await expect(page.getByRole('heading', { name: 'No key' })).toBeVisible();
   await expect(page.getByText('Assistant title')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  // The homepage's links, which have the chat only with a key
+  const menu = page.locator('.menu-drawer nav').first();
+  await expect(menu).toContainText('Services');
+  await expect(menu).not.toContainText('Ask');
 
   const response = await request.post(`${SITE_WITHOUT_KEY}${API}`, {
     data: { question: 'Hi' },

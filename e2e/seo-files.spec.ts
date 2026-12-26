@@ -48,6 +48,17 @@ test.describe('sitemap.xml', () => {
     expect(xml).toContain('<url><loc>https://example.test/work/project</loc></url>');
   });
 
+  test('lists the blog and its articles, in English only', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+
+    expect(xml).toContain('<url><loc>https://example.test/blog</loc></url>');
+    expect(xml).toContain(
+      '<url><loc>https://example.test/blog/project-story</loc><lastmod>2026-05-03T08:00:00.000Z</lastmod></url>'
+    );
+    expect(xml).not.toContain('/blog/<');
+    expect(xml).not.toContain('/sv/blog');
+  });
+
   test('escapes special characters in addresses', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
 

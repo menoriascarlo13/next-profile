@@ -11,6 +11,20 @@ const sv: TextsType = {
     placeholder: 'Skriv en fråga',
     waiting: 'Letar efter ett svar'
   },
+  blog: {
+    after: 'Efter',
+    all: 'Alla artiklar',
+    before: 'Före',
+    client: 'Kund',
+    code: 'Kod',
+    inEnglish: 'Artiklarna är på engelska.',
+    kinds: {
+      project: 'Projektberättelse',
+      technical: 'Teknisk artikel'
+    },
+    none: 'Inga artiklar än.',
+    role: 'Roll'
+  },
   certificates: {
     all: 'Alla',
     filter: 'Filtrera',
@@ -45,6 +59,7 @@ const sv: TextsType = {
     server: '500 - Något gick fel'
   },
   menu: {
+    blog: 'Blogg',
     close: 'Stäng',
     language: 'Språk',
     links: {

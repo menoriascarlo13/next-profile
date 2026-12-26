@@ -1,0 +1,13 @@
+{
+  "id": 24,
+  "name": "No articles",
+  "full_slug": "no-articles",
+  "content": {
+    "_uid": "page",
+    "component": "page",
+    "body": [
+      { "_uid": "headline", "component": "headline", "title": "No articles" },
+      { "_uid": "articles", "component": "article_list", "title": "Articles", "limit": "" }
+    ]
+  }
+}

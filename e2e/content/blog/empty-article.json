@@ -1,0 +1,77 @@
+{
+  "id": 23,
+  "name": "Empty article",
+  "full_slug": "blog/empty-article",
+  "first_published_at": "2026-01-15T08:00:00.000Z",
+  "content": {
+    "_uid": "empty-article",
+    "component": "article",
+    "title": "",
+    "summary": "",
+    "kind": "",
+    "date": "",
+    "cover": {
+      "alt": "",
+      "fieldtype": "asset",
+      "filename": ""
+    },
+    "client": "",
+    "role": "",
+    "link": {
+      "cached_url": "",
+      "fieldtype": "multilink",
+      "linktype": "story"
+    },
+    "link_label": "",
+    "body": [
+      {
+        "_uid": "ea-text",
+        "component": "article_text",
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      {
+        "_uid": "ea-text-2",
+        "component": "article_text"
+      },
+      {
+        "_uid": "ea-image",
+        "component": "article_image",
+        "image": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "caption": ""
+      },
+      {
+        "_uid": "ea-compare",
+        "component": "article_compare",
+        "before": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "after": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "caption": ""
+      },
+      {
+        "_uid": "ea-code",
+        "component": "article_code",
+        "code": "",
+        "language": "",
+        "file_name": ""
+      }
+    ]
+  }
+}

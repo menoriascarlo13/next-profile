@@ -35,6 +35,12 @@
         "items": []
       },
       {
+        "_uid": "articles",
+        "component": "article_list",
+        "title": "",
+        "limit": ""
+      },
+      {
         "_uid": "assistant",
         "component": "assistant",
         "title": "",

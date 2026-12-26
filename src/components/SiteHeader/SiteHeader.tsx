@@ -1,33 +1,51 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 
 import LanguagePicker from '@/components/LanguagePicker/LanguagePicker';
+import { BLOG_PAGE, HOME_PAGE } from '@/configs/const';
+import { DEFAULT_LANGUAGE, getPath } from '@/configs/languages';
 import { MenuItemType, SITE_NAME, TOP_ANCHOR } from '@/configs/menu';
 import useCurrentSection from '@/hooks/useCurrentSection';
 import { DrawerStatusType } from '@/hooks/useDrawerDrag';
+import useLanguage from '@/hooks/useLanguage';
 import useTexts from '@/hooks/useTexts';
-import { ContactLinkType } from '@/tools/getContactLinks';
+import getAriaCurrent from '@/tools/getAriaCurrent';
+import { ContactLinkType, getContactLinks } from '@/tools/getContactLinks';
 import markLinkedSection from '@/tools/markLinkedSection';
+import type { HomeType } from '@/types/PagePropType';
 
 import MenuDrawer from './MenuDrawer';
 
 type SiteHeaderPropsType = {
+  /** The page's own links. Without any, the header shows the homepage's. */
   contactLinks: ContactLinkType[];
+  hasBlog: boolean;
+  home: HomeType | null;
+  /** The page's own sections. Without any, the header shows the homepage's. */
   items: MenuItemType[];
   /** Its children are the sections that the menu follows. */
   mainRef: RefObject<HTMLElement>;
   slug: string;
 };
 
-const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType) => {
+const SiteHeader = ({ contactLinks, hasBlog, home, items, mainRef, slug }: SiteHeaderPropsType) => {
   const [isSmall, setIsSmall] = useState(false);
   const [status, setStatus] = useState<DrawerStatusType>('closed');
+  const language = useLanguage();
   const { menu } = useTexts();
   const markerRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const blogItem = {
+    href: getPath(BLOG_PAGE),
+    // Articles exist in English only
+    hrefLang: language === DEFAULT_LANGUAGE ? undefined : DEFAULT_LANGUAGE,
+    label: menu.blog
+  };
+  const links: MenuItemType[] = [...(items.length > 0 ? items : home?.items ?? []), ...(hasBlog ? [blogItem] : [])];
+  const homeContactLinks = home?.contact ? getContactLinks(home.contact) : [];
   const crossingAnchor = useCurrentSection(
     mainRef,
-    items.map(({ anchor }) => anchor)
+    items.flatMap(({ anchor }) => anchor ?? [])
   );
   // On a page without scrolling the bottom is on screen from the start, and nothing is current yet
   const currentAnchor = isSmall ? crossingAnchor : undefined;
@@ -56,7 +74,7 @@ const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType)
             className={`menu-name flex min-h-[44px] items-center whitespace-nowrap font-bold hover:underline ${
               isSmall ? 'text-lg' : 'text-xl md:text-[22px]'
             }`}
-            href={`#${TOP_ANCHOR}`}
+            href={slug === HOME_PAGE ? `#${TOP_ANCHOR}` : getPath(HOME_PAGE, language)}
           >
             {SITE_NAME}
           </a>
@@ -71,16 +89,17 @@ const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType)
             {menu.open}
           </button>
           <div className='hidden items-center gap-x-6 lg:flex'>
-            {items.length > 0 && (
+            {links.length > 0 && (
               <nav aria-label={menu.main}>
                 <ul className='flex gap-x-5 xl:gap-x-7'>
-                  {items.map(({ anchor, label }) => (
-                    <li key={anchor}>
+                  {links.map(({ anchor, href, hrefLang, label }) => (
+                    <li key={href}>
                       <a
-                        aria-current={anchor === currentAnchor ? 'location' : undefined}
+                        aria-current={getAriaCurrent({ anchor, currentAnchor, href, slug })}
                         className='relative flex min-h-[44px] items-center whitespace-nowrap'
-                        href={`#${anchor}`}
-                        onClick={(event) => markLinkedSection(anchor, event)}
+                        href={href}
+                        hrefLang={hrefLang}
+                        onClick={anchor ? (event) => markLinkedSection(anchor, event) : undefined}
                       >
                         {label}
                         <span aria-hidden='true' className='menu-line absolute inset-x-0 bottom-1 h-[3px] bg-mango' />
@@ -95,9 +114,9 @@ const SiteHeader = ({ contactLinks, items, mainRef, slug }: SiteHeaderPropsType)
         </div>
         <MenuDrawer
           barRef={barRef}
-          contactLinks={contactLinks}
+          contactLinks={contactLinks.length > 0 ? contactLinks : homeContactLinks}
           currentAnchor={currentAnchor}
-          items={items}
+          items={links}
           menuButtonRef={menuButtonRef}
           setStatus={setStatus}
           slug={slug}

@@ -9,6 +9,21 @@ const en = {
     placeholder: 'Type a question',
     waiting: 'Looking for an answer'
   },
+  blog: {
+    after: 'After',
+    all: 'All articles',
+    before: 'Before',
+    client: 'Client',
+    code: 'Code',
+    /** Shown above the list, as the articles exist in English only. */
+    inEnglish: '',
+    kinds: {
+      project: 'Project story',
+      technical: 'Technical post'
+    },
+    none: 'No articles yet.',
+    role: 'Role'
+  },
   certificates: {
     all: 'All',
     filter: 'Filter',
@@ -44,6 +59,7 @@ const en = {
     server: '500 - Something Went Wrong'
   },
   menu: {
+    blog: 'Blog',
     close: 'Close',
     language: 'Language',
     /** By block name. */

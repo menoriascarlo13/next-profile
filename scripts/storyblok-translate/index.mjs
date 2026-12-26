@@ -7,10 +7,11 @@ import en from '../../src/configs/texts/en.ts';
 import sv from '../../src/configs/texts/sv.ts';
 import tl from '../../src/configs/texts/tl.ts';
 import createApi from '../storyblok-setup/api.mjs';
-import { HOME_SLUG, SPACE_ID } from '../storyblok-setup/definitions.mjs';
+import { HOME_SLUG } from '../storyblok-setup/definitions.mjs';
 import {
   BACKUP_DIR,
   BASE_URL,
+  getSpaceId,
   getToken,
   isOwnDraft,
   print,
@@ -60,7 +61,8 @@ const run = async () => {
     return;
   }
 
-  const api = createApi({ baseUrl: BASE_URL, spaceId: SPACE_ID, token: getToken() });
+  const token = getToken();
+  const api = createApi({ baseUrl: BASE_URL, spaceId: getSpaceId(), token });
   const story = await api.getStory(HOME_SLUG);
   const blocks = planFields(await api.getComponents(), fields);
   const { changes, content, kept, missing, unused } = planTranslations(story.content, fields, {

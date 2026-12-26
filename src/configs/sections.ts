@@ -20,8 +20,8 @@ export const CONTACT_BLOCK = 'contact';
 /** An `experience` block without steps only introduces the block after it. */
 export const isHeadingBlok = (blok: SectionBlokType): boolean => blok.component === 'experience' && !blok.steps?.length;
 
-// Blocks that got their own title in Launch 2. It replaces a heading block in front of them.
-const TITLED_BLOCKS: SectionNameType[] = [ASSISTANT_BLOCK, 'certificates', 'projects', 'services'];
+// Blocks with their own title. It replaces a heading block in front of them.
+const TITLED_BLOCKS: SectionNameType[] = ['article_list', ASSISTANT_BLOCK, 'certificates', 'projects', 'services'];
 
 export const hasOwnTitle = (blok: SectionBlokType): boolean =>
   TITLED_BLOCKS.includes(blok.component) && 'title' in blok && Boolean(blok.title);
@@ -43,7 +43,11 @@ const DEFAULT_SECTION: SectionType = {
 
 const LILAC_SECTION: SectionType = { ...DEFAULT_SECTION, className: `bg-lilac ${ON_LIGHT} ${SPACE}` };
 
+/** The text of an article. */
+export const ARTICLE_SECTION = `bg-white ${ON_LIGHT} ${SPACE}`;
+
 const SECTIONS: Partial<Record<SectionNameType, SectionType>> = {
+  article_list: LILAC_SECTION,
   certificates: LILAC_SECTION,
   // The footer below has the same background and brings its own space
   contact: {
