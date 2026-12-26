@@ -2,6 +2,12 @@
 
 All notable changes to this site. Entries are added automatically from commit titles, so don't add new ones by hand.
 
+## [1.10.0](https://github.com/menoriascarlo13/next-profile/compare/v1.9.0...v1.10.0) (2026-12-26)
+
+### Features
+
+* preview draft articles in Storyblok ([#36](https://github.com/menoriascarlo13/next-profile/issues/36)) ([faf6cf2](https://github.com/menoriascarlo13/next-profile/commit/faf6cf265feb2ca6329cb592cf34bb3101e15685))
+
 ## [1.9.0](https://github.com/menoriascarlo13/next-profile/compare/v1.8.2...v1.9.0) (2026-12-26)
 
 ### Features
