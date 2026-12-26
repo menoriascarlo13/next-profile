@@ -5,9 +5,7 @@ test('robots.txt allows crawling and points to the sitemap', async ({ request })
 
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('text/plain');
-  expect(await response.text()).toBe(
-    'User-agent: *\nDisallow: /api/\nDisallow: /preview\n\nSitemap: https://example.test/sitemap.xml\n'
-  );
+  expect(await response.text()).toBe('User-agent: *\nDisallow: /api/\n\nSitemap: https://example.test/sitemap.xml\n');
 });
 
 test.describe('sitemap.xml', () => {

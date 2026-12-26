@@ -12,8 +12,6 @@ import { HeroBlok } from '@/types/storyblok/components';
 type SeoPropsType = {
   /** Null on a page. */
   articleDate?: ArticleDateType | null;
-  /** A preview has no public address. */
-  isPreview?: boolean;
   slug: string;
   story?: StoryType | null;
   title: string;
@@ -28,7 +26,7 @@ const getDescription = (slug: string, content?: StoryType['content']): string | 
   return slug === HOME_PAGE ? undefined : content?.seo_description?.trim();
 };
 
-const Seo = ({ articleDate, isPreview = false, slug, story, title }: SeoPropsType) => {
+const Seo = ({ articleDate, slug, story, title }: SeoPropsType) => {
   const { seo } = useTexts();
   const content = story?.content;
   const description = getDescription(slug, content) || seo.description;
@@ -40,9 +38,8 @@ const Seo = ({ articleDate, isPreview = false, slug, story, title }: SeoPropsTyp
     ? { alt: article?.cover?.alt || title, url: getStoryblokImageUrl({ src: cover, width: SHARE_WIDTH }) }
     : profileImage && { alt: BRAND_NAME, url: getStoryblokImageUrl({ src: profileImage, width: 800 }) };
   const language = useLanguage();
-  const hasAddress = SITE_URL && !isPreview;
-  const url = hasAddress && `${SITE_URL}${getPath(slug, language)}`;
-  const alternates = hasAddress ? getAlternates(slug) : [];
+  const url = SITE_URL && `${SITE_URL}${getPath(slug, language)}`;
+  const alternates = SITE_URL ? getAlternates(slug) : [];
 
   return (
     <Head>

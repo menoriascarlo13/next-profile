@@ -4,9 +4,6 @@ const { createServer } = require('node:http');
 const path = require('node:path');
 
 const CONTENT_DIR = path.join(__dirname, '../content');
-// Only what differs from the published stories
-const DRAFTS_DIR = path.join(__dirname, '../content-drafts');
-const PREVIEW_TOKEN = 'e2e-preview';
 const STORIES_PATH = '/v2/cdn/stories/';
 const TEST_PATH = '/test/stories/';
 const PORT = Number(process.env.PORT || 4010);
@@ -17,10 +14,14 @@ const MISSING_STORIES = (process.env.MISSING_STORIES ?? '').split(',');
 const changedStories = new Map();
 
 // As the real API does: a folder's start page is at `blog` and at `blog/`
-const readStory = async (folder, slug) => {
-  const file = path.join(folder, `${slug}.json`);
+const getStory = async (address) => {
+  const slug = address.replace(/\/$/, '');
+  if (MISSING_STORIES.includes(slug)) return null;
+  if (changedStories.has(slug)) return changedStories.get(slug);
 
-  if (!file.startsWith(folder + path.sep)) return null;
+  const file = path.join(CONTENT_DIR, `${slug}.json`);
+
+  if (!file.startsWith(CONTENT_DIR + path.sep)) return null;
 
   try {
     return JSON.parse(await readFile(file, 'utf8'));
@@ -29,14 +30,6 @@ const readStory = async (folder, slug) => {
     if (error.code === 'ENOENT') return null;
     throw error;
   }
-};
-
-const getStory = async (address, isDraft) => {
-  const slug = address.replace(/\/$/, '');
-  if (MISSING_STORIES.includes(slug)) return null;
-  if (changedStories.has(slug)) return changedStories.get(slug);
-
-  return (isDraft && (await readStory(DRAFTS_DIR, slug))) || readStory(CONTENT_DIR, slug);
 };
 
 // As the real API does: only Swedish exists, and an emptied translation is an empty text
@@ -61,11 +54,9 @@ const leaveOut = ({ content, ...story }, fields) => ({
   content: Object.fromEntries(Object.entries(content).filter(([key]) => !fields.includes(key)))
 });
 
-const getStories = async ({ contentType, isDraft, page, perPage }) => {
-  const folders = isDraft ? [CONTENT_DIR, DRAFTS_DIR] : [CONTENT_DIR];
-  const names = (await Promise.all(folders.map((folder) => readdir(folder, { recursive: true })))).flat();
-  const files = [...new Set(names)].filter((file) => file.endsWith('.json')).sort();
-  const stories = (await Promise.all(files.map((file) => getStory(file.slice(0, -'.json'.length), isDraft)))).filter(
+const getStories = async ({ contentType, page, perPage }) => {
+  const files = (await readdir(CONTENT_DIR, { recursive: true })).filter((file) => file.endsWith('.json')).sort();
+  const stories = (await Promise.all(files.map((file) => getStory(file.slice(0, -'.json'.length))))).filter(
     (story) => story && (!contentType || story.content.component === contentType)
   );
 
@@ -96,16 +87,12 @@ const getResponse = async (req) => {
   if (!isList && !pathname.startsWith(STORIES_PATH)) return [404, { error: 'Not found' }];
 
   // Visitors must never be shown unpublished content
-  const isDraft = searchParams.get('version') !== 'published';
-  if (isDraft && searchParams.get('token') !== PREVIEW_TOKEN) {
-    return [400, { error: 'Only published stories are served' }];
-  }
+  if (searchParams.get('version') !== 'published') return [400, { error: 'Only published stories are served' }];
 
   if (isList) {
     const excluded = (searchParams.get('excluding_fields') ?? '').split(',');
     const { stories, total } = await getStories({
       contentType: searchParams.get('content_type'),
-      isDraft,
       page: Number(searchParams.get('page') || 1),
       perPage: Number(searchParams.get('per_page') || 25)
     });
@@ -115,7 +102,7 @@ const getResponse = async (req) => {
   const slug = decodeURIComponent(pathname.slice(STORIES_PATH.length));
   if (slug === 'outage') return [500, { error: 'Simulated outage' }];
 
-  const story = await getStory(slug, isDraft);
+  const story = await getStory(slug);
   return story
     ? [200, { cv: 1, story: getTranslation(story, searchParams.get('language')) }]
     : [404, { error: 'This record could not be found' }];
