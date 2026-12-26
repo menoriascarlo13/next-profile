@@ -10,13 +10,19 @@ const en = {
     waiting: 'Looking for an answer'
   },
   blog: {
+    after: 'After',
+    all: 'All articles',
+    before: 'Before',
+    client: 'Client',
+    code: 'Code',
     /** Shown above the list, as the articles exist in English only. */
     inEnglish: '',
     kinds: {
       project: 'Project story',
       technical: 'Technical post'
     },
-    none: 'No articles yet.'
+    none: 'No articles yet.',
+    role: 'Role'
   },
   certificates: {
     all: 'All',

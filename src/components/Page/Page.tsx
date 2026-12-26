@@ -4,7 +4,9 @@ import { Fragment, useRef, useState } from 'react';
 
 import CmsBar from '@/components/CmsBar/CmsBar';
 import CmsToggle from '@/components/CmsToggle/CmsToggle';
+import ContactSection from '@/components/ContactSection/ContactSection';
 import SiteHeader from '@/components/SiteHeader/SiteHeader';
+import { HOME_PAGE } from '@/configs/const';
 import { CONTACT_BLOCK, getSection, HERO_BLOCK, SPACER_BLOCK } from '@/configs/sections';
 import usePlayOnView from '@/hooks/usePlayOnView';
 import useTexts from '@/hooks/useTexts';
@@ -33,6 +35,11 @@ const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = nu
   const heroSection = sections.find(({ mainBlok }) => mainBlok.component === HERO_BLOCK);
 
   const contactLinks = body.flatMap((item) => (item.component === CONTACT_BLOCK ? getContactLinks(item) : []));
+
+  // The blog ends with the homepage's contact section, like its articles
+  const isBlog = slug !== HOME_PAGE && body.some(({ component }) => component === 'article_list');
+  const homeContact =
+    isBlog && !body.some(({ component }) => component === CONTACT_BLOCK) ? home?.contact ?? null : null;
 
   usePlayOnView(mainRef);
 
@@ -76,6 +83,7 @@ const Page = ({ articles, blok, hasAssistant = false, hasBlog = false, home = nu
             </Fragment>
           );
         })}
+        {homeContact && <ContactSection blok={homeContact} />}
       </main>
     </>
   );

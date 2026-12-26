@@ -25,6 +25,14 @@ export type BlockPropsType<Blok extends SectionBlokType> = {
   slug?: string;
 };
 
+/** Any block inside an article. */
+export type ArticleBodyBlokType = NonNullable<ArticleBlok['body']>[number];
+
+/** What `Article` passes to each block. */
+export type ArticleBlockPropsType<Blok extends ArticleBodyBlokType> = {
+  blok: Blok;
+};
+
 /** The parts of an image field that the site uses. */
 export type BlokImageType = Partial<Pick<StoryblokAsset, 'alt' | 'filename'>>;
 

@@ -8,6 +8,8 @@ const LINKS: [LinkType, string | undefined][] = [
   [{ cached_url: 'blog/my-post', linktype: 'story' }, '/blog/my-post'],
   [{ cached_url: 'blog/', linktype: 'story' }, '/blog'],
   [{ cached_url: 'home', linktype: 'story' }, '/'],
+  // As in rich text
+  [{ cached_url: '/blog/my-post', linktype: 'story' }, '/blog/my-post'],
   [{ anchor: 'code', cached_url: 'blog/my-post', linktype: 'story' }, '/blog/my-post#code'],
   [{ anchor: 'work', cached_url: 'home', linktype: 'story' }, '/#work'],
   // An empty link field

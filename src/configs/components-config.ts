@@ -9,6 +9,7 @@ import Projects from '@/blocks/Projects';
 import Services from '@/blocks/Services';
 import Showcase from '@/blocks/Showcase';
 import Spacer from '@/blocks/Spacer';
+import Article from '@/components/Article/Article';
 import Headline from '@/components/Headline/Headline';
 import Hero from '@/components/Hero/Hero';
 import Page from '@/components/Page/Page';
@@ -17,9 +18,10 @@ import type { BlockPropsType, SectionByNameType, SectionNameType } from '@/types
 // Each name has to be a block in Storyblok, with a component that takes that block
 type ComponentsType = {
   [Name in SectionNameType]?: ComponentType<BlockPropsType<SectionByNameType<Name>>>;
-} & { page: typeof Page };
+} & { article: typeof Article; page: typeof Page };
 
 const components = {
+  article: Article,
   article_list: ArticleList,
   assistant: Assistant,
   certificates: Certificates,

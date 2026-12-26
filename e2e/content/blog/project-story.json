@@ -25,6 +25,63 @@
       "url": "https://example.com/project"
     },
     "link_label": "See the website",
-    "body": []
+    "body": [
+      {
+        "_uid": "ps-text",
+        "component": "article_text",
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2,
+                "textAlign": null
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The problem"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Project story text"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "_uid": "ps-image",
+        "component": "article_image",
+        "image": {
+          "alt": "Screenshot of the new shop",
+          "fieldtype": "asset",
+          "filename": "/400.svg?/1600x1190/"
+        },
+        "caption": "Image caption"
+      },
+      {
+        "_uid": "ps-compare",
+        "component": "article_compare",
+        "before": {
+          "alt": "The old shop",
+          "fieldtype": "asset",
+          "filename": "/400.svg"
+        },
+        "after": {
+          "alt": "The new shop",
+          "fieldtype": "asset",
+          "filename": "/400.svg"
+        },
+        "caption": "Compare caption"
+      }
+    ]
   }
 }

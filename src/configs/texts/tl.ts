@@ -12,12 +12,18 @@ const tl: TextsType = {
     waiting: 'Naghahanap ng sagot'
   },
   blog: {
+    after: 'Pagkatapos',
+    all: 'Lahat ng artikulo',
+    before: 'Bago',
+    client: 'Kliyente',
+    code: 'Code',
     inEnglish: 'Nasa Ingles ang mga artikulo.',
     kinds: {
       project: 'Kuwento ng proyekto',
       technical: 'Teknikal na artikulo'
     },
-    none: 'Wala pang mga artikulo.'
+    none: 'Wala pang mga artikulo.',
+    role: 'Tungkulin'
   },
   certificates: {
     all: 'Lahat',

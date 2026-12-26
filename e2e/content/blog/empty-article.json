@@ -23,6 +23,55 @@
       "linktype": "story"
     },
     "link_label": "",
-    "body": []
+    "body": [
+      {
+        "_uid": "ea-text",
+        "component": "article_text",
+        "text": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      {
+        "_uid": "ea-text-2",
+        "component": "article_text"
+      },
+      {
+        "_uid": "ea-image",
+        "component": "article_image",
+        "image": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "caption": ""
+      },
+      {
+        "_uid": "ea-compare",
+        "component": "article_compare",
+        "before": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "after": {
+          "alt": "",
+          "fieldtype": "asset",
+          "filename": ""
+        },
+        "caption": ""
+      },
+      {
+        "_uid": "ea-code",
+        "component": "article_code",
+        "code": "",
+        "language": "",
+        "file_name": ""
+      }
+    ]
   }
 }

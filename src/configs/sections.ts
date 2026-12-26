@@ -43,6 +43,9 @@ const DEFAULT_SECTION: SectionType = {
 
 const LILAC_SECTION: SectionType = { ...DEFAULT_SECTION, className: `bg-lilac ${ON_LIGHT} ${SPACE}` };
 
+/** The text of an article. */
+export const ARTICLE_SECTION = `bg-white ${ON_LIGHT} ${SPACE}`;
+
 const SECTIONS: Partial<Record<SectionNameType, SectionType>> = {
   article_list: LILAC_SECTION,
   certificates: LILAC_SECTION,

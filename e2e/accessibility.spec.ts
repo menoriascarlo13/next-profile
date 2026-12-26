@@ -6,7 +6,19 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ expectErrorPage: true });
 
-['/', '/sv', '/tl', '/own-titles', '/steps', '/work/project', '/blog', '/nope'].forEach((url) => {
+[
+  '/',
+  '/sv',
+  '/tl',
+  '/own-titles',
+  '/steps',
+  '/work/project',
+  '/blog',
+  '/blog/project-story',
+  '/blog/technical-post',
+  '/blog/empty-article',
+  '/nope'
+].forEach((url) => {
   test(`${url} has no new accessibility problems`, async ({ page }) => {
     // Text that is still fading in has too little contrast
     await page.emulateMedia({ reducedMotion: 'reduce' });

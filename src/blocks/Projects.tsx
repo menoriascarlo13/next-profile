@@ -1,5 +1,5 @@
+import CmsLink from '@/components/CmsLink/CmsLink';
 import Illustration from '@/components/Illustration/Illustration';
-import PageLink from '@/components/PageLink/PageLink';
 import getEditable from '@/tools/getEditable';
 import getLinkUrl from '@/tools/getLinkUrl';
 import { BlockPropsType } from '@/types/Blok';
@@ -7,17 +7,6 @@ import { ProjectsBlok } from '@/types/storyblok/components';
 
 // The padding makes the link 45px high without moving the text around it
 const LINK = 'relative -my-[9px] inline-block py-[9px] underline hover:decoration-[3px]';
-
-const ProjectLink = ({ href, label }: { href: string; label: string }) =>
-  href.startsWith('/') ? (
-    <PageLink className={LINK} href={href}>
-      {label}
-    </PageLink>
-  ) : (
-    <a className={LINK} href={href} rel='noopener noreferrer' target='_blank'>
-      {label}
-    </a>
-  );
 
 const Projects = ({ blok, headingClassName }: BlockPropsType<ProjectsBlok>) => {
   const items = (blok.items ?? []).filter(({ image, title }) => title || image?.filename);
@@ -49,7 +38,9 @@ const Projects = ({ blok, headingClassName }: BlockPropsType<ProjectsBlok>) => {
               {item.stack && <p className='text-mango'>{item.stack}</p>}
               {href && item.link_label && (
                 <p className='text-mango'>
-                  <ProjectLink href={href} label={item.link_label} />
+                  <CmsLink className={LINK} href={href}>
+                    {item.link_label}
+                  </CmsLink>
                 </p>
               )}
             </li>

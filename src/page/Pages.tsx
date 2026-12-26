@@ -13,7 +13,7 @@ import { PagePropType } from '@/types/PagePropType';
 
 const Pages = (props: PagePropType) => {
   try {
-    const { articles, hasAssistant, hasBlog, home, params, story, storyKey, year } = props;
+    const { articleDate, articles, hasAssistant, hasBlog, home, params, story, storyKey, year } = props;
 
     // Not from the story, whose address starts with the language in Swedish
     const slug = parseSlug(params?.slug, { defaultSlug: HOME_PAGE });
@@ -38,11 +38,13 @@ const Pages = (props: PagePropType) => {
         {/* {HeaderMemo} */}
         {haveStoryblokComponents && (
           <StoryblokComponent
+            articleDate={articleDate}
             articles={articles}
             blok={storyBlok?.content}
             hasAssistant={hasAssistant}
             hasBlog={hasBlog}
             home={home}
+            name={storyBlok?.name}
             slug={slug}
           />
         )}

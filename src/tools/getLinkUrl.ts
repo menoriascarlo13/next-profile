@@ -3,8 +3,8 @@ import { BlokLinkType } from '@/types/Blok';
 
 const SAFE_URL = /^(https?:|mailto:|tel:|\/|#)/i;
 
-// No scheme, no slash in front, and no backslash, which browsers read as a slash
-const STORY_SLUG = /^[^/\\:?#\s][^\\:?#\s]*$/;
+// No scheme, no second slash in front, and no backslash, which browsers read as a slash. Rich text adds one slash.
+const STORY_SLUG = /^\/?[^/\\:?#\s][^\\:?#\s]*$/;
 
 export const EMAIL = /^[^\s@/:]+@[^\s@/]+$/;
 
@@ -19,7 +19,7 @@ const getLinkUrl = (link?: BlokLinkType): string | undefined => {
     if (!STORY_SLUG.test(url)) return undefined;
 
     // A folder's start page ends with a slash
-    return getPath(url.replace(/\/+$/, '')) + (link.anchor ? `#${link.anchor}` : '');
+    return getPath(url.replace(/^\/|\/+$/g, '')) + (link.anchor ? `#${link.anchor}` : '');
   }
 
   if (link?.linktype === 'email') {

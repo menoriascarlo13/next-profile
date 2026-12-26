@@ -12,12 +12,18 @@ const sv: TextsType = {
     waiting: 'Letar efter ett svar'
   },
   blog: {
+    after: 'Efter',
+    all: 'Alla artiklar',
+    before: 'Före',
+    client: 'Kund',
+    code: 'Kod',
     inEnglish: 'Artiklarna är på engelska.',
     kinds: {
       project: 'Projektberättelse',
       technical: 'Teknisk artikel'
     },
-    none: 'Inga artiklar än.'
+    none: 'Inga artiklar än.',
+    role: 'Roll'
   },
   certificates: {
     all: 'Alla',
